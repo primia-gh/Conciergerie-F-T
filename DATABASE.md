@@ -245,8 +245,9 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0024` | Retire la valeur par défaut de `activite` |
 | `0025` | `categorie_escalade`, `escalade_urgente` |
 | `0026` | Unicité des versions de fiche |
+| `0027` | Verrous d'écriture (toutes activités) : un utilisateur ne modifie que les colonnes que le site change réellement ; jamais son propre rôle (voir SECURITY.md §2) |
 
-Appliquées sur la base de **dev** (`concierge-app-dev`) ; **pas** sur la production. Procédure et
+`0015` à `0026` appliquées sur la dev et, depuis le 2026-09-24, sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.
 
 ## 3. Row Level Security — principe (détail SQL en Phase 3)
