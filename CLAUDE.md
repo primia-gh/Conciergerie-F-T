@@ -84,8 +84,13 @@ Mis à jour le 2026-09-26 (lots A, B, C1, C2 et D). Branche `v2-assistant-gerant
   **Reste 3b** : la page F&T complète de la maquette attend du vrai contenu du Gérant (photos,
   avis, chiffres, zones ; la maquette dit « plusieurs régions », la fiche offre « Grand Est »).
 
+- **Décision du 2026-09-27 : les deux activités se séparent.** Premium reste en ligne tel quel
+  sur ce site (`master`), sans nouveau développement. F&T devient un site à part, construit sur la
+  branche `gestion-locative` (reprise améliorée de GuestLucky, Premium retiré). La base
+  `concierge-app-dev` est réaffectée à F&T : **Premium n'a plus de base d'essai.** Détail :
+  `DECISIONS.md`.
 - **En production** (vérifié le 2026-09-24) : le site en ligne utilise `concierge-app-prod`
-  (migrations 0000 à 0026, audits rejoués). Variables Vercel (Production seulement) :
+  (migrations 0000 à 0027 — 0027 appliquée le 2026-09-27 —, audits rejoués). Variables Vercel (Production seulement) :
   `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
   `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` ; aucune en Preview. La tâche quotidienne
   `/api/cron/relances` (8 h UTC) a été lancée à la main : elle passe avec la clé `service_role`,
@@ -115,9 +120,9 @@ Mis à jour le 2026-09-26 (lots A, B, C1, C2 et D). Branche `v2-assistant-gerant
   migration). **Réponse prioritaire appliquée (2026-09-26, accord du Gérant)** : la formule du
   client fixe la priorité de chaque nouvelle demande (`plans.features.priority` : Free normale,
   Premium « Prioritaire », VIP et Private « Très prioritaire ») ; les concierges voient ces demandes
-  en tête de leur file. **Faille connue, non corrigée** : la base laisse un client modifier sa
-  propre demande (priorité, statut…) en contournant le site (RLS `requests_insert_own` et
-  `requests_update`) ; la corriger demande une migration en production, à faire avec le Gérant.
+  en tête de leur file. **Faille corrigée** : la base laissait un client modifier sa propre
+  demande (priorité, statut…) et même se donner le rôle admin en contournant le site ; les verrous
+  d'écriture (migration `0027`) sont en production depuis le 2026-09-27, contrôles rejoués (15/15).
 - **Lot C2 « espaces de l'équipe » fait (2026-09-26)** : espace concierge refait (tableau de bord
   « à prendre / en cours », demande en deux colonnes, éditeur de proposition qui montre ce que verra
   le client, envoi et retrait d'option confirmés). Espace du Gérant : tableau de bord des deux
@@ -147,9 +152,9 @@ Mis à jour le 2026-09-26 (lots A, B, C1, C2 et D). Branche `v2-assistant-gerant
   en production. Rien ne part aujourd'hui (aucun prospect, chat coupé, pas de `RESEND_API_KEY`),
   mais activer le chat et Resend fera partir de vraies relances. Le tableau de bord du Gérant le
   signale, et « Tout remettre en « Propose » » (`/admin/ft/regles`) la ramène en un clic.
-- **Base de dev en pause** (limite de deux projets gratuits) : `.env.local` pointe encore vers elle,
-  donc le serveur local ne peut pas lire de données. Solution à choisir avec le Gérant (voir
-  `docs/instructions-claude-code-2026-09.md`). Ne jamais pointer le local vers la production.
+- **Base de dev réaffectée à F&T** (2026-09-27) : `concierge-app-dev` était de nouveau active ; elle
+  sert désormais au chantier F&T et peut être vidée. Pour retravailler Premium, il faudra une autre
+  base d'essai. Ne jamais pointer le local vers la production.
 - **Construit et testé** (400 tests + audits SQL sur la base de dev) : boîte de réception
   (`/admin/boite`), fiches et logements (`/admin/fiches`), assistant du Gérant, garde-fous, journal
   verrouillé, tests de sécurité. Le chat public de prospection est construit mais **désactivé**.

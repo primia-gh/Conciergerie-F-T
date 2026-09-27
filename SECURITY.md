@@ -50,6 +50,7 @@ fiche partenaire. Un déclencheur BEFORE par table (`verrou_*`) laisse passer le
 confiance (`appelant_de_confiance()` : clé de service, éditeur SQL, fonctions SECURITY DEFINER,
 comptes admin) et n'autorise aux autres que les colonnes que le site modifie réellement ; une
 colonne ajoutée plus tard est interdite par défaut. Contrôle : `test/securite/droits-utilisateurs.sql`.
+Appliquée en production le 2026-09-27 : 15 contrôles sur 15 conformes, journal et RLS rejoués.
 
 Restent possibles, faute d'enjeu : un participant peut ajouter une ligne à l'historique de sa demande
 (`request_status_history`), un concierge peut modifier sa propre fiche concierge (disponibilité,
@@ -166,8 +167,9 @@ Liste consolidée des compromis MVP explicitement documentés ci-dessus, à ne p
 - [ ] Configurer `SUPABASE_SERVICE_ROLE_KEY` pour permettre la révocation immédiate de session à
       la suppression de compte (`auth.admin.signOut`).
 - [ ] Brancher Stripe (M10) et Resend (M11, canal email) une fois les comptes/clés disponibles.
-- [ ] **Agent IA** : appliquer les migrations `0015` à `0026` à la base réellement utilisée par le
-      site, puis rejouer `test/securite/rls-audit.sql` et `journal-immuable.sql` (§11).
+- [x] **Agent IA** : appliquer les migrations `0015` à `0026` à la base réellement utilisée par le
+      site, puis rejouer `test/securite/rls-audit.sql` et `journal-immuable.sql` (§11) — fait le
+      2026-09-24 ; `0027` et `droits-utilisateurs.sql` le 2026-09-27.
 - [ ] **Agent IA** : lancer `npm run eval:securite` avec la vraie clé Anthropic — les tests
       automatiques ne prouvent pas que le vrai modèle résiste aux manipulations.
 - [ ] **Agent IA** : ne pas activer `CHAT_PROSPECTION_ACTIF` avant d'avoir remplacé la limite de
