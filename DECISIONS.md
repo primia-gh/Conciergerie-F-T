@@ -376,3 +376,34 @@ puis de la plus ancienne à la plus récente. « high » et « urgent » s'affic
 n'est annoncée que pour les formules dont la priorité dépasse « normal ». Limite connue : les
 règles d'accès laissent un client modifier sa propre demande en passant outre le site ; un
 verrou en base (déclencheur) demandera une migration en production.
+
+---
+
+# Séparation des deux activités (2026-09-27)
+
+## Premium reste en ligne à part ; F&T devient un site distinct
+
+**Contexte** : le Gérant veut reprendre tout le fonctionnement de GuestLucky (gestion locative des
+8 logements F&T), en version améliorée : dossier `docs/gestion-locative/` (branche
+`gestion-locative`). La cohabitation avec Premium sur un même site et une même base aurait pesé sur
+chaque lot : un seul type de compte, une cloche commune, des migrations seulement additives sur une
+base de production partagée, et une faille côté Premium qui exposerait les données F&T (voyageurs,
+propriétaires).
+
+**Décision du Gérant** : Premium continue tel quel sur ce site (`master`), pour ses clients, sans
+nouveau développement. F&T devient un site distinct, construit sur la branche `gestion-locative`
+à partir du code actuel : ce qui sert F&T est gardé, tout ce qui est propre à Premium est retiré.
+La base `concierge-app-dev` (données de test seulement) est réaffectée au chantier F&T et peut être
+vidée ; Premium n'a donc plus de base d'essai. La décision du 2026-09-17 (« les deux coexistent sur
+le même site ») est remplacée.
+
+**Reste à décider au moment de la mise en ligne de F&T** : sa base de production (limite de deux
+projets gratuits chez Supabase) et son adresse (le projet Vercel et le dépôt s'appellent
+`conciergerie-f-t` mais servent Premium).
+
+## Verrous d'écriture (0027) appliqués en production
+
+**Décision du Gérant (2026-09-27)** : appliquer `0027` en production sans attendre, car un compte
+client pouvait s'y donner le rôle admin. Le fichier du dépôt inclut le correctif appliqué à part
+sur la dev (`0027_correctif_conseiller`), vérifié avant l'application. Contrôles rejoués en
+production : droits des utilisateurs 15/15, journal 5/5, RLS 16/16 tables, aucune table sans RLS.
