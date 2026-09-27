@@ -1,5 +1,9 @@
 # Feuille de route — F&T et Premium sur un même site
 
+> **Historique.** Ce document suppose un seul site pour F&T et Premium. Depuis le 2026-09-27, les
+> deux activités sont séparées (DECISIONS.md) : la suite de F&T suit
+> `docs/gestion-locative/plan-gestion-locative.md`.
+
 *2026-09-24 · complète `docs/cahier-des-charges-v2.md`. Rien ici n'est encore construit.*
 
 ## Décisions du Gérant (2026-09-24)

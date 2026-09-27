@@ -1,28 +1,29 @@
-# Conciergerie Premium
+# Conciergerie F&T
 
-Plateforme de conciergerie premium — SaaS mettant en relation clients, concierges, partenaires et administration autour d'un workflow de demande → prise en charge → proposition → validation → réservation → paiement → suivi → fidélisation.
+Site et outil de gestion de Conciergerie F&T, conciergerie de location courte durée : site public
+pour les propriétaires, espace du Gérant (assistant, fiches, logements, prospects) et, en cours de
+construction, la gestion locative complète qui remplacera GuestLucky.
 
-**Statut :** infrastructure initiale (Phase M0). Voir [ROADMAP.md](ROADMAP.md) pour l'avancement réel — aucune fonctionnalité métier n'est encore implémentée.
+> Cette branche (`gestion-locative`) ne contient que F&T. Conciergerie Premium, l'autre activité du
+> Gérant, reste en ligne sur la branche `master` (décision du 2026-09-27, `DECISIONS.md`).
 
 ## Documentation
 
-- [PROJECT_ANALYSIS.md](PROJECT_ANALYSIS.md) — audit initial et risques
-- [ARCHITECTURE.md](ARCHITECTURE.md) — stack, comparatifs, décisions techniques
-- [DATABASE.md](DATABASE.md) — schéma de données complet
-- [ROADMAP.md](ROADMAP.md) — séquence de développement du MVP (jalons M0 → M16)
-
-**Agent IA F&T (assistant du Gérant)** — un second produit, sur le même site et le même compte admin :
-
-- [CLAUDE.md](CLAUDE.md) — consignes de travail et **état d'avancement** de l'agent
-- [docs/cahier-des-charges-v2.md](docs/cahier-des-charges-v2.md) — objectif, décisions, critères d'acceptation, questions ouvertes
-- [docs/exploitation-agent.md](docs/exploitation-agent.md) — faire tourner, tester, migrer, mettre en service
-- [DECISIONS.md](DECISIONS.md), [SECURITY.md](SECURITY.md) §11, [DATABASE.md](DATABASE.md) §2 bis — décisions, sécurité, tables de l'agent
+| Document | Contenu |
+|---|---|
+| [CLAUDE.md](CLAUDE.md) | Consignes de travail, état d'avancement |
+| [docs/gestion-locative/](docs/gestion-locative/LISEZ-MOI.md) | Chantier en cours : cahier des charges, plan (lots G1 à G8), règles |
+| [DECISIONS.md](DECISIONS.md) | Décisions et leurs raisons |
+| [SECURITY.md](SECURITY.md) | Modèle de sécurité et limites connues |
+| [DATABASE.md](DATABASE.md) | Tables, migrations, règles d'accès |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Organisation du code |
+| [docs/exploitation-agent.md](docs/exploitation-agent.md) | Variables, tests, migrations, retour arrière |
+| [docs/cahier-des-charges.md](docs/cahier-des-charges.md), [v2](docs/cahier-des-charges-v2.md) | Cahiers des charges de l'assistant |
 
 ## Stack
 
-Next.js 16 (App Router, TypeScript) · Tailwind CSS · Supabase (Postgres, Auth, Storage, Realtime) · Drizzle ORM · Stripe · Resend · Vercel · GitHub Actions.
-
-Détail et justification des choix dans [ARCHITECTURE.md](ARCHITECTURE.md).
+Next.js 16 (App Router, TypeScript) · Tailwind CSS · Supabase (Postgres, Auth) · Drizzle (schéma et
+migrations) · API Anthropic (côté serveur) · Resend (e-mails, pas encore branché) · Vercel.
 
 ## Démarrage
 
@@ -32,40 +33,31 @@ cp .env.example .env.local   # puis renseigner les valeurs (jamais commiter .env
 npm run dev
 ```
 
-Ouvrir [http://localhost:3000](http://localhost:3000).
-
-## Base de données locale (tests d'intégration)
-
-Un Postgres local est disponible via Docker, isolé de toute instance Supabase partagée :
-
-```bash
-docker compose up -d
-```
+Ouvrir [http://localhost:3000](http://localhost:3000). `.env.local` doit pointer vers la base de
+travail (`concierge-app-dev`), **jamais vers une base de production**.
 
 ## Scripts
 
 | Commande | Effet |
 |---|---|
-| `npm run dev` | Serveur de développement (Turbopack) |
-| `npm run build` | Build de production |
+| `npm run dev` | Serveur de développement |
+| `npm run build` | Build de production (arrêter le serveur de dev avant) |
 | `npm run start` | Sert le build de production |
-| `npm run lint` | ESLint |
-| `npm test` | Tests automatiques (Vitest) |
-| `npm run eval:securite` | Évalue le vrai modèle contre 15 manipulations (Agent IA ; coûte quelques centimes, exige `ANTHROPIC_API_KEY`) |
+| `npm run lint` | Qualité du code |
+| `npm test` | Tests automatiques (modèle simulé, gratuits) |
+| `npm run eval:securite` | Évalue le vrai modèle contre 15 manipulations (coûte quelques centimes, exige `ANTHROPIC_API_KEY`) |
 
-## Comptes de test (dev uniquement)
+## Comptes de test (base de travail uniquement)
 
-`src/server/db/seed-dev-accounts.sql` crée 4 comptes pré-confirmés (un par rôle) pour tester le
-parcours de connexion sans boîte mail. Mot de passe : `TestPassword123!`. À exécuter uniquement
-sur le projet Supabase de dev, jamais sur staging/production.
+`src/server/db/seed-dev-accounts.sql` crée 2 comptes pré-confirmés. Mot de passe : celui écrit dans
+ce fichier. À exécuter uniquement sur la base de travail, jamais en production.
 
-| Email | Rôle |
+| E-mail | Rôle |
 |---|---|
-| dev-client@example.invalid | client |
-| dev-concierge@example.invalid | concierge |
-| dev-admin@example.invalid | admin |
-| dev-partner@example.invalid | partner |
+| dev-admin@example.invalid | admin (le Gérant) |
+| dev-attente@example.invalid | en_attente (aucun accès) |
 
 ## Contribution
 
-Commits atomiques, préfixés (`feat:`, `fix:`, `test:`, `refactor:`, ...). Aucune fonctionnalité n'est déclarée terminée si elle n'est pas réellement fonctionnelle, testée et documentée — voir la règle §34 du cahier des charges produit.
+Commits atomiques, préfixés (`feat:`, `fix:`, `docs:`, `test:`…). Rien n'est déclaré terminé sans
+être réellement fonctionnel, testé et documenté.

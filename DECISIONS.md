@@ -1,381 +1,9 @@
-# DECISIONS.md — Journal des décisions d'architecture
-
-Log des décisions non triviales prises pendant le développement, avec le contexte et le
-raisonnement — pour qu'une décision qui semble étrange en lisant le code seul (« pourquoi ne pas
-avoir fait X, plus simple ? ») ait sa réponse ici plutôt que d'être redécouverte par essai-erreur.
-
-## Drizzle pour le schéma, Supabase JS pour les requêtes runtime
-
-**Contexte** : Drizzle ORM est utilisé pour définir le schéma et générer les migrations
-(`drizzle-kit generate`), mais aucune requête applicative ne passe par le client Drizzle (`db`).
-
-**Décision** : toutes les lectures/écritures runtime utilisent `@supabase/ssr` (`createClient()`),
-qui respecte la RLS Postgres par requête. Le client Drizzle nécessiterait `DATABASE_URL` (mot de
-passe direct Postgres), qui bypasserait la RLS — un bug applicatif exposerait alors les données de
-tous les utilisateurs, pas seulement de l'appelant.
-
-**Conséquence** : Drizzle reste un outil d'auteur de schéma/migrations uniquement ; toute nouvelle
-requête doit être écrite avec le client Supabase, jamais `db.select()...`.
-
-## RBAC en double couche (application + RLS), jamais un seul
-
-**Contexte** : le rôle applicatif pourrait être vérifié uniquement côté serveur (Server Actions),
-en faisant confiance à la couche applicative pour ne jamais requêter les mauvaises lignes.
-
-**Décision** : chaque table métier a des policies RLS *deny by default*, en plus des vérifications
-`assertRole()`/`requireRole()`. Redondant par construction.
-
-**Conséquence** : un oubli de `assertRole()` dans une nouvelle action ne suffit **pas**, seul, à
-exposer des données d'un autre utilisateur — la RLS bloque quand même. Coût : chaque nouvelle table
-doit systématiquement recevoir ses policies avant d'être considérée "faite" (jamais de table RLS
-désactivée en production).
-
-## Aucun usage de `SUPABASE_SERVICE_ROLE_KEY` dans le code applicatif
-
-**Contexte** : la clé service role bypasserait la RLS, ce qui simplifierait certaines requêtes
-(ex. lire l'email d'`auth.users` directement plutôt que le dupliquer sur `profiles`).
-
-**Décision** : ne jamais l'utiliser côté application. Là où une opération privilégiée est
-nécessaire (créer un profil au signup, bannir un compte à la suppression), on utilise un trigger
-Postgres `SECURITY DEFINER` plutôt qu'un appel API avec la clé service role.
-
-**Conséquence** : certaines opérations qu'une clé service role rendrait triviales (révocation
-immédiate de session à la suppression de compte, voir SECURITY.md §8) restent des limitations
-documentées plutôt que résolues par un raccourci qui aurait affaibli la garantie RLS partout
-ailleurs.
-
-## Machine à états explicite pour `requests.status`
-
-**Contexte** : le statut d'une demande pourrait être un simple champ texte mis à jour librement.
-
-**Décision** : `src/server/requests/state-machine.ts` centralise les transitions valides
-(`TRANSITIONS`), et `assertValidTransition()` est appelé avant toute mutation de statut, y compris
-depuis l'admin. `applyTransitionChain()` (`src/server/proposals/actions.ts`) permet à une seule
-action utilisateur de valider plusieurs sauts (ex. `WAITING_CLIENT` → `ACCEPTED` → `BOOKING`), en
-loggant chaque saut individuellement dans `request_status_history`.
-
-**Conséquence** : impossible d'atteindre un statut incohérent (ex. `COMPLETED` sans être passé par
-`CONFIRMED`) même par erreur de code futur — la fonction lève au lieu d'écrire silencieusement un
-état invalide.
-
-## Verrouillage optimiste plutôt que transactions explicites
-
-**Contexte** : deux concierges pourraient cliquer "prendre en charge" sur la même demande
-simultanément (`assignRequest`), ou deux clics rapides pourraient dupliquer une confirmation de
-réservation.
-
-**Décision** : les updates critiques incluent l'état attendu dans la clause `WHERE`
-(`.eq("status", "NEW").is("concierge_id", null)`) et vérifient qu'une ligne a bien été retournée.
-Si aucune ligne n'est retournée, un autre appel a gagné la course — l'action renvoie une erreur
-utilisateur claire plutôt qu'un état corrompu.
-
-**Conséquence** : pas besoin de transactions Postgres explicites ni de verrous distribués pour ces
-cas ; le pattern est simple et déjà éprouvé (RLS + `UPDATE ... WHERE ... RETURNING`).
-
-## RLS additionnelle pour l'insertion de `bookings` par le client, plutôt qu'un trigger
-
-**Contexte** : à l'acceptation d'une proposition (M9), le client doit pouvoir créer une ligne
-`bookings` — les policies initiales (M1) ne l'autorisaient que pour concierge/admin.
-
-**Décision retenue** : ajouter une policy RLS INSERT dédiée (migration 0008) plutôt qu'un trigger
-sur `proposals` qui créerait la réservation automatiquement.
-
-**Pourquoi pas le trigger** : le trigger aurait dû s'exécuter après la mise à jour de
-`requests.status` vers `ACCEPTED`, créant une dépendance d'ordonnancement fragile entre deux
-statements (update de `proposals` puis de `requests`) — la policy RLS, elle, s'évalue au moment de
-l'insertion explicite côté application, sans dépendance d'ordre.
-
-## `notify()` : dégradation honnête plutôt que simulation
-
-**Contexte** : sans `RESEND_API_KEY` configurée, l'envoi d'email transactionnel est impossible dans
-cet environnement.
-
-**Décision** : le canal `in_app` est toujours écrit (source de vérité de la cloche de
-notifications) ; le canal `email` est *best-effort* — sans clé API, la fonction logue un
-`console.warn` explicite et **ne crée aucune ligne `notifications` de type email**, plutôt que de
-simuler un envoi réussi.
-
-**Conséquence** : le suivi de l'état réel des notifications (`notifications` table) reste fiable —
-une ligne `channel='email'` signifie toujours qu'un envoi a réellement été tenté et confirmé par
-Resend, jamais une fiction.
-
-## Quota d'abonnement : pas de ligne `subscriptions` factice pour le plan FREE
-
-**Contexte** : M14 doit limiter le nombre de demandes par mois selon le plan. Le plus simple aurait
-été de créer une ligne `subscriptions` FREE à chaque signup.
-
-**Décision** : un client sans ligne `subscriptions` est implicitement sur FREE
-(`src/server/subscriptions/quota.ts`) ; aucune ligne n'est créée tant qu'aucun paiement Stripe réel
-n'a eu lieu (M10, non branché).
-
-**Conséquence** : la table `subscriptions` ne contient que des abonnements réels, jamais un mélange
-d'abonnements réels et de lignes de convenance — important le jour où M10 sera branché et où cette
-table deviendra la source de vérité de la facturation.
-
-## RGPD : soft-delete + trigger de bannissement, pas de purge complète
-
-**Contexte** : le droit à l'effacement (M15) pourrait être implémenté par une suppression physique
-complète de toutes les données liées à l'utilisateur.
-
-**Décision** : `deleteMyAccount()` anonymise les champs personnels de `profiles`
-(nom/téléphone/email) et pose `deleted_at`, ce qui déclenche un trigger `SECURITY DEFINER`
-(migration 0013) bannissant le compte Auth (`banned_until = 'infinity'`). Les données métier liées
-(`requests`, `messages`, `bookings`) sont **conservées**, dépersonnalisées.
-
-**Pourquoi pas une purge complète** : ces données concernent aussi d'autres utilisateurs (le
-concierge assigné, les échanges avec lui) et servent de preuve de transaction — les supprimer
-romprait l'historique d'un tiers non consentant à cette suppression, en plus de contredire les
-obligations de conservation comptable pour les réservations facturées.
-
-## CSP : `unsafe-inline` sur `script-src`/`style-src` plutôt qu'un nonce
-
-**Contexte** : la recommandation officielle Next.js pour l'App Router (streaming RSC) est une CSP à
-nonce par requête + `'strict-dynamic'`.
-
-**Décision** : testée en conditions réelles (`next build && next start`), cette approche bloque
-**tous** les scripts Next.js (y compris les chunks same-origin légitimes) — le mécanisme de
-propagation automatique du nonce vers les scripts injectés par le framework n'a pas pu être établi
-de façon fiable dans le temps imparti. Repli sur `'unsafe-inline'`, documenté comme compromis
-explicite (voir SECURITY.md §5) plutôt que shippé silencieusement comme une CSP "stricte" qui ne
-l'est pas vraiment.
-
-**Conséquence** : item de durcissement identifié pour un futur cycle, pas fermé définitivement.
-
----
-
-# Agent IA — assistant du Gérant (version 2, 2026-09-19)
-
-Décisions prises en construisant l'agent. Contexte : `docs/cahier-des-charges-v2.md`.
-
-## Exception à « aucun usage de la clé service role » : l'agent
-
-**Contexte** : la décision plus haut interdit la clé service role dans le code applicatif. L'agent
-agit sans session utilisateur (tâche planifiée) et doit écrire un journal que personne ne peut
-altérer.
-
-**Décision** : `createServiceClient()` (`src/lib/supabase/service.ts`) est utilisée par l'agent
-(`src/lib/agent/`, `src/server/agent/boite.ts`) et par `/api/cron/relances`, **uniquement après
-`assertRole("admin")`** dans chaque action. Les actions du Gérant sur les fiches et les logements
-(`fiches-admin.ts`, `ft-admin.ts`) restent sur la session du Gérant, donc sous RLS.
-
-**Conséquence** : pour l'agent, la RLS n'est plus la seule barrière. Compensations : un test échoue
-si une action serveur est ajoutée sans exiger le rôle admin (`securite-roles.test.ts`), le journal
-est verrouillé en base, et l'audit `test/securite/rls-audit.sql` reste rejouable. La décision
-d'origine vaut toujours pour Conciergerie Premium.
-
-## Deuxième exception à « aucun usage de la clé service role » : le guide voyageur
-
-**Contexte** : le guide numérique par logement (`/guide/[id]`) est une page publique, pensée pour
-être envoyée par lien à un voyageur — donc sans session utilisateur du tout, ni admin ni autre. La
-RLS (réservée à l'admin) bloquerait toute lecture.
-
-**Décision** : `createServiceClient()` y est utilisée aussi, mais avec un contrôle différent de
-celui de l'agent (`assertRole("admin")` est impossible ici, faute de session) : la requête ne lit
-jamais `secret_logement`, se limite au logement demandé (identifiant UUID, non devinable), n'affiche
-que les logements au statut `actif`, et applique `masquerCodes` à chaque section avant affichage.
-
-**Conséquence** : deux usages distincts de la clé de service coexistent, chacun avec son propre
-contrôle applicatif documenté ici — pas de troisième sans une raison et un contrôle tout aussi
-explicites.
-
-## Troisième exception : le portail propriétaire
-
-**Contexte** : même besoin que le guide voyageur — une page publique (`/proprietaire/[id]`), sans
-session, pour qu'un propriétaire consulte ses logements par un lien privé.
-
-**Décision** : `createServiceClient()` de nouveau, avec son propre contrôle : la requête ne
-sélectionne jamais `proprietaire.notes` (usage interne), ne montre aucune donnée de réservation
-(la table `reservation` est vide, aucun PMS ni iCal connecté à ce jour — mieux vaut ne rien afficher
-qu'inventer), et se limite au propriétaire demandé par son identifiant.
-
-**Conséquence** : trois usages documentés de la clé de service (agent, guide voyageur, portail
-propriétaire), chacun listé ici avec son contrôle. Le prochain suivra la même règle.
-
-## Assistant d'abord, agent autonome plus tard
-
-**Décision** : l'assistant prépare un brouillon, le Gérant l'envoie lui-même ; toutes les tâches
-sont au niveau « Propose ». **Pourquoi** : un assistant qui se trompe donne une mauvaise réponse,
-un agent qui se trompe peut envoyer le mauvais message. L'autonomie se mérite tâche par tâche
-(seuils du cahier d'origine) et n'est pas activée.
-
-## Une colonne `activite` plutôt que deux schémas
-
-**Contexte** : F&T et Premium doivent coexister avec un seul compte Gérant et un seul cœur d'agent.
-
-**Décision** : une colonne `activite` sur `regle`, `fiche_connaissance`, `message_agent`, `action`,
-`demande`, **sans valeur par défaut** (migration `0024`). Les tables de Premium ne sont pas touchées.
-
-**Pourquoi pas de défaut** : un défaut `ft` aurait étiqueté « F&T » toute ligne Premium écrite par
-oubli. Sans défaut, l'oubli devient une erreur immédiate.
-
-## Les fiches sont chargées par le code, pas lues par le modèle
-
-**Contexte** : le plan initial prévoyait un outil « lire les fiches ».
-
-**Décision** : le code charge les fiches de l'activité (et du logement) choisies et les place dans
-le prompt ; le modèle n'a que `proposer_reponse` et `escalader`. **Pourquoi** : le modèle ne peut
-alors pas être amené à lire les fiches de l'autre activité ou d'un autre logement, et il y a un
-appel de moins par message. Un second contrôle côté code écarte de toute façon une fiche hors
-périmètre si la base en renvoyait une.
-
-## Codes d'accès : hors des fiches, masqués avant le modèle, filtrés en sortie
-
-**Contexte** : le cahier d'origine réserve les codes à une table chiffrée, « jamais injectée telle
-quelle dans un message du modèle ». Une simple consigne du prompt ne suffit pas face à une
-manipulation.
-
-**Décision** : trois couches. (1) L'éditeur de fiches avertit quand une ligne ressemble à un code.
-(2) Une telle ligne est masquée avant d'être donnée au modèle. (3) Un brouillon qui contient un code
-est retiré et remplacé par une escalade. **Limite assumée** : l'heuristique peut masquer à tort une
-ligne légitime ; l'assistant escalade alors, ce qui est sans danger. Le mot de passe wifi est traité
-comme un code (cahier d'origine) : question ouverte dans la version 2.
-
-## Données bancaires : masquées à l'entrée, avec clé de contrôle
-
-**Contexte** : « aucune donnée bancaire ne transite par l'agent », et la page `/confidentialite`
-affirme qu'aucune n'est stockée. Un message collé peut pourtant en contenir.
-
-**Décision** : cartes (13 à 19 chiffres, clé de Luhn) et IBAN (modulo 97) sont remplacés par un
-repère **avant l'enregistrement** dans `demande` et avant le modèle. La clé de contrôle évite de
-masquer les numéros de téléphone ou de réservation ordinaires. Un numéro long qui passerait la clé
-par hasard est masqué à tort : préférable à laisser fuir une vraie carte.
-
-## Journal en écriture seule imposé par la base
-
-**Décision** : un déclencheur (`0023`) refuse `update`, `delete` et `truncate` sur `action`, même
-pour la clé de service. **Pourquoi** : « jamais modifiable » n'était qu'une convention (absence de
-policy), que la clé de service contourne. **Conséquence** : un effacement RGPD à la demande d'une
-personne devra désactiver ce déclencheur le temps de l'opération, puis le remettre.
-
-## Fiches : une ligne par version, jamais de mise à jour en place
-
-**Décision** : chaque modification, restauration ou ajout crée une nouvelle version ; l'unicité par
-section et version (`0026`) fait échouer un enregistrement simultané au lieu de le dupliquer.
-Restaurer une ancienne version crée une nouvelle version. « Chaque version est conservée »
-(cahier d'origine).
-
-## Chat public de prospection désactivé par défaut
-
-**Contexte** : chaque message appelle un modèle payant, et la limite de débit est en mémoire donc
-contournable sur Vercel (`SECURITY.md` §6).
-
-**Décision** : `CHAT_PROSPECTION_ACTIF` doit valoir exactement `true`. Le garde est dans l'action
-serveur (appelable directement, sans passer par l'écran), pas seulement sur la page. **Conséquence** :
-la page est prérendue, changer la variable exige un nouveau déploiement.
-
-## Un site, deux activités : page de choix et un thème par activité (2026-09-25)
-
-*Couleurs revues le même jour : voir « Refonte visuelle » ci-dessous (F&T « Nuit en forêt », Premium « Marine & or »).*
-
-**Contexte** : F&T (location courte durée) et Premium (conciergerie privée) partagent le même site
-(décision du 2026-09-17). Maquettes : canevas « Conciergerie F&T — Accueil ».
-
-**Décision du Gérant** : `/` est une page de choix (une moitié par activité) ; Premium passe à
-`/premium`, F&T vit sous `/location`. Premium adopte la palette « Noir & or » (Cormorant +
-Montserrat) et non « Marine & or », proposée dans les consignes du 2026-09-24. Aucun prix n'est
-affiché sur la page de choix tant que les tarifs Premium restent provisoires. Le thème sombre
-charbon + laiton n'est plus celui des pages publiques : il reste, pour l'instant, celui des espaces
-connectés et de la connexion (choix d'un thème commun « à voir »).
-
-**Mise en œuvre** : une seule liste de jetons de couleur, redéfinie par les classes `.theme-ft` et
-`.theme-premium` posées par les layouts `(ft)` et `(premium)` (`globals.css`). Le vert forêt, jadis
-réservé au bandeau final de Premium, devient la couleur de marque de F&T ; ce bandeau passe sur
-le fond encre de « Noir & or ». Contenu : uniquement des textes de la maquette ou déjà validés ; le
-parcours voyageur (« Je cherche un séjour ») reste caché tant que la réservation n'existe pas.
-
-## Refonte visuelle : F&T « Nuit en forêt », Premium « Marine & or » (2026-09-25)
-
-**Décision du Gérant** : F&T passe à la piste « Nuit en forêt » du canevas (vert nuit #1B241E,
-crème #F3EDE2, terre cuite claire #E3A07A, Fraunces + Karla, logo clair). Premium passe à « Marine &
-or » (bleu nuit #0E1A31, or #C9A24E, Bodoni Moda + Jost), affinée après une analyse ui-ux-pro-max :
-bleu plus profond pour alterner les sections, or clair pour survols et mots en italique, sections
-ivoire (`.theme-premium-clair`, or foncé #7A5812 pour rester lisible). Planches de référence :
-rangée « Premium — refonte Marine & or » du canevas. Contrastes du texte ≥ 4,5 partout.
-
-**Visuels** : sept photos d'ambiance libres de droits (licence Unsplash, crédits dans
-`src/components/premium/photos.ts`), téléchargées avec l'accord du Gérant et servies depuis
-`public/premium/` : aucun domaine d'images extérieur à autoriser dans la CSP. Elles illustrent des
-univers, jamais un bien ou un partenaire réel. Aucune photo de banque d'images pour F&T : ses
-visuels seront de vraies photos des logements. Icônes Lucide en trait fin doré, soleil Art déco,
-filets, grain léger, apparition douce au défilement (coupée si le visiteur demande moins
-d'animations, et sans effet sans JavaScript).
-
-**Contenu** : la section témoignages vide devient « Nos engagements » (uniquement des faits de la
-FAQ). La FAQ ne dit plus que le paiement passe par Stripe : il n'est pas encore branché.
-
-## Espaces connectés en « Marine & or », dans un cadre commun (lot C1, 2026-09-25)
-
-**Décision du Gérant** : tous les espaces connectés passent en « Marine & or », comme Premium et la
-connexion. Le thème charbon + laiton disparaît : `:root` porte désormais « Marine & or », ce qui
-habille aussi les menus déroulants et fenêtres affichés hors de l'enveloppe de la page. Jost
-remplace Geist comme texte par défaut.
-
-**Mise en œuvre** : un cadre commun (`src/components/espace/`) posé par chaque layout de rôle et
-par « Mon compte » : barre du haut, menu selon le rôle (`navigation.ts`, testé), notifications,
-menu du compte, menu mobile. Les notifications sont lues dans le cadre, donc présentes sur chaque
-page ; une notification ouvre la demande qu'elle concerne (identifiant vérifié). Le formulaire de
-demande passe de 8 à 4 étapes, les précisions facultatives étant regroupées. Choisir une option
-d'une proposition crée la réservation : une confirmation est demandée avant.
-
-**Polices** : un fichier par activité (`fonts.ts`, `fonts-ft.ts`, `fonts-erreurs.ts` sans
-préchargement) et `experimental.cssChunking: "graph"` dans `next.config.ts`. Avec le réglage par
-défaut, Turbopack rangeait les polices des deux activités dans un fichier CSS commun et chaque page
-les préchargeait toutes. Vérifié dans `next-font-manifest.json` : F&T 4 fichiers de police,
-Premium et espaces connectés 3, page de choix 6. Réglage expérimental : à revoir si une mise à jour
-de Next le retire, et à surveiller (ordre du CSS) après chaque mise à jour.
-
-## Espaces de l'équipe : concierge et Gérant (lot C2, 2026-09-26)
-
-**Tableau de bord du Gérant** : il couvre les deux activités et commence par « À traiter »
-(escalades et brouillons de la boîte de réception, nouveaux propriétaires F&T, demandes Premium
-sans concierge). Il signale toute tâche de l'assistant qui n'est pas au niveau « Propose ».
-
-**« Tout remettre en « Propose » »** : le « bouton unique » du cahier des charges (niveaux
-d'autonomie). Il ne touche que les tâches F&T actives au-dessus de « Propose », crée une nouvelle
-version de chaque règle et écrit une ligne de journal par tâche. Il demande une confirmation.
-
-**Détail d'une demande Premium pour le Gérant** (`/admin/requests/[id]`) : en lecture seule. Le
-suivi, les messages et les propositions restent l'affaire du concierge ; le Gérant voit tout
-(la RLS l'y autorise déjà), notes internes comprises.
-
-**Formulaires** : ceux de l'équipe s'envoient par `envoyerSansVider` plutôt que par l'attribut
-`action`, que React vide même quand l'action renvoie une erreur (un message collé ou un brouillon
-corrigé était perdu). Les statuts s'affichent en français (`components/espace/libelles.ts`, testé
-contre les énumérations de la base) ; côté équipe, « En attente de votre réponse » devient « En
-attente du client ».
-
-## Formules Premium : comparaison, conseil et activation à la main (lot D, 2026-09-26)
-
-**Décisions du Gérant** : les tarifs restant provisoires, les formules payantes affichent « Sur
-demande » (Free : « Gratuit ») ; aucun délai de réponse chiffré (« sous 48 h », « sous 4 h » retirés,
-« réponse prioritaire » gardée) ; le questionnaire « Quelle formule pour moi ? » conseille sans
-rien enregistrer ; en attendant le paiement en ligne (lot F), le client demande une formule et le
-Gérant l'active à la main, en facturant hors du site.
-
-**Mise en œuvre** : `src/lib/forfaits.ts` est la seule description des formules (page publique,
-comparaison, questionnaire, espaces client et Gérant). Un test vérifie qu'elle reprend les limites
-et le concierge dédié de la table `plans` (`seed.sql`) et qu'aucun prix ni délai chiffré n'y
-figure. « Historique complet » (Premium) et « Réponse dans l'ordre d'arrivée » ne sont pas repris :
-rien ne les distingue réellement entre formules.
-
-**Demande de formule sans migration** : la demande en cours est rangée dans
-`client_profiles.preferences.demande_forfait` (colonne jsonb inutilisée jusque-là). Le client ne
-modifie que sa ligne (RLS `client_profiles_update_own`) et ne peut rien activer : l'abonnement
-(`subscriptions`) reste écrit par l'admin seul. Activer une formule crée un abonnement, clôt le
-précédent (`cancelled`) et retire la demande ; repasser en Free supprime simplement le
-rattachement (même règle que `quota.ts`). Chaque geste (demande, annulation, activation, clôture)
-écrit une ligne de journal `activite = premium`. Une table dédiée pourra remplacer ce rangement
-quand le paiement en ligne arrivera.
-
-**Réponse prioritaire (même jour, accord du Gérant)** : `createRequest` lit la priorité de la
-formule du client (`plans.features.priority`, déjà définie par `seed.sql` : Free « normal »,
-Premium « high », VIP et Private « urgent ») et l'inscrit sur la demande ; le formulaire ne peut
-pas la choisir. Les concierges voient les demandes à prendre en charge par priorité décroissante,
-puis de la plus ancienne à la plus récente. « high » et « urgent » s'affichent « Prioritaire » et
-« Très prioritaire » : une formule, pas une urgence. Un test vérifie que « Réponse prioritaire »
-n'est annoncée que pour les formules dont la priorité dépasse « normal ». Limite connue : les
-règles d'accès laissent un client modifier sa propre demande en passant outre le site ; un
-verrou en base (déclencheur) demandera une migration en production.
+# DECISIONS.md — Journal des décisions (Conciergerie F&T)
+
+Les décisions non évidentes, avec leur contexte et leur raison, pour qu'un choix qui semble étrange
+en lisant le code ait sa réponse ici. Depuis la séparation d'avec Conciergerie Premium
+(2026-09-27), ce dépôt (branche `gestion-locative`) ne concerne que F&T. Les décisions propres à
+Premium restent dans le `DECISIONS.md` de la branche `master`.
 
 ---
 
@@ -383,27 +11,220 @@ verrou en base (déclencheur) demandera une migration en production.
 
 ## Premium reste en ligne à part ; F&T devient un site distinct
 
-**Contexte** : le Gérant veut reprendre tout le fonctionnement de GuestLucky (gestion locative des
-8 logements F&T), en version améliorée : dossier `docs/gestion-locative/` (branche
-`gestion-locative`). La cohabitation avec Premium sur un même site et une même base aurait pesé sur
-chaque lot : un seul type de compte, une cloche commune, des migrations seulement additives sur une
-base de production partagée, et une faille côté Premium qui exposerait les données F&T (voyageurs,
-propriétaires).
+**Contexte** : le Gérant veut reprendre tout le fonctionnement de GuestLucky (gestion locative de
+ses 8 logements F&T), en version améliorée : dossier `docs/gestion-locative/`. La cohabitation avec
+Premium sur un même site et une même base aurait pesé sur chaque lot : un seul type de compte, une
+cloche commune, des migrations seulement additives sur une base partagée, et une faille côté Premium
+qui exposerait les données F&T (voyageurs, propriétaires).
 
-**Décision du Gérant** : Premium continue tel quel sur ce site (`master`), pour ses clients, sans
-nouveau développement. F&T devient un site distinct, construit sur la branche `gestion-locative`
-à partir du code actuel : ce qui sert F&T est gardé, tout ce qui est propre à Premium est retiré.
-La base `concierge-app-dev` (données de test seulement) est réaffectée au chantier F&T et peut être
-vidée ; Premium n'a donc plus de base d'essai. La décision du 2026-09-17 (« les deux coexistent sur
-le même site ») est remplacée.
+**Décision du Gérant** : Premium continue tel quel sur `master`, pour ses clients, sans nouveau
+développement. F&T devient un site distinct, construit sur la branche `gestion-locative` à partir du
+code existant : ce qui sert F&T est gardé (assistant, garde-fous, fiches, logements, prospects,
+pages F&T), tout ce qui est propre à Premium est retiré. La décision du 2026-09-17 (« les deux
+coexistent sur le même site ») est remplacée.
 
-**Reste à décider au moment de la mise en ligne de F&T** : sa base de production (limite de deux
-projets gratuits chez Supabase) et son adresse (le projet Vercel et le dépôt s'appellent
-`conciergerie-f-t` mais servent Premium).
+**Conséquences** :
+- La base `concierge-app-dev` est réaffectée à F&T (données de test seulement) : Premium n'a plus de
+  base d'essai.
+- Les migrations de F&T repartent de zéro (`0000_socle` à `0002_donnees_depart`) : aucune table de
+  Premium. L'historique des anciennes migrations reste sur `master`.
+- **Reste à décider à la mise en service de F&T** : sa base de production (limite de deux projets
+  gratuits chez Supabase) et son adresse (le projet Vercel et le dépôt s'appellent
+  `conciergerie-f-t` mais servent Premium).
 
-## Verrous d'écriture (0027) appliqués en production
+## Verrous d'écriture (0027) appliqués en production Premium
 
 **Décision du Gérant (2026-09-27)** : appliquer `0027` en production sans attendre, car un compte
-client pouvait s'y donner le rôle admin. Le fichier du dépôt inclut le correctif appliqué à part
-sur la dev (`0027_correctif_conseiller`), vérifié avant l'application. Contrôles rejoués en
-production : droits des utilisateurs 15/15, journal 5/5, RLS 16/16 tables, aucune table sans RLS.
+client pouvait s'y donner le rôle admin. Contrôles rejoués : droits 15/15, journal 5/5, RLS 16/16.
+Détail sur `master`.
+
+## Un seul thème : « Nuit en forêt »
+
+**Décision** : tout le site prend le thème F&T « Nuit en forêt » choisi par le Gérant le 2026-09-25
+(vert nuit #1B241E, crème #F3EDE2, terre cuite claire #E3A07A, Fraunces + Karla) : pages publiques,
+connexion, espace du Gérant, liens envoyés aux voyageurs et aux propriétaires. « Marine & or »
+(Premium) disparaît de F&T. Aucune photo de banque d'images : les visuels de F&T seront de vraies
+photos des logements. Contrastes du texte ≥ 4,5.
+
+## Deux rôles : le Gérant, et « en attente »
+
+**Contexte** : Premium avait quatre rôles (client, concierge, admin, partenaire) et une inscription
+publique.
+
+**Décision** : `admin` (le Gérant) et `en_attente` (tout autre compte, sans aucun accès). Plus
+d'inscription publique. L'équipe, les propriétaires et les voyageurs passent par des liens
+personnels (voir « Accès » plus bas). **Pourquoi `en_attente`** : Supabase laisse créer un compte
+par son API même sans page d'inscription ; ce compte naît sans droit, et la base refuse qu'il se
+donne un rôle (profil modifiable par l'admin seul, création uniquement par le déclencheur).
+
+---
+
+# Décisions de départ du chantier gestion locative (lot G1, 2026-09-27)
+
+Le Gérant a demandé de « reprendre intégralement le système de GuestLucky, amélioré » et d'appliquer
+le plan sans redemander le plan de chaque lot. Les décisions ci-dessous sont les recommandations du
+dossier `docs/gestion-locative/`, retenues par défaut : chacune peut être changée par le Gérant.
+
+1. **Base de travail** : `concierge-app-dev` (active, rien à installer ; Docker n'est pas installé).
+   Elle se remet en pause après une semaine sans activité : il suffit de la relancer.
+2. **Accès des personnes autres que le Gérant** : liens personnels, vérifiés côté serveur,
+   réutilisables, révocables et qui expirent (jeton haché en base), un par membre de l'équipe, par
+   propriétaire et par séjour. Un vrai compte seulement le jour où un gestionnaire ou un comptable
+   doit travailler dans la gestion. **Pourquoi réutilisable** : sur iPhone, l'app installée ne
+   partage pas les cookies de Safari ; un lien à usage unique obligerait à renvoyer un lien à chaque
+   ouverture.
+3. **Données bancaires** : rien n'est enregistré pour l'instant. La fiche d'un propriétaire note
+   « IBAN reçu » et les 4 derniers caractères. Le chiffrement de l'IBAN sera proposé au Gérant au
+   lot G7 (relevés), s'il en a besoin ; `/confidentialite` et `SECURITY.md` seront mis à jour avant
+   le premier IBAN enregistré.
+4. **Décisions de l'assistant que ce chantier rouvre** (elles découlent de la demande du Gérant) :
+   réservations, calendrier et prix gérés dans F&T, avec import iCal en attendant le partenaire
+   canaux (au lieu de l'ADR-1 du cahier d'origine) ; règles de prix avec plancher et plafond ;
+   photos de ménage et d'incident ; codes d'accès chiffrés, affichés dans l'espace voyageur
+   seulement si la réservation est confirmée, le lien vérifié et la fenêtre ouverte (règle non
+   négociable inchangée) ; traduction du livret ; liens réutilisables et révocables.
+5. **Envoi de messages par le site** (nouveau : jusqu'ici l'application n'envoyait rien) : les
+   automatisations, l'IA voyageurs et les relevés préparent un **brouillon à valider** par défaut ;
+   l'envoi sans clic se règle automatisation par automatisation, et « Tout remettre en « Propose » »
+   le coupe. Sans service d'e-mail branché, rien n'est simulé : l'envoi est ignoré et journalisé.
+6. **Ton** : vouvoiement par défaut (cahier d'origine : « tutoiement jamais »). Le réglage du ton
+   prévu par le cahier de la gestion ne changera cela que sur décision du Gérant.
+7. **Adresses des écrans** : sous `/admin/…` (par exemple `/admin/reservations`,
+   `/admin/calendrier`), sans préfixe `ft` puisque le site n'a plus qu'une activité.
+8. **Tâches fréquentes** (import iCal, automatisations, rappels) : Supabase Cron (`pg_cron` et
+   `pg_net`) appelle une route protégée par `CRON_SECRET`, rangé dans le coffre de Supabase (Vault),
+   jamais dans une migration. Gratuit, contrairement à l'offre payante de Vercel. Mis en place au
+   lot qui en a besoin (G4).
+9. **Toutes les tâches de l'assistant démarrent à « Propose »** dans la nouvelle base, y compris la
+   relance à 48 h et la réponse du chat de prospection (au lieu de « Agit seul » dans l'ancienne
+   base). La relance ne part plus si sa règle est absente.
+
+---
+
+# Socle technique
+
+## Drizzle pour le schéma, Supabase JS pour les requêtes
+
+Drizzle définit le schéma et génère les migrations ; aucune requête applicative ne passe par le
+client Drizzle, qui exigerait le mot de passe direct de la base et contournerait la RLS. Toutes les
+lectures et écritures utilisent `@supabase/ssr`. Jamais `drizzle-kit push` ni `migrate` : ils
+sauteraient les migrations écrites à la main (règles d'accès, déclencheurs).
+
+## Contrôle d'accès en double couche
+
+Chaque action serveur commence par `assertRole("admin")` et chaque table a des règles d'accès (RLS)
+refusant tout par défaut. Un oubli dans une couche ne suffit pas à exposer des données. Toute
+nouvelle table reçoit ses règles avant d'être considérée faite, et entre dans
+`test/securite/rls-audit.sql`.
+
+## Clé de service : interdite par défaut, exceptions documentées
+
+La clé de service contourne la RLS. Elle n'est permise qu'avec un contrôle applicatif écrit ici :
+
+| Usage | Contrôle |
+|---|---|
+| Assistant du Gérant et boîte de réception (`src/lib/agent/`, `src/server/agent/boite.ts`) | Uniquement après `assertRole("admin")` ; un test échoue si une action est ajoutée sans (`securite-roles.test.ts`) |
+| Journal (`src/lib/agent/journal.ts`) | Insertion seule ; la base refuse toute modification (déclencheur) |
+| Tâche planifiée `/api/cron/relances` | Jeton `CRON_SECRET` exigé ; n'agit que si la tâche est réglée sur « Agit seul » |
+| Guide voyageur `/guide/[id]` | Ne lit jamais `secret_logement` ; un seul logement, identifiant UUID, statut `actif` ; `masquerCodes` sur chaque section |
+| Portail propriétaire `/proprietaire/[id]` | Ne lit jamais `proprietaire.notes` ; un seul propriétaire ; aucune donnée de réservation |
+| Chat public de prospection (`src/server/agent/chat.ts`) | **Régularisé le 2026-09-27.** Coupé par défaut (`CHAT_PROSPECTION_ACTIF`), garde dans l'action ; limite de débit ; ne lit que la fiche offre et la conversation en cours ; n'écrit que le prospect, son bien et ses messages |
+| Formulaire d'estimation (`src/server/agent/estimation.ts`) | **Régularisé le 2026-09-27.** Champ piège, délai minimum, limite de débit ; n'écrit qu'un prospect, son bien et une ligne de journal ; ne lit rien |
+
+Limite commune aux deux actions publiques : la limite de débit est en mémoire, donc contournable sur
+Vercel (`SECURITY.md` §6). Avant toute nouvelle action publique qui écrit en base : un plafond
+vérifié en base, ou un signalement au Gérant avant la mise en ligne. Les accès par lien de la
+gestion locative suivront cette règle, chacun avec son test (jeton absent, expiré ou révoqué refusé
+sans lecture ni écriture).
+
+## Verrouillage optimiste plutôt que transactions
+
+Les mises à jour critiques portent l'état attendu dans leur condition (ex. `.is("traite_le", null)`
+pour clôturer une demande) et vérifient qu'une ligne a bien été modifiée : deux clics ou deux
+onglets ne peuvent pas traiter deux fois la même chose.
+
+## CSP : `unsafe-inline` plutôt qu'un nonce
+
+Testée en conditions réelles, la CSP à nonce recommandée par Next.js bloquait tous les scripts du
+framework. Repli documenté (`SECURITY.md` §5), à durcir plus tard.
+
+## Date de mise à jour tenue par la base
+
+Un déclencheur remplit `updated_at` à chaque modification, sur chaque table qui en a une : le site
+n'a plus à y penser.
+
+## Suppression d'un logement : refusée s'il a un historique
+
+Un séjour, un incident ou un ménage empêchent la suppression de leur logement (clé étrangère en
+« restrict ») : on archive, on ne supprime pas.
+
+---
+
+# Assistant du Gérant
+
+Contexte : `docs/cahier-des-charges-v2.md`.
+
+## Assistant d'abord, agent autonome plus tard
+
+L'assistant prépare un brouillon, le Gérant l'envoie lui-même. L'autonomie se mérite tâche par tâche
+(95 % de brouillons validés sans correction sur les 50 derniers cas) et n'est pas activée.
+
+## Une seule activité, plus de colonne `activite` (2026-09-27)
+
+La colonne `activite` (`ft` / `premium` / `commun`) séparait les fiches, règles, messages, demandes
+et lignes de journal des deux activités. Avec F&T seul, elle est retirée du schéma et du code ; les
+tests de lecture croisée portent désormais sur les logements, les secrets et la saisie.
+
+## Les fiches sont chargées par le code, pas lues par le modèle
+
+Le code charge les fiches générales et, au besoin, celles d'un seul logement ; le modèle n'a que
+`proposer_reponse` et `escalader`. Il ne peut donc pas être amené à lire la fiche d'un autre
+logement, et un second contrôle côté code écarte toute fiche hors périmètre.
+
+## Codes d'accès : hors des fiches, masqués avant le modèle, filtrés en sortie
+
+Trois couches : l'éditeur de fiches avertit quand une ligne ressemble à un code ; une telle ligne
+est masquée avant le modèle ; un brouillon qui contient un code est retiré et remplacé par une
+escalade. Le mot de passe wifi est traité comme un code : question ouverte (voir plus bas).
+
+## Données bancaires : masquées à l'entrée, avec clé de contrôle
+
+Cartes (clé de Luhn) et IBAN (modulo 97) sont remplacés par un repère avant l'enregistrement et
+avant le modèle. La clé de contrôle évite de masquer les numéros ordinaires.
+
+## Journal en écriture seule imposé par la base
+
+Un déclencheur refuse `update`, `delete` et `truncate` sur `action`, même pour la clé de service.
+Un effacement RGPD à la demande d'une personne devra le désactiver le temps de l'opération. On n'y
+écrit que des identifiants et des faits, jamais un nom, un téléphone, un e-mail ni une adresse IP.
+
+## Fiches : une ligne par version, jamais de mise à jour en place
+
+Chaque modification ou restauration crée une nouvelle version ; l'unicité par section et version
+fait échouer un enregistrement simultané au lieu de le dupliquer.
+
+## Chat public de prospection coupé par défaut
+
+Chaque message appelle un modèle payant et la limite de débit est en mémoire : `CHAT_PROSPECTION_ACTIF`
+doit valoir exactement `true`, garde dans l'action serveur elle-même.
+
+## « Tout remettre en « Propose » »
+
+Le bouton unique du cahier des charges : il ne touche que les tâches actives au-dessus de
+« Propose », crée une nouvelle version de chaque règle et écrit une ligne de journal par tâche.
+
+## Formulaires qui gardent la saisie
+
+Les formulaires du Gérant s'envoient par `envoyerSansVider` plutôt que par l'attribut `action`, que
+React vide même quand l'action renvoie une erreur (un message collé était perdu).
+
+---
+
+# Questions ouvertes (à poser au Gérant le moment venu)
+
+- Base de production et adresse du site F&T (à la mise en service).
+- Mot de passe wifi : dans le livret (visible des voyageurs) ou traité comme un code ?
+- Informations légales des pages du site et des factures (raison sociale, SIRET, adresse…).
+- Champs du formulaire de pré-check-in (lot G6).
+- « Mode Tranquille » (messages envoyés sans clic) : seulement sur décision explicite.
+- Serveur MCP pour piloter F&T depuis un assistant externe (lot G8, optionnel).

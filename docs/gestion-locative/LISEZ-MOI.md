@@ -2,7 +2,7 @@
 
 Ce dossier prépare le prochain chantier du site : reprendre tout le fonctionnement de GuestLucky, le logiciel de gestion locative utilisé aujourd'hui pour les 8 logements F&T, et l'améliorer. Il a été préparé le 27/09/2026 à partir d'une exploration de GuestLucky en lecture seule et des documents de ce dépôt.
 
-Il ne modifie aucun fichier existant. `CLAUDE.md`, `DECISIONS.md`, `SECURITY.md` et `DATABASE.md` restent la référence technique. Les cahiers des charges de l'assistant aussi, sauf sur les points que ce chantier rouvre : ils sont listés dans `regles-gestion-locative.md` et le Gérant les confirme au lot G1. Premium n'est pas concerné.
+`CLAUDE.md`, `DECISIONS.md`, `SECURITY.md` et `DATABASE.md` restent la référence technique. Les cahiers des charges de l'assistant aussi, sauf sur les points que ce chantier rouvre : ils sont listés dans `regles-gestion-locative.md` et ont été retenus au lot G1 (`DECISIONS.md`). Depuis le 2026-09-27, F&T est séparé de Premium : ce chantier se construit sur la branche `gestion-locative`, et Premium reste en ligne sur `master`, sans y toucher.
 
 | Fichier | Pour qui | Contenu |
 | --- | --- | --- |

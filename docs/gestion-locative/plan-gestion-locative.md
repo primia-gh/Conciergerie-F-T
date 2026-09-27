@@ -1,6 +1,6 @@
 # Plan du chantier « gestion locative F&T »
 
-Objectif : reprendre tout le fonctionnement de GuestLucky, en version améliorée, dans le site existant, pour F&T seulement. Durée indicative : 3 à 4 mois et demi à plein temps, à revoir après le lot G2. Le site a déjà une partie du socle : chaque lot dit ce qu'il réutilise.
+Objectif : reprendre tout le fonctionnement de GuestLucky, en version améliorée, pour F&T seulement. Depuis le 2026-09-27, F&T est séparé de Premium (branche `gestion-locative`, sa propre base) : voir `DECISIONS.md`. Durée indicative : 3 à 4 mois et demi à plein temps, à revoir après le lot G2. Le site a déjà une partie du socle : chaque lot dit ce qu'il réutilise.
 
 Airbnb, Booking et les paiements en ligne sont branchés plus tard (dernière section). En attendant, les paiements se notent à la main et les réservations se saisissent ou s'importent par lien iCal.
 
@@ -9,33 +9,36 @@ Airbnb, Booking et les paiements en ligne sont branchés plus tard (dernière se
 - Un lot à la fois, dans l'ordre. Pour chaque lot : plan présenté au Gérant, accord, construction, tests, vérifications guidées, sauvegarde, case cochée (règles : `regles-gestion-locative.md`).
 - Le détail de chaque module est dans `cahier-des-charges-gestion.md` (sections citées entre parenthèses) ; les libellés et statuts exacts de GuestLucky sont dans `referentiel-guestlucky.md`.
 - Un onglet ou un bouton dont le module arrive à un lot suivant affiche « Bientôt » et se complète à ce lot.
-- Une case se coche quand le Gérant a validé la tâche. Un lot est fini quand toutes ses vérifications de fin passent.
+- Une case se coche quand la tâche est faite et vérifiée ; la mention « à vérifier par le Gérant » reste tant qu'il n'a pas fait les vérifications données en fin de lot. Un lot est fini quand toutes ses vérifications de fin passent.
+- Le 2026-09-27, le Gérant a demandé d'enchaîner les lots sans redemander le plan de chacun : Claude Code ne s'arrête qu'aux points d'arrêt des règles (production, dépense, information métier manquante, suppression de données).
 
 ## Lot G1 — Préparer (2 à 3 jours)
 
-- [ ] G1.1 État des lieux sans rien modifier (premier message) : ce qui existe et servira au chantier, ce qui contredit ce dossier, les décisions à prendre.
-- [ ] G1.2 Branche de travail `gestion-locative` créée ; règle de fusion dans `master` rappelée.
-- [ ] G1.3 Paragraphe « Chantier en cours » ajouté à `CLAUDE.md` (texte à la fin des règles), pour qu'une nouvelle conversation retrouve le chantier.
-- [ ] G1.4 Décisions de départ, présentées une par une puis notées dans `DECISIONS.md` (section « Décisions à prendre » des règles) : base de travail, migration `0027` en production, accès des personnes autres que le Gérant, données bancaires, décisions de l'assistant que ce chantier rouvre, adresses des écrans, tâches fréquentes. Régulariser dans `DECISIONS.md` l'usage de la clé de service par le formulaire d'estimation et le chat public.
-- [ ] G1.5 Base de travail en place (base de dev si elle est active, ou base locale) : toutes les migrations du dépôt appliquées, comptes de test, `.env.local` pointé dessus, jamais sur la production.
+- [x] G1.1 État des lieux sans rien modifier (premier message) : ce qui existe et servira au chantier, ce qui contredit ce dossier, les décisions à prendre. *(2026-09-27)*
+- [x] G1.2 Branche de travail `gestion-locative` créée ; `master` reste celle de Premium. *(2026-09-27)*
+- [x] G1.3 Paragraphe « Chantier en cours » ajouté à `CLAUDE.md`, pour qu'une nouvelle conversation retrouve le chantier. *(2026-09-27)*
+- [x] G1.4 Décisions de départ notées dans `DECISIONS.md` : trois décidées par le Gérant (séparation d'avec Premium, base de travail, `0027` en production), les autres retenues par défaut selon les recommandations du dossier (accès par liens, pas d'IBAN enregistré, décisions rouvertes, adresses, tâches fréquentes, vouvoiement). Usage de la clé de service par le formulaire d'estimation et le chat public régularisé. *(2026-09-27, à vérifier par le Gérant)*
+- [x] G1.5 Base de travail en place : `concierge-app-dev` reconstruite pour F&T (migrations `0000` à `0002`), comptes de test, `.env.local` pointé dessus, audits SQL rejoués (droits 25/25, journal 5/5, RLS 17/17). *(2026-09-27)*
+- [x] G1.6 *(ajoutée)* Séparation d'avec Premium : pages, actions, tables et thème de Premium retirés de la branche ; accueil F&T à la racine ; un seul thème « Nuit en forêt » ; rôles `admin` et `en_attente` ; plus de colonne `activite`. *(2026-09-27)*
+- [x] G1.7 *(ajoutée)* Faille de la production Premium corrigée : `0027` appliquée, contrôles rejoués (15/15). *(2026-09-27, décision du Gérant)*
 
-**Fini quand** : le site tourne en local sur la base de travail, avec les comptes de test ; `npm test` passe ; les décisions de départ sont notées ; le site en ligne n'a pas changé (sauf la migration `0027`, si le Gérant l'a décidé).
+**Fini quand** : le site tourne en local sur la base de travail, avec les comptes de test ; `npm test` passe ; les décisions de départ sont notées ; le site en ligne n'a pas changé (sauf la migration `0027`, décidée par le Gérant). *Fait le 2026-09-27 ; vérifications du Gérant à faire.*
 
 ## Lot G2 — Fondations (1 à 2 semaines)
 
-- [ ] G2.1 Schéma des 36 objets (section « Modèle de données »), en complétant les tables existantes et en créant les autres, noms en français ; présenté d'abord au Gérant en langage simple ; migrations additives, à partir de `0028`.
+- [ ] G2.1 Schéma des 36 objets (section « Modèle de données »), en complétant les tables existantes et en créant les autres, noms en français ; présenté d'abord au Gérant en langage simple ; migrations à partir de `0003`.
 - [ ] G2.2 Règles d'accès : RLS sur chaque nouvelle table, `test/securite/rls-audit.sql` complété ; accès par lien (ou par compte) selon la décision de G1.4, avec un test par action et chaque usage de la clé de service documenté dans `DECISIONS.md`.
 - [ ] G2.3 Données fictives pour la base de travail, dans un script à part (jamais une migration numérotée) : 8 logements, 2 propriétaires, 5 membres d'équipe, 40 réservations sur 3 mois, quelques missions, incidents et messages.
-- [ ] G2.4 Menu du Gérant : groupes de la gestion (10 groupes, 27 entrées) ajoutés au menu existant, pages « Bientôt » ; menus client, concierge et partenaire inchangés (tests).
-- [ ] G2.5 Paramètres : profil (nom affiché, logo, adresse d'envoi des e-mails, ton), notifications (9 événements et leurs canaux), textes modifiables ; notifications du Gérant (la cloche du cadre commun est partagée avec Premium : à signaler).
-- [ ] G2.6 Journal : chaque écriture sensible de la gestion écrit dans `action` (`activite = 'ft'`), sans donnée personnelle.
+- [ ] G2.4 Menu du Gérant : groupes de la gestion (10 groupes, 27 entrées) ajoutés au menu existant, pages « Bientôt » (tests).
+- [ ] G2.5 Paramètres : profil (nom affiché, logo, adresse d'envoi des e-mails, ton), notifications (9 événements et leurs canaux), textes modifiables ; notifications du Gérant (cloche à construire, celle de Premium est partie avec lui).
+- [ ] G2.6 Journal : chaque écriture sensible de la gestion écrit dans `action`, sans donnée personnelle.
 - [ ] G2.7 Une page d'accueil protégée pour l'équipe, le propriétaire et le voyageur (lien de séjour), selon la décision de G1.4.
 
-**Fini quand** : les données fictives s'affichent ; chaque accès de test ne voit que ce qui le concerne ; les audits SQL sont « OK » ; les tests de Premium passent toujours.
+**Fini quand** : les données fictives s'affichent ; chaque accès de test ne voit que ce qui le concerne ; les audits SQL sont « OK » ; tous les tests passent.
 
 ## Lot G3 — Logements, comptes et site propriétaires (2 à 3 semaines)
 
-- [ ] G3.1 Logements : liste en cartes ou en tableau ; fiche en onglets (Général, Synchronisation, Ménage et check-list, Accès et serrure, Livret d'accueil, Bons plans et idées de visite, Stock affilié) ; création, duplication, archivage ; indicateur de fiche complète (section « Back-office › Logements »). Réutilise `/admin/fiches/ft/logements/[id]` et l'activation pour l'assistant.
+- [ ] G3.1 Logements : liste en cartes ou en tableau ; fiche en onglets (Général, Synchronisation, Ménage et check-list, Accès et serrure, Livret d'accueil, Bons plans et idées de visite, Stock affilié) ; création, duplication, archivage ; indicateur de fiche complète (section « Back-office › Logements »). Réutilise `/admin/fiches/logements/[id]` et l'activation pour l'assistant.
 - [ ] G3.2 Onglet Synchronisation : lien iCal entrant et sortant ; emplacement de la prise canaux (vide).
 - [ ] G3.3 Éditeur du livret d'accueil : blocs (titre, icône, contenu, visible avant l'accès ou non), couleurs choisies dans le thème F&T, photos, instructions d'arrivée et de départ ; règles d'ouverture (jours avant l'arrivée, heure, caution reçue) et de fermeture après le départ. Part des sections du logement : une seule saisie pour le livret et l'assistant ; aucun code d'accès en clair. Le livret complet s'affiche en aperçu pour le Gérant ; les voyageurs le verront par leur lien de séjour (G6), pas par `/guide/[id]`.
 - [ ] G3.4 Propriétaires : fiche (coordonnées, IBAN selon la décision de G1.4, logements, taux de commission propre, forfait consommables, documents dont le mandat de gestion avec sa date d'échéance) et accès à l'espace propriétaire. Complète `proprietaire`, `/admin/ft/[id]` et `/proprietaire/[id]`.
@@ -98,7 +101,7 @@ Airbnb, Booking et les paiements en ligne sont branchés plus tard (dernière se
 
 ## Lot G8 — Pilotage et conformité (1 à 2 semaines)
 
-- [ ] G8.1 Tableau de bord du jour, dans celui du Gérant (`/admin/dashboard`) : arrivées, départs, sur place, réservations reçues, alertes cliquables qui mènent à l'action, blocs personnalisables ; la partie Premium reste en place.
+- [ ] G8.1 Tableau de bord du jour, dans celui du Gérant (`/admin/dashboard`) : arrivées, départs, sur place, réservations reçues, alertes cliquables qui mènent à l'action, blocs personnalisables.
 - [ ] G8.2 Statistiques : chiffre d'affaires, occupation calculée sur la période d'activité réelle, ADR, RevPAR, séjour moyen, par logement, canal et propriétaire ; exports CSV et PDF.
 - [ ] G8.3 Avis clients : saisie ou import manuel en attendant les canaux ; brouillon de réponse préparé par l'assistant.
 - [ ] G8.4 Conformité : état des risques par logement (lien Géorisques et rappel à 6 mois), sauvegardes (l'offre gratuite de Supabase n'en fait pas : exports réguliers), export complet des données, journal consultable. Mode gouvernance seulement si le Gérant le décide.
@@ -108,7 +111,7 @@ Airbnb, Booking et les paiements en ligne sont branchés plus tard (dernière se
 
 ## Plus tard — branchements et mise en service (sur décision du Gérant)
 
-- [ ] Hébergement : l'offre gratuite de Vercel est réservée à un usage non commercial, et la base de production gratuite ne reste active que grâce à la tâche quotidienne. À revoir avant que F&T remplace GuestLucky au quotidien.
+- [ ] Hébergement et mise en ligne de F&T : base de production (limite de deux projets gratuits chez Supabase), adresse du site, offre de Vercel (la gratuite est réservée à un usage non commercial). Voir `DEPLOYMENT.md`. À décider avant que F&T remplace GuestLucky au quotidien.
 - [ ] Canaux Airbnb et Booking via le partenaire (piste : Beds24) : association de chaque logement à ses identifiants, coefficient de prix par canal, réservations, messages, prix et disponibilités.
 - [ ] Paiements Stripe : cautions (empreinte bancaire), services, réservation directe sur le site, prélèvements SEPA.
 - [ ] Facturation électronique via une plateforme agréée.

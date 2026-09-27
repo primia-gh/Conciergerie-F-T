@@ -1,5 +1,9 @@
 # Instructions pour Claude Code — mise en production et double identité
 
+> **Historique.** Ce document suppose un seul site pour F&T et Premium. Depuis le 2026-09-27, les
+> deux activités sont séparées (DECISIONS.md) : la suite de F&T suit
+> `docs/gestion-locative/plan-gestion-locative.md`.
+
 *2026-09-24 · à lire avec `docs/feuille-de-route-2026-09.md`. Suivre les règles de `CLAUDE.md` :
 une étape à la fois, plan proposé puis accord du Gérant avant d'écrire du code.*
 

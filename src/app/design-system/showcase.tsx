@@ -59,9 +59,9 @@ export function DesignSystemShowcase() {
       </p>
       <h1 className="mt-2 font-display text-3xl font-medium text-fg">Design System</h1>
       <p className="mt-2 max-w-xl text-fg-muted">
-        Référence vivante des composants de base (brief §36). Les composants métier
-        (RequestCard, ProposalCard, BookingCard, ChatMessage) sont volontairement absents ici —
-        ils arrivent avec leurs modules respectifs (M5, M7, M8, M9), voir ROADMAP.md.
+        Référence vivante des composants de base, aux couleurs « Nuit en forêt ». Les
+        composants métier de la gestion locative arrivent avec leurs lots
+        (docs/gestion-locative/plan-gestion-locative.md).
       </p>
 
       <Section title="Couleurs" description="Tokens définis dans src/app/globals.css.">

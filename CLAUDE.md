@@ -1,39 +1,43 @@
 @AGENTS.md
 
-# Conciergerie F&T — Agent IA
+# Conciergerie F&T
 
-Agent conversationnel pour une conciergerie de location courte durée.
-Le cahier des charges complet fait foi :
+Site et outil de gestion d'une conciergerie de location courte durée : site public pour les
+propriétaires, espace du Gérant (assistant, fiches, logements, prospects) et, en construction, la
+gestion locative complète qui remplacera GuestLucky. Le cahier des charges de l'assistant fait foi :
 
 @docs/cahier-des-charges.md
 
-**Version 2 (2026-09-19) : `docs/cahier-des-charges-v2.md`.** Elle redéfinit l'objectif — un
-assistant du Gérant pour ses deux activités — et, en cas de conflit avec le cahier d'origine,
-**elle prime**. Ne pas l'importer ici (contexte) : la lire quand on touche au périmètre, aux
-décisions ou à l'état d'avancement.
+**Version 2 (2026-09-19) : `docs/cahier-des-charges-v2.md`.** Elle redéfinit l'assistant (brouillons
+validés par le Gérant) et, en cas de conflit avec le cahier d'origine, **elle prime**. Ne pas
+l'importer ici : la lire quand on touche à l'assistant.
 
-## Important : ce dépôt fait aussi tourner un autre site, déjà en ligne
+## Chantier en cours : gestion locative F&T
 
-[conciergerie-f-t.vercel.app](https://conciergerie-f-t.vercel.app) est une conciergerie par
-abonnement pour particuliers (« Conciergerie Premium ») — un produit différent, déjà construit,
-déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le même site.**
+- Branche `gestion-locative` : F&T seul. `master` fait tourner Premium en ligne : on n'y fusionne rien.
+- Reprise améliorée de GuestLucky, pour F&T seulement : Premium est séparé depuis le 2026-09-27.
+- Avant toute tâche de ce chantier, lire `docs/gestion-locative/LISEZ-MOI.md`, puis
+  `regles-gestion-locative.md`.
+- Avancement : `docs/gestion-locative/plan-gestion-locative.md`.
+- Quand le Gérant écrit « lot suivant » ou « reprends la gestion locative » (toujours les lots G1 à
+  G8, jamais L0 à L5 ni A à F) : repérer le premier lot qui a encore des cases vides, dire ce qui
+  est fait et ce qui reste, présenter la suite et attendre son accord.
 
-- Même connexion pour vous : votre compte admin existant sert aussi de compte "Gérant" pour ce
-  nouveau projet — pas de deuxième mot de passe.
-- Les nouvelles tables du cahier des charges (`proprietaire`, `logement`, `reservation`…) sont
-  ajoutées à côté des tables existantes, jamais à leur place. Voir `DATABASE.md` pour ce qui
-  existe déjà avant de nommer une nouvelle table.
-- Ne jamais modifier ni casser ce qui fait tourner Conciergerie Premium sans le signaler
-  explicitement d'abord.
-- Les deux activités partagent le cœur de l'agent et se distinguent par une colonne `activite`
-  (`ft`, `premium`, `commun`) sur les règles, fiches, messages, journal et demandes. Toute requête
-  ou écriture de l'agent doit la renseigner ou la filtrer ; il n'y a plus de valeur par défaut.
+## Important : Conciergerie Premium est un autre site
+
+[conciergerie-f-t.vercel.app](https://conciergerie-f-t.vercel.app) sert Conciergerie Premium
+(conciergerie privée par abonnement), depuis la branche `master` et la base `concierge-app-prod`.
+Décision du 2026-09-27 : **les deux activités sont séparées** (`DECISIONS.md`). Premium continue
+tel quel, sans nouveau développement.
+
+- Ne jamais toucher à `master` ni à la base `concierge-app-prod` sans l'accord explicite du Gérant.
+- L'outil Supabase atteint les deux bases : vérifier le projet avant chaque appel. Base de travail
+  de F&T : `concierge-app-dev` (`kfszucjfoccqcgmmlvnc`).
 
 ## Comment travailler avec moi
 
 - Je ne suis pas développeur. Explique simplement, une phrase par commande.
-- Un lot à la fois (L0 à L5), dans l'ordre du cahier des charges. La version 2 découpe le travail
-  en étapes numérotées (voir `docs/cahier-des-charges-v2.md`) : même principe, une étape à la fois.
+- Un lot à la fois, dans l'ordre du plan (lots G1 à G8 de `docs/gestion-locative/`).
 - Avant d'écrire du code : propose le plan du lot et attends mon accord.
 - En fin de lot : lance les tests, montre ce qui marche, liste ce qui reste.
 - Si une information métier manque, pose-moi la question. N'invente jamais.
@@ -41,7 +45,7 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 
 ## Stack
 
-- Next.js (TypeScript), Supabase (Postgres, auth, stockage), Vercel.
+- Next.js 16 (TypeScript), Supabase (Postgres, auth), Vercel.
 - Modèle de langage appelé côté serveur uniquement.
 - Secrets dans .env.local, jamais dans le code, jamais dans le chat.
 
@@ -49,14 +53,15 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 
 - `src/lib/agent/` noyau : `core.ts` (boucle du modèle), `missions/` (une par cas d'usage : prompt,
   outils, textes de repli), `fiches*.ts`, `donnees-bancaires.ts`, `journal.ts`, `regles.ts`.
-- `src/server/agent/` actions serveur (boîte de réception, fiches, prospects). Chacune commence
-  par `assertRole("admin")`.
-- `src/app/(admin)/admin/boite` et `.../fiches` : les écrans du Gérant.
-- `src/server/db/migrations/` schéma versionné (Drizzle + SQL écrit à la main), `schema.ts` en est la source.
+- `src/server/agent/` actions serveur (boîte de réception, fiches, prospects). Chaque action du
+  Gérant commence par `assertRole("admin")`.
+- `src/app/(admin)/admin/` : l'espace du Gérant. `src/app/(ft)/` : site public et liens envoyés.
+- `src/server/db/migrations/` schéma versionné (Drizzle + SQL écrit à la main), `schema.ts` en est
+  la source. Socle `0000` à `0002` ; la prochaine migration est `0003`.
 - `test/securite/` audits SQL de la base ; `src/lib/agent/securite/` jeux de tests de sécurité.
-- Non construits : `lib/adapters/pms/` (aucun logiciel de réservation choisi), `content/`
-  (les fiches vivent en base, table `fiche_connaissance`). Les règles vivent en base (table `regle`).
-- L'agent n'accède jamais directement à la base : le code lui fournit les fiches, il n'a que les
+- Services externes : une prise par service dans `src/lib/adapters/<prise>/` (à créer avec le
+  premier module qui en a besoin).
+- L'assistant n'accède jamais directement à la base : le code lui fournit les fiches, il n'a que les
   outils déclarés de sa mission (`proposer_reponse` et `escalader` pour l'assistant du Gérant).
 - Toute action sensible passe par la file de validation et écrit dans le journal.
 
@@ -74,107 +79,37 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 
 ## Où on en est
 
-Mis à jour le 2026-09-26 (lots A, B, C1, C2 et D). Branche `v2-assistant-gerant` **fusionnée dans `master` et en ligne**
-(étapes 1 et 2 de `docs/instructions-claude-code-2026-09.md`). On travaille désormais sur `master`.
+Mis à jour le 2026-09-27.
 
-- **Étape 3a et refonte visuelle faites (2026-09-25)** : `/` = page de choix, `/premium` = accueil
-  Premium en « Marine & or » avec photos libres de droits, `/location` = première page F&T en « Nuit
-  en forêt », sélecteur en haut des pages publiques, un thème par activité (`globals.css`).
-  Décisions : `DECISIONS.md`. Maquettes : canevas « Conciergerie F&T — Accueil ».
-  **Reste 3b** : la page F&T complète de la maquette attend du vrai contenu du Gérant (photos,
-  avis, chiffres, zones ; la maquette dit « plusieurs régions », la fiche offre « Grand Est »).
-
-- **Décision du 2026-09-27 : les deux activités se séparent.** Premium reste en ligne tel quel
-  sur ce site (`master`), sans nouveau développement. F&T devient un site à part, construit sur la
-  branche `gestion-locative` (reprise améliorée de GuestLucky, Premium retiré). La base
-  `concierge-app-dev` est réaffectée à F&T : **Premium n'a plus de base d'essai.** Détail :
-  `DECISIONS.md`.
-- **En production** (vérifié le 2026-09-24) : le site en ligne utilise `concierge-app-prod`
-  (migrations 0000 à 0027 — 0027 appliquée le 2026-09-27 —, audits rejoués). Variables Vercel (Production seulement) :
-  `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
-  `SUPABASE_SERVICE_ROLE_KEY`, `CRON_SECRET` ; aucune en Preview. La tâche quotidienne
-  `/api/cron/relances` (8 h UTC) a été lancée à la main : elle passe avec la clé `service_role`,
-  et c'est elle qui évite la remise en pause de la base.
-- **Compte admin de production** créé le 2026-09-24 par le Gérant (Supabase → Add user, puis rôle
-  passé à `admin` en SQL, comme `seed-dev-accounts.sql`). Connexion et écrans `/admin/boite`,
-  `/admin/fiches` vérifiés en ligne. Le compte admin utilisé avant n'existait que sur la base de dev.
-- **Lot C1 « espaces connectés » fait (2026-09-25)** : tous les espaces connectés (client,
-  concierge, partenaire, Gérant, « Mon compte ») passent en « Marine & or » dans un cadre commun
-  (`src/components/espace/` : barre du haut, menu selon le rôle, cloche qui ouvre la demande
-  concernée et « tout marquer comme lu », menu du compte, menu mobile). Espace client refait :
-  tableau de bord (propositions à traiter en tête, suivi en six étapes, forfait, suggestions par
-  catégorie quand rien n'est en cours), nouvelle demande en 4 étapes au lieu de 8, suivi d'une
-  demande (étapes, choix d'une option avec confirmation, messages), chargements en squelette.
-  « Mon compte » : e-mail affiché, changement de mot de passe sans e-mail. Dates à l'heure de
-  Paris (`src/lib/dates.ts`). Polices rangées par activité + `cssChunking: "graph"` : chaque page
-  ne précharge que les siennes. **Vérifié** sur une page d'aperçu à données fictives (base de dev
-  en pause), jamais avec un vrai compte client : à essayer en ligne.
-- **Lot D « formules Premium » fait (2026-09-26)** : décisions du Gérant : prix « sur demande »
-  (Free « Gratuit »), aucun délai chiffré, questionnaire qui conseille sans rien enregistrer,
-  activation à la main en attendant le paiement en ligne. Une seule source : `src/lib/forfaits.ts`
-  (testée contre `seed.sql`). Pages publiques `/premium/forfaits` (comparaison) et
-  `/premium/conseil` (3 questions). Espace client « Ma formule » (`/client/forfait`, demande en un
-  clic, annulable) et écran « limite atteinte » qui propose la formule au-dessus. Espace du Gérant
-  « Formules » (`/admin/forfaits`) : activer, clore, changer ; compteur dans « À traiter ». La
-  demande en cours est rangée dans `client_profiles.preferences.demande_forfait` (aucune
-  migration). **Réponse prioritaire appliquée (2026-09-26, accord du Gérant)** : la formule du
-  client fixe la priorité de chaque nouvelle demande (`plans.features.priority` : Free normale,
-  Premium « Prioritaire », VIP et Private « Très prioritaire ») ; les concierges voient ces demandes
-  en tête de leur file. **Faille corrigée** : la base laissait un client modifier sa propre
-  demande (priorité, statut…) et même se donner le rôle admin en contournant le site ; les verrous
-  d'écriture (migration `0027`) sont en production depuis le 2026-09-27, contrôles rejoués (15/15).
-- **Lot C2 « espaces de l'équipe » fait (2026-09-26)** : espace concierge refait (tableau de bord
-  « à prendre / en cours », demande en deux colonnes, éditeur de proposition qui montre ce que verra
-  le client, envoi et retrait d'option confirmés). Espace du Gérant : tableau de bord des deux
-  activités (« à traiter », alerte si une tâche de l'assistant agit sans clic), prospects F&T filtrés
-  par statut avec appel en un clic, demandes Premium avec une page de détail en lecture seule
-  (`/admin/requests/[id]`), partenaires, boîte de réception, fiches et logements. Nouveau bouton
-  « Tout remettre en « Propose » » dans les réglages d'autonomie (`toutRemettreEnPropose`, journalisé,
-  testé). Les formulaires gardent la saisie en cas d'erreur (`src/hooks/envoyer-sans-vider.ts`).
-  Vérifié sur une page d'aperçu à données fictives, pas avec de vraies données.
-- **Lot B « acquisition de propriétaires F&T » fait (2026-09-25)** : `/proprietaires` complète
-  (fiche offre validée publiée telle quelle : 20 %, sans engagement, Grand Est, services, déroulé,
-  FAQ) et formulaire d'estimation (`src/server/agent/estimation.ts`, action publique : champ piège,
-  délai minimum, limite de débit) → propriétaire « prospect » + bien dans `/admin/ft`, journal
-  `demande_estimation`, alerte au Gérant si Resend est branché. Promesse affichée : rappel sous 24 h
-  (accord du Gérant). Pas de relance automatique pour ces demandes.
-- **Lot A « fondations » fait (2026-09-25)** : mot de passe oublié (`/mot-de-passe-oublie`,
-  `/nouveau-mot-de-passe`), arrivée des liens e-mail (`/auth/callback` ; liens du tableau de bord
-  Supabase récupérés par `recuperation-session.tsx`), retour vers la page demandée après
-  connexion (`cheminInterneSur`), pages 404 et d'erreur, données structurées JSON-LD, lien
-  « Aller au contenu », « Voir le site » dans l'admin. Connexion et inscription en « Marine & or ».
-  **Limite** : sans SMTP personnalisé (Resend, lot F), Supabase n'envoie d'e-mails qu'aux membres
-  de l'équipe Supabase : un client ne reçoit ni confirmation d'inscription ni lien de
-  réinitialisation. Vérifier aussi dans Supabase (Authentication → URL Configuration) que
-  `https://conciergerie-f-t.vercel.app/**` est dans les Redirect URLs. Supprimer depuis Supabase un
-  compte qui a des demandes échoue (`request_status_history.changed_by` obligatoire).
-- **Attention, relance automatique** : la règle `relance_prospect_48h` est au niveau « Agit seul »
-  en production. Rien ne part aujourd'hui (aucun prospect, chat coupé, pas de `RESEND_API_KEY`),
-  mais activer le chat et Resend fera partir de vraies relances. Le tableau de bord du Gérant le
-  signale, et « Tout remettre en « Propose » » (`/admin/ft/regles`) la ramène en un clic.
-- **Base de dev réaffectée à F&T** (2026-09-27) : `concierge-app-dev` était de nouveau active ; elle
-  sert désormais au chantier F&T et peut être vidée. Pour retravailler Premium, il faudra une autre
-  base d'essai. Ne jamais pointer le local vers la production.
-- **Construit et testé** (400 tests + audits SQL sur la base de dev) : boîte de réception
-  (`/admin/boite`), fiches et logements (`/admin/fiches`), assistant du Gérant, garde-fous, journal
-  verrouillé, tests de sécurité. Le chat public de prospection est construit mais **désactivé**.
+- **Séparation d'avec Premium faite (lot G1)** : pages, actions, composants et tables de Premium
+  retirés de la branche ; accueil F&T à la racine `/` ; un seul thème « Nuit en forêt » (connexion
+  et espace du Gérant compris) ; rôles `admin` (le Gérant) et `en_attente` (aucun accès), plus
+  d'inscription publique ; plus de colonne `activite` dans l'assistant. `/confidentialite` réécrite
+  pour F&T seul, avec « [À COMPLÉTER] » là où il manque une information du Gérant.
+- **Base de travail** : `concierge-app-dev` reconstruite pour F&T (migrations `0000` à `0002`),
+  comptes de test `dev-admin@example.invalid` et `dev-attente@example.invalid`
+  (`src/server/db/seed-dev-accounts.sql`). Audits rejoués : droits 25/25, journal 5/5, RLS 17/17.
+  `.env.local` pointe dessus. Ne jamais pointer le local vers une base de production.
+- **Vérifié en local** (2026-09-27) : accueil, connexion du Gérant de test, tableau de bord,
+  boîte de réception, fiches, autonomie ; un compte « en attente » ne voit que « Votre accès n'est
+  pas encore ouvert ».
+- **Production Premium** : migration `0027` (verrous d'écriture) appliquée le 2026-09-27 avec
+  l'accord du Gérant ; un client ne peut plus se donner le rôle admin (contrôles 15/15).
+- **Décisions de départ** : notées dans `DECISIONS.md` ; trois décidées par le Gérant, les autres
+  retenues par défaut (accès par liens, pas d'IBAN enregistré, vouvoiement, tâches fréquentes par
+  Supabase Cron…), modifiables par lui.
+- **Façon de travailler** : le 2026-09-27, le Gérant a demandé d'enchaîner les lots sans redemander
+  le plan de chacun ; ne s'arrêter qu'aux points d'arrêt des règles du chantier (production,
+  dépense, information métier manquante, suppression de données, `master`/Premium).
+- **Prochaine étape** : lot G2 (fondations : schéma des 36 objets, accès par lien, données fictives,
+  menu, paramètres, journal).
 - **Rien ne part automatiquement** : toutes les tâches de l'assistant sont au niveau « Propose ».
-- **Essayé le 2026-09-19, connecté en admin sur la base de dev** (vérifié dans la base et le
-  journal) : versions et restauration d'une fiche, création d'un logement, activation après les
-  quatre sections, avertissement de code, boîte de réception en mode démonstration, masquage d'un
-  numéro de carte, traitement d'une escalade, « ajouter à la fiche ».
-- **Jamais fait, à ne pas croire fait** : jamais essayé avec le vrai modèle (qualité des
-  brouillons, langues, escalades, manipulations). Aucune clé Anthropic dans Vercel ; une valeur
-  est présente dans `.env.local` depuis le 2026-09-22, jamais vérifiée. Aucune vraie fiche saisie
-  (seulement des données de test, sur la base de dev).
-- **Accès de l'assistant** : l'outil Vercel connecté ne peut pas lire les réglages du projet
-  (403) ; on peut en revanche vérifier la base utilisée par le site en ligne sans aucun secret,
-  dans l'en-tête public `Content-Security-Policy` (`curl -I`). Le navigateur d'aperçu de
-  l'application bloque les fichiers `/_next/static` du site en ligne (page affichée sans styles) :
-  pour voir le rendu de production, lancer `npm run build` puis la configuration
-  `concierge-prod-local` (`.claude/launch.json`).
-- **Décisions ouvertes** : voir `docs/cahier-des-charges-v2.md` (questions ouvertes). Le logiciel
-  de réservation reste non choisi et n'est pas nécessaire aujourd'hui.
+- **Jamais fait, à ne pas croire fait** : l'assistant n'a jamais tourné avec le vrai modèle
+  (`npm run eval:securite` non lancé) ; aucune vraie fiche saisie ; F&T n'a ni base de production ni
+  adresse en ligne (`DEPLOYMENT.md`).
+- **Accès de l'assistant** : pour voir le rendu de production, lancer `npm run build` puis la
+  configuration `concierge-prod-local` (`.claude/launch.json`). Si la connexion échoue en local à
+  cause d'un antivirus, utiliser `concierge-dev-certificats` (`docs/exploitation-agent.md`).
 
 ## Commandes
 
@@ -188,5 +123,5 @@ npm run eval:securite   # évalue le VRAI modèle contre 15 manipulations (coût
 npx drizzle-kit generate --name <nom>   # nouvelle migration : lire docs/exploitation-agent.md avant (pièges)
 ```
 
-Exploitation complète (variables, migrations, mise en service, retour arrière) :
-`docs/exploitation-agent.md`.
+Exploitation (variables, migrations, retour arrière) : `docs/exploitation-agent.md`. Mise en
+service : `DEPLOYMENT.md`.

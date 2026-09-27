@@ -1,7 +1,7 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-// Renommé depuis `middleware.ts` : convention Next.js 16 (voir ARCHITECTURE.md §11).
+// Renommé depuis `middleware.ts` : convention Next.js 16 (voir ARCHITECTURE.md §5).
 export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
