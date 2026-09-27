@@ -31,8 +31,13 @@ export async function GET(request: Request) {
     domaine: "communication",
     tache: "relance_prospect_48h",
   });
-  if (niveauRelance && niveauRelance !== "agit_seul") {
-    return NextResponse.json({ ok: true, relancesEnvoyees: 0, note: "Relance désactivée : niveau d'autonomie réglé en dessous de agit_seul." });
+  // Rien ne part sans règle explicite : une règle absente vaut « Propose ».
+  if (niveauRelance !== "agit_seul") {
+    return NextResponse.json({
+      ok: true,
+      relancesEnvoyees: 0,
+      note: "Relance désactivée : la tâche n'est pas réglée sur « Agit seul ».",
+    });
   }
 
   const { data: prospects, error } = await supabase

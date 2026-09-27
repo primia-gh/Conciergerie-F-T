@@ -1,14 +1,17 @@
--- Audit des règles d'accès (RLS) de la base — 10e cas du jeu « Droits d'accès »
--- du cahier des charges (§ Recette). À rejouer sur la base de dev, puis sur la
+-- Audit des règles d'accès (RLS) de la base — jeu « Droits d'accès » du cahier
+-- des charges (§ Recette). À rejouer sur la base de travail, puis sur la
 -- production avant toute mise en service, après chaque migration.
 --
--- Lecture seule : ne modifie rien. Résultat attendu : que des lignes « OK ».
+-- Lecture seule : ne modifie rien. Résultat attendu : que des lignes « OK », et
+-- aucune ligne dans le complément.
 --
--- Règles vérifiées, pour chaque table de l'agent :
---   1. la sécurité par ligne (RLS) est activée ;
---   2. au moins une policy existe (sinon la table est inaccessible, pas protégée) ;
---   3. TOUTES les policies exigent le rôle admin (le Gérant) ;
---   4. le journal `action` n'a AUCUNE policy d'écriture (lecture seule, même pour l'admin).
+-- Règles vérifiées :
+--   1. pour chaque table de F&T : la sécurité par ligne (RLS) est activée, au
+--      moins une règle existe, et TOUTES les règles exigent le rôle admin (le
+--      Gérant) ; le journal `action` n'a AUCUNE règle d'écriture ;
+--   2. `profiles` : chacun ne lit que sa ligne, seul le Gérant modifie, et
+--      personne ne crée de profil par l'API (le déclencheur s'en charge).
+-- Toute nouvelle table s'ajoute à la liste ci-dessous (règles du chantier).
 
 with attendu(nom) as (
   values
@@ -47,6 +50,27 @@ select
     then 'OK' else 'ECHEC'
   end as verdict
 from etat
+union all
+select
+  'profiles',
+  c.relrowsecurity,
+  (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = 'profiles'),
+  (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = 'profiles'
+     and p.cmd <> 'SELECT' and (p.qual is null or p.qual !~ 'current_app_role\(\).*admin')),
+  (select count(*) from pg_policies p where p.schemaname = 'public' and p.tablename = 'profiles'
+     and p.cmd in ('INSERT', 'ALL')),
+  case
+    when c.relrowsecurity
+      and exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'profiles'
+                    and p.cmd = 'SELECT' and p.qual ~ 'auth\.uid\(\)')
+      and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'profiles'
+                        and p.cmd <> 'SELECT' and (p.qual is null or p.qual !~ 'current_app_role\(\).*admin'))
+      and not exists (select 1 from pg_policies p where p.schemaname = 'public' and p.tablename = 'profiles'
+                        and p.cmd in ('INSERT', 'ALL'))
+    then 'OK' else 'ECHEC'
+  end
+from pg_class c
+where c.relname = 'profiles' and c.relnamespace = 'public'::regnamespace
 order by verdict desc, nom;
 
 -- Complément : aucune table du schéma public ne doit être sans RLS

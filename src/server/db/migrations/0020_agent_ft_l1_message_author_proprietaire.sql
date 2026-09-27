@@ -1,1 +1,0 @@
-ALTER TYPE "public"."message_agent_author" ADD VALUE 'proprietaire';
