@@ -10,17 +10,15 @@ describe("isPublicPath", () => {
   });
 
   it("garde publiques les pages déjà ouvertes à tous", () => {
-    for (const chemin of ["/", "/location", "/premium", "/login", "/signup", "/proprietaires", "/confidentialite"]) {
+    for (const chemin of ["/", "/login", "/proprietaires", "/confidentialite"]) {
       expect(isPublicPath(chemin)).toBe(true);
     }
   });
 
-  it("ouvre sans compte la comparaison des forfaits et le questionnaire Premium, et rien de plus", () => {
-    expect(isPublicPath("/premium/forfaits")).toBe(true);
-    expect(isPublicPath("/premium/conseil")).toBe(true);
-    expect(isPublicPath("/premium/forfaits/admin")).toBe(false);
-    expect(isPublicPath("/client/forfait")).toBe(false);
-    expect(isPublicPath("/admin/forfaits")).toBe(false);
+  it("n'ouvre plus les anciennes pages de Premium ni l'inscription publique", () => {
+    for (const chemin of ["/premium", "/premium/forfaits", "/location", "/signup", "/compte-supprime"]) {
+      expect(isPublicPath(chemin)).toBe(false);
+    }
   });
 
   it("ouvre sans compte les étapes du mot de passe oublié et l'arrivée des liens e-mail", () => {
@@ -29,10 +27,8 @@ describe("isPublicPath", () => {
     }
   });
 
-  it("laisse les réseaux sociaux lire les images d'aperçu des deux accueils", () => {
+  it("laisse les réseaux sociaux lire l'image d'aperçu de l'accueil", () => {
     expect(isPublicPath("/opengraph-image-qoynq3")).toBe(true);
-    expect(isPublicPath("/premium/opengraph-image-1iyv64")).toBe(true);
-    expect(isPublicPath("/location/opengraph-image-3k2x9a")).toBe(true);
   });
 
   it("ne s'étend pas aux adresses voisines", () => {
@@ -43,7 +39,7 @@ describe("isPublicPath", () => {
   });
 
   it("laisse protégés les espaces connectés", () => {
-    for (const chemin of ["/admin/boite", "/admin/fiches", "/client/dashboard", "/concierge/dashboard", "/partner/dashboard"]) {
+    for (const chemin of ["/admin/boite", "/admin/fiches", "/admin/dashboard", "/account", "/acces-en-attente"]) {
       expect(isPublicPath(chemin)).toBe(false);
     }
   });

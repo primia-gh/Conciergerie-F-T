@@ -48,7 +48,7 @@ export function VueProspects({ data, statut }: { data: ProspectRow[]; statut: (t
         titre="Prospects"
         actions={
           <>
-            <Link href="/admin/fiches/ft/offre_ft" className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-muted hover:text-fg">
+            <Link href="/admin/fiches/general/offre_ft" className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-muted hover:text-fg">
               <FileText aria-hidden="true" className="h-4 w-4" /> Fiche offre
             </Link>
             <Link href="/admin/ft/regles" className="inline-flex min-h-11 items-center gap-2 text-sm text-fg-muted hover:text-fg">

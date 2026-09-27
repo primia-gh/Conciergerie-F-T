@@ -22,31 +22,28 @@ describe("sections", () => {
   });
 
   it("conserve la clé « offre_ft » déjà utilisée en base et par le chat de prospection", () => {
-    expect(SECTIONS_GLOBALES.ft.map((s) => s.cle)).toContain("offre_ft");
+    expect(SECTIONS_GLOBALES.map((s) => s.cle)).toContain("offre_ft");
   });
 
-  it("Premium n'a pas de logement : aucune section de logement", () => {
-    expect(sectionsPour("premium", "logement")).toEqual([]);
-    expect(sectionsPour("ft", "logement")).toBe(SECTIONS_LOGEMENT);
+  it("donne les sections de logement pour un logement, les sections générales sinon", () => {
+    expect(sectionsPour("logement")).toBe(SECTIONS_LOGEMENT);
+    expect(sectionsPour("globale")).toBe(SECTIONS_GLOBALES);
   });
 
-  it("aucune clé n'est partagée entre les activités (pas de collision de version)", () => {
-    const cles = [
-      ...SECTIONS_GLOBALES.ft.map((s) => s.cle),
-      ...SECTIONS_GLOBALES.premium.map((s) => s.cle),
-    ];
+  it("aucune clé n'est partagée entre fiche générale et fiche de logement", () => {
+    const cles = [...SECTIONS_GLOBALES.map((s) => s.cle), ...SECTIONS_LOGEMENT.map((s) => s.cle)];
     expect(new Set(cles).size).toBe(cles.length);
   });
 
-  it("trouverSection ne reconnaît une section que dans sa bonne portée et sa bonne activité", () => {
-    expect(trouverSection("ft", "logement", "acces")?.libelle).toBe("Accès");
-    expect(trouverSection("ft", "globale", "acces")).toBeUndefined();
-    expect(trouverSection("premium", "globale", "offre_ft")).toBeUndefined();
-    expect(trouverSection("premium", "logement", "acces")).toBeUndefined();
+  it("trouverSection ne reconnaît une section que dans sa bonne portée", () => {
+    expect(trouverSection("logement", "acces")?.libelle).toBe("Accès");
+    expect(trouverSection("globale", "acces")).toBeUndefined();
+    expect(trouverSection("logement", "offre_ft")).toBeUndefined();
+    expect(trouverSection("globale", "offre_ft")?.libelle).toBe("Offre F&T");
   });
 
   it("l'aide de la section d'accès interdit d'y noter un code", () => {
-    expect(trouverSection("ft", "logement", "acces")!.aide).toContain("Pas de code");
+    expect(trouverSection("logement", "acces")!.aide).toContain("Pas de code");
   });
 
   it("fixe la longueur maximale d'une fiche à 8 000 caractères", () => {

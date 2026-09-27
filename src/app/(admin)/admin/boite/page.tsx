@@ -26,7 +26,7 @@ export default async function AdminBoitePage({ searchParams }: PageProps<"/admin
     supabase
       .from("demande")
       .select(
-        "id, activite, statut, expediteur, contenu_recu, categorie_escalade, escalade_urgente, traite_le, created_at",
+        "id, statut, expediteur, contenu_recu, categorie_escalade, escalade_urgente, traite_le, created_at",
       )
       .order("created_at", { ascending: false })
       .limit(50)

@@ -81,7 +81,7 @@ describe("creerDemande", () => {
     assertRole.mockRejectedValue(new Error("Action non autorisée pour ce rôle."));
 
     await expect(
-      creerDemande(etatInitial, formulaire({ activite: "ft", contenu: "Bonjour" })),
+      creerDemande(etatInitial, formulaire({ contenu: "Bonjour" })),
     ).rejects.toThrow("non autorisée");
 
     expect(createServiceClient).not.toHaveBeenCalled();
@@ -90,7 +90,7 @@ describe("creerDemande", () => {
   });
 
   it("refuse une saisie invalide sans rien enregistrer", async () => {
-    const etat = await creerDemande(etatInitial, formulaire({ activite: "commun", contenu: "Bonjour" }));
+    const etat = await creerDemande(etatInitial, formulaire({ contenu: "   " }));
 
     expect(etat.error).toBeTruthy();
     expect(createServiceClient).not.toHaveBeenCalled();
@@ -112,13 +112,12 @@ describe("creerDemande", () => {
     await expect(
       creerDemande(
         etatInitial,
-        formulaire({ activite: "ft", expediteur: "Marie", contenu: "Quel est le wifi ?" }),
+        formulaire({ expediteur: "Marie", contenu: "Quel est le wifi ?" }),
       ),
     ).rejects.toThrow(`REDIRECT:/admin/boite/${ID}`);
 
     const insertion = operations.find((o) => o.op === "insert")!;
     expect(insertion.payload).toEqual({
-      activite: "ft",
       logement_id: null,
       expediteur: "Marie",
       contenu_recu: "Quel est le wifi ?",
@@ -129,32 +128,14 @@ describe("creerDemande", () => {
     expect(miseAJour.filtres).toContainEqual(["eq:id", ID]);
     expect(ecrireAuJournal).toHaveBeenCalledWith(
       expect.objectContaining({
-        activite: "ft",
         type: "preparation_brouillon",
         entiteType: "demande",
         entiteId: ID,
-        regleAppliquee: "assistant_gerant_ft",
+        regleAppliquee: "assistant_gerant",
         autonomieAuMoment: "propose",
         auteur: "agent",
         resultat: "brouillon_pret",
       }),
-    );
-  });
-
-  it("transmet l'activité choisie à l'assistant (Premium n'est jamais traité comme F&T)", async () => {
-    fakeDb({ insert: { data: { id: ID }, error: null }, update: { error: null } });
-    preparerReponseAssistant.mockResolvedValue({ mode: "demo", information: "démo" });
-
-    await expect(
-      creerDemande(etatInitial, formulaire({ activite: "premium", contenu: "Bonjour" })),
-    ).rejects.toThrow("REDIRECT");
-
-    expect(preparerReponseAssistant).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ activite: "premium", contenuRecu: "Bonjour" }),
-    );
-    expect(ecrireAuJournal).toHaveBeenCalledWith(
-      expect.objectContaining({ activite: "premium", regleAppliquee: "assistant_gerant_premium" }),
     );
   });
 
@@ -163,7 +144,7 @@ describe("creerDemande", () => {
     preparerReponseAssistant.mockRejectedValue(new Error("API indisponible"));
 
     await expect(
-      creerDemande(etatInitial, formulaire({ activite: "ft", contenu: "Bonjour" })),
+      creerDemande(etatInitial, formulaire({ contenu: "Bonjour" })),
     ).rejects.toThrow(`REDIRECT:/admin/boite/${ID}`);
 
     expect(operations.find((o) => o.op === "update")!.payload).toMatchObject({
@@ -178,7 +159,7 @@ describe("creerDemande", () => {
 
   describe("avec un logement", () => {
     const LOGEMENT = "44444444-4444-4444-8444-444444444444";
-    const champs = { activite: "ft", logementId: LOGEMENT, contenu: "Le wifi ne marche pas" };
+    const champs = { logementId: LOGEMENT, contenu: "Le wifi ne marche pas" };
 
     it("refuse un logement introuvable, sans rien enregistrer ni appeler l'assistant", async () => {
       const operations = fakeDb({ select: { data: null } });
@@ -200,13 +181,6 @@ describe("creerDemande", () => {
       expect(preparerReponseAssistant).not.toHaveBeenCalled();
     });
 
-    it("refuse un logement pour Premium avant même de lire la base", async () => {
-      const etat = await creerDemande(etatInitial, formulaire({ ...champs, activite: "premium" }));
-
-      expect(etat.error).toBe("Un logement n'existe que pour F&T.");
-      expect(createServiceClient).not.toHaveBeenCalled();
-    });
-
     it("avec un logement activé : l'enregistre sur la demande et le confie à l'assistant", async () => {
       const operations = fakeDb({
         select: { data: { id: LOGEMENT, statut: "actif" } },
@@ -218,12 +192,11 @@ describe("creerDemande", () => {
       await expect(creerDemande(etatInitial, formulaire(champs))).rejects.toThrow(`REDIRECT:/admin/boite/${ID}`);
 
       expect(operations.find((o) => o.op === "insert")!.payload).toMatchObject({
-        activite: "ft",
         logement_id: LOGEMENT,
       });
       expect(preparerReponseAssistant).toHaveBeenCalledWith(
         expect.anything(),
-        expect.objectContaining({ activite: "ft", logementId: LOGEMENT }),
+        expect.objectContaining({ logementId: LOGEMENT }),
       );
     });
   });
@@ -231,7 +204,7 @@ describe("creerDemande", () => {
   it("renvoie une erreur si la demande ne peut pas être enregistrée, sans appeler l'assistant", async () => {
     fakeDb({ insert: { data: null, error: { message: "panne" } } });
 
-    const etat = await creerDemande(etatInitial, formulaire({ activite: "ft", contenu: "Bonjour" }));
+    const etat = await creerDemande(etatInitial, formulaire({ contenu: "Bonjour" }));
 
     expect(etat.error).toBeTruthy();
     expect(preparerReponseAssistant).not.toHaveBeenCalled();
@@ -240,7 +213,7 @@ describe("creerDemande", () => {
 
 describe("cloturerDemande", () => {
   const demandePrete = {
-    data: { id: ID, activite: "ft", statut: "brouillon_pret", brouillon: "Bonjour.", traite_le: null },
+    data: { id: ID, statut: "brouillon_pret", brouillon: "Bonjour.", traite_le: null },
   };
 
   it("refuse tout quand l'appelant n'est pas admin", async () => {
@@ -270,7 +243,6 @@ describe("cloturerDemande", () => {
     expect(miseAJour.filtres).toContainEqual(["is:traite_le", null]);
     expect(ecrireAuJournal).toHaveBeenCalledWith(
       expect.objectContaining({
-        activite: "ft",
         type: "validation_brouillon",
         auteur: "gerant",
         resultat: "valide",

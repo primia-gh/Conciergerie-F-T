@@ -8,7 +8,6 @@ const L2 = "22222222-2222-4222-8222-222222222222";
 
 const ligne = (partiel: Partial<LigneFiche>): LigneFiche => ({
   logement_id: null,
-  activite: "ft",
   section: "offre_ft",
   version: 1,
   contenu: "x",
@@ -17,16 +16,14 @@ const ligne = (partiel: Partial<LigneFiche>): LigneFiche => ({
 });
 
 describe("resumerFiches", () => {
-  it("garde la dernière version de chaque section globale, séparément par activité", () => {
+  it("garde la dernière version de chaque section globale", () => {
     const r = resumerFiches([
-      ligne({ activite: "ft", section: "offre_ft", version: 1 }),
-      ligne({ activite: "ft", section: "offre_ft", version: 3 }),
-      ligne({ activite: "premium", section: "faq_premium", version: 2 }),
+      ligne({ section: "offre_ft", version: 1 }),
+      ligne({ section: "offre_ft", version: 3 }),
     ]);
 
-    expect(r.globales["ft::offre_ft"]!.version).toBe(3);
-    expect(r.globales["premium::faq_premium"]!.version).toBe(2);
-    expect(Object.keys(r.globales)).toHaveLength(2);
+    expect(r.globales["offre_ft"]!.version).toBe(3);
+    expect(Object.keys(r.globales)).toHaveLength(1);
   });
 
   it("sépare les fiches de chaque logement et garde leur dernière version", () => {
@@ -47,7 +44,7 @@ describe("resumerFiches", () => {
       ligne({ logement_id: L1, section: "regles", version: 5 }),
     ]);
 
-    expect(r.globales["ft::regles"]!.version).toBe(1);
+    expect(r.globales["regles"]!.version).toBe(1);
     expect(r.parLogement[L1]![0]!.version).toBe(5);
   });
 
@@ -57,20 +54,18 @@ describe("resumerFiches", () => {
 });
 
 describe("lireVersions", () => {
-  it("filtre par activité, section et logement, ou fiches globales sans logement", async () => {
+  it("filtre par section et logement, ou fiches globales sans logement", async () => {
     const { client, operations } = fauxSupabase(() => ({ data: [] }));
 
-    await lireVersions(client as unknown as SupabaseClient, { activite: "ft", logementId: L1, section: "acces" });
-    await lireVersions(client as unknown as SupabaseClient, { activite: "premium", logementId: null, section: "faq_premium" });
+    await lireVersions(client as unknown as SupabaseClient, { logementId: L1, section: "acces" });
+    await lireVersions(client as unknown as SupabaseClient, { logementId: null, section: "offre_ft" });
 
     expect(operations[0]!.filtres).toEqual([
-      ["eq:activite", "ft"],
       ["eq:section", "acces"],
       ["eq:logement_id", L1],
     ]);
     expect(operations[1]!.filtres).toEqual([
-      ["eq:activite", "premium"],
-      ["eq:section", "faq_premium"],
+      ["eq:section", "offre_ft"],
       ["is:logement_id", null],
     ]);
   });
@@ -79,7 +74,6 @@ describe("lireVersions", () => {
     const { client } = fauxSupabase(() => ({ data: null }));
 
     const r = await lireVersions(client as unknown as SupabaseClient, {
-      activite: "ft",
       logementId: null,
       section: "offre_ft",
     });

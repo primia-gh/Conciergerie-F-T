@@ -7,7 +7,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/client/", "/concierge/", "/admin/", "/partner/", "/design-system"],
+      // Espace du Gérant, liens personnels (voyageurs, propriétaires) et pages techniques.
+      disallow: ["/admin/", "/account", "/guide/", "/proprietaire/", "/design-system"],
     },
     sitemap: `${base}/sitemap.xml`,
   };

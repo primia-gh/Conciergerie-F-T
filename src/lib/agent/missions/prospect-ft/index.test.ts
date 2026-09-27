@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { MISSION_PROSPECT_FT, buildPromptProspectProprietaire } from "./index";
 
 describe("MISSION_PROSPECT_FT", () => {
-  it("travaille pour l'activité F&T", () => {
-    expect(MISSION_PROSPECT_FT.activite).toBe("ft");
+  it("porte un nom stable, repris dans le journal", () => {
+    expect(MISSION_PROSPECT_FT.nom).toBe("prospect_ft");
   });
 
   it("n'expose que les trois outils prévus en phase 1", () => {

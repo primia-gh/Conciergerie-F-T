@@ -27,11 +27,10 @@ function formulaire(champs: Record<string, string>) {
   return f;
 }
 
-type Demande = { id: string; activite: string; logement_id: string | null; statut: string; traite_le: string | null };
+type Demande = { id: string; logement_id: string | null; statut: string; traite_le: string | null };
 
 const demandeCorrigee: Demande = {
   id: DEMANDE,
-  activite: "ft",
   logement_id: LOGEMENT,
   statut: "corrige",
   traite_le: "2026-09-19T10:00:00Z",
@@ -116,7 +115,6 @@ describe("ajouterALaFiche", () => {
     expect(etat).toEqual({ error: null, success: true, avertissements: [] });
     const insertion = operations.find((o) => o.op === "insert")!;
     expect(insertion.payload).toEqual({
-      activite: "ft",
       logement_id: LOGEMENT,
       section: "acces",
       contenu: "Étage 3\nAscenseur\nAscenseur en panne jusqu'au 30 septembre",
@@ -126,7 +124,6 @@ describe("ajouterALaFiche", () => {
     expect(operations.some((o) => o.op === "update")).toBe(false);
     expect(ecrireAuJournal).toHaveBeenCalledWith(
       expect.objectContaining({
-        activite: "ft",
         type: "ajout_a_la_fiche",
         entiteId: "nouvelle",
         auteur: "gerant",
@@ -147,23 +144,22 @@ describe("ajouterALaFiche", () => {
     expect(operations.find((o) => o.op === "insert")!.payload).toMatchObject({ logement_id: LOGEMENT });
   });
 
-  it("une fiche générale s'enrichit sans logement, avec l'activité de la demande", async () => {
+  it("une fiche générale s'enrichit sans logement", async () => {
     const operations = installer({
-      demande: { ...demandeCorrigee, activite: "premium", logement_id: null },
+      demande: { ...demandeCorrigee, logement_id: null },
       fiche: null,
     });
 
     const etat = await ajouterALaFiche(
       DEMANDE,
       initial,
-      formulaire({ cible: "globale:faq_premium", ligne: "Résiliation possible à tout moment" }),
+      formulaire({ cible: "globale:offre_ft", ligne: "Sans engagement" }),
     );
 
     expect(etat.success).toBe(true);
     expect(operations.find((o) => o.op === "insert")!.payload).toMatchObject({
-      activite: "premium",
       logement_id: null,
-      section: "faq_premium",
+      section: "offre_ft",
       version: 1,
     });
   });
@@ -177,7 +173,7 @@ describe("ajouterALaFiche", () => {
     expect(operations.some((o) => o.op === "insert")).toBe(false);
   });
 
-  it("refuse une section d'une autre activité (section Premium pour une demande F&T)", async () => {
+  it("refuse une section qui n'existe pas (ancienne section Premium)", async () => {
     const operations = installer({ demande: { ...demandeCorrigee, logement_id: null } });
 
     const etat = await ajouterALaFiche(DEMANDE, initial, formulaire({ cible: "globale:faq_premium", ligne: "x" }));

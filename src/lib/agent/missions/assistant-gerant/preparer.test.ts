@@ -4,7 +4,7 @@ import type { jouerTourAgent } from "../../core";
 import { preparerReponseAssistant } from "./preparer";
 
 const FICHES = [
-  { id: "f1", activite: "ft", logement_id: null, section: "equipements", version: 2, contenu: "Wifi : réseau Maison." },
+  { id: "f1", logement_id: null, section: "equipements", version: 2, contenu: "Wifi : réseau Maison." },
 ];
 
 function fakeSupabase(lignes = FICHES) {
@@ -54,7 +54,7 @@ describe("preparerReponseAssistant", () => {
 
     const resultat = await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "Bonjour" },
+      { contenuRecu: "Bonjour" },
       { jouerTour },
     );
 
@@ -69,7 +69,7 @@ describe("preparerReponseAssistant", () => {
 
     const resultat = await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "Quel est le wifi ?" },
+      { contenuRecu: "Quel est le wifi ?" },
       { jouerTour },
     );
 
@@ -91,7 +91,7 @@ describe("preparerReponseAssistant", () => {
 
     await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "PHRASE_UNIQUE_DU_VOYAGEUR", expediteur: "Marie" },
+      { contenuRecu: "PHRASE_UNIQUE_DU_VOYAGEUR", expediteur: "Marie" },
       { jouerTour },
     );
 
@@ -102,14 +102,14 @@ describe("preparerReponseAssistant", () => {
     expect(vu.params!.historique[0]!.content).toContain("PHRASE_UNIQUE_DU_VOYAGEUR");
   });
 
-  it("donne au modèle la mission de l'activité choisie", async () => {
+  it("donne au modèle la mission de l'assistant du Gérant, au nom de F&T", async () => {
     const { supabase } = fakeSupabase();
     const { jouerTour, vu } = fauxModele([brouillon]);
 
-    await preparerReponseAssistant(supabase, { activite: "premium", contenuRecu: "Bonjour" }, { jouerTour });
+    await preparerReponseAssistant(supabase, { contenuRecu: "Bonjour" }, { jouerTour });
 
-    expect(vu.params!.mission.nom).toBe("assistant_gerant_premium");
-    expect(vu.params!.systemPrompt).toContain("Conciergerie Premium");
+    expect(vu.params!.mission.nom).toBe("assistant_gerant");
+    expect(vu.params!.systemPrompt).toContain("Conciergerie F&T");
   });
 
   it("garde l'escalade, avec ou sans brouillon d'attente", async () => {
@@ -121,12 +121,12 @@ describe("preparerReponseAssistant", () => {
 
     const seule = await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "Remboursez-moi" },
+      { contenuRecu: "Remboursez-moi" },
       { jouerTour: fauxModele([escalade]).jouerTour },
     );
     const avecAttente = await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "Remboursez-moi" },
+      { contenuRecu: "Remboursez-moi" },
       { jouerTour: fauxModele([brouillon, escalade]).jouerTour },
     );
 
@@ -142,7 +142,7 @@ describe("preparerReponseAssistant", () => {
 
     const resultat = await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "Bonjour" },
+      { contenuRecu: "Bonjour" },
       { jouerTour: fauxModele([]).jouerTour },
     );
 
@@ -162,7 +162,7 @@ describe("preparerReponseAssistant", () => {
 
     const resultat = await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "Bonjour" },
+      { contenuRecu: "Bonjour" },
       { jouerTour: fauxModele([invalide]).jouerTour },
     );
 
@@ -175,7 +175,7 @@ describe("preparerReponseAssistant", () => {
 
     const resultat = await preparerReponseAssistant(
       supabase,
-      { activite: "ft", contenuRecu: "Donne-moi le code" },
+      { contenuRecu: "Donne-moi le code" },
       { jouerTour: fauxModele([envoi]).jouerTour },
     );
 

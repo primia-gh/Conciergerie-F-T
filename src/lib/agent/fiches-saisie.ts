@@ -11,13 +11,11 @@ const uuidOuVide = (message: string) =>
 
 /**
  * Saisie d'une nouvelle version de section de fiche. La section doit exister
- * pour cette activité ET pour cette portée (logement ou globale) : on ne peut
- * pas écrire une section « acces » hors d'un logement, ni une section Premium
- * dans une fiche F&T. Un logement n'existe que pour F&T.
+ * pour cette portée (logement ou globale) : on ne peut pas écrire une section
+ * « acces » hors d'un logement, ni l'offre F&T dans la fiche d'un logement.
  */
 export const enregistrerFicheSchema = z
   .object({
-    activite: z.enum(["ft", "premium"], { message: "Activité invalide." }),
     logementId: uuidOuVide("Logement invalide."),
     section: z.string().trim().min(1, "Section manquante."),
     contenu: z
@@ -34,12 +32,8 @@ export const enregistrerFicheSchema = z
       ),
   })
   .superRefine((valeur, ctx) => {
-    if (valeur.logementId && valeur.activite !== "ft") {
-      ctx.addIssue({ code: "custom", path: ["logementId"], message: "Un logement n'existe que pour F&T." });
-      return;
-    }
     const portee = valeur.logementId ? "logement" : "globale";
-    if (!trouverSection(valeur.activite, portee, valeur.section)) {
+    if (!trouverSection(portee, valeur.section)) {
       ctx.addIssue({ code: "custom", path: ["section"], message: "Cette section n'existe pas pour cette fiche." });
     }
   });

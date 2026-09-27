@@ -24,14 +24,10 @@ export async function requireRole(...allowed: Profile["role"][]): Promise<Profil
 
 export function dashboardPathForRole(role: Profile["role"]): string {
   switch (role) {
-    case "client":
-      return "/client/dashboard";
-    case "concierge":
-      return "/concierge/dashboard";
     case "admin":
       return "/admin/dashboard";
-    case "partner":
-      return "/partner/dashboard";
+    case "en_attente":
+      return "/acces-en-attente";
   }
 }
 

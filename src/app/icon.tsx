@@ -13,14 +13,14 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#14120e",
-          color: "#c9a25c",
+          backgroundColor: "#1b241e",
+          color: "#f3ede2",
           fontSize: 20,
           fontWeight: 600,
           fontFamily: "serif",
         }}
       >
-        C
+        F
       </div>
     ),
     { ...size },

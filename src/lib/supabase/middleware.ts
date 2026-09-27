@@ -2,23 +2,16 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 const PUBLIC_PATHS = [
-  "/",
+  "/", // accueil du site public F&T
   "/login",
-  "/signup",
-  "/signup/check-email",
   "/confidentialite",
-  "/compte-supprime",
   "/robots.txt",
   "/sitemap.xml",
   "/manifest.webmanifest",
-  "/proprietaires", // chat de prospection F&T (lot L1), public par nature
-  "/location", // accueil du site public F&T (étape 3a)
-  "/premium", // accueil du site public Premium, anciennement "/" (étape 3a)
-  "/premium/forfaits", // comparaison détaillée des forfaits (lot D)
-  "/premium/conseil", // questionnaire « Quel forfait pour moi ? » (lot D)
+  "/proprietaires", // offre, estimation et chat de prospection F&T, publics par nature
   "/mot-de-passe-oublie", // demande d'un lien de réinitialisation (lot A)
   "/nouveau-mot-de-passe", // la page vérifie elle-même la session ouverte par le lien
-  "/auth/callback", // arrivée des liens reçus par e-mail (confirmation, réinitialisation)
+  "/auth/callback", // arrivée des liens reçus par e-mail (réinitialisation, invitation)
 ];
 
 // Next.js suffixe les fichiers de convention (opengraph-image, icon...) d'un
@@ -27,9 +20,7 @@ const PUBLIC_PATHS = [
 // ouverts sans compte (identifiant UUID non devinable, contrôle dans la page).
 // La barre finale évite d'ouvrir par erreur `/guides…` ou `/proprietaire-…`.
 const PUBLIC_PATH_PREFIXES = [
-  "/opengraph-image",
-  "/premium/opengraph-image", // images d'aperçu des accueils, lues par les réseaux sociaux sans compte
-  "/location/opengraph-image",
+  "/opengraph-image", // image d'aperçu de l'accueil, lue par les réseaux sociaux sans compte
   "/icon",
   "/apple-icon",
   "/guide/",

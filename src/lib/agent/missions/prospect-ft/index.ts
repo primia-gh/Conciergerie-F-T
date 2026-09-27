@@ -16,7 +16,6 @@ export { buildPromptProspectProprietaire, buildQualificationSummaryLine } from "
  */
 export const MISSION_PROSPECT_FT: Mission = {
   nom: "prospect_ft",
-  activite: "ft",
   outils: OUTILS_PROSPECTION,
   reponseSansCle:
     "Mode démonstration (clé Claude non configurée) : votre message a bien été reçu et enregistré. " +

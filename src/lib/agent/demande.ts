@@ -14,8 +14,7 @@ export function normaliserSautsDeLigne(texte: string): string {
 
 export const nouvelleDemandeSchema = z
   .object({
-    activite: z.enum(["ft", "premium"], { message: "Choisissez F&T ou Premium." }),
-    // Facultatif, F&T seulement : l'assistant lira aussi les fiches de ce logement.
+    // Facultatif : l'assistant lira aussi les fiches de ce logement.
     logementId: z
       .string()
       .trim()
@@ -38,11 +37,6 @@ export const nouvelleDemandeSchema = z
           .min(1, "Collez le message reçu.")
           .max(LONGUEUR_MAX_MESSAGE, `Le message est trop long (${LONGUEUR_MAX_MESSAGE} caractères maximum).`),
       ),
-  })
-  .superRefine((valeur, ctx) => {
-    if (valeur.logementId && valeur.activite !== "ft") {
-      ctx.addIssue({ code: "custom", path: ["logementId"], message: "Un logement n'existe que pour F&T." });
-    }
   });
 
 export const LIBELLES_ESCALADE: Record<CategorieEscalade, string> = {

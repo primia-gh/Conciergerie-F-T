@@ -1,9 +1,12 @@
 import { createServiceClient } from "@/lib/supabase/service";
-import type { Activite, NiveauAutonomie } from "./types";
+import type { NiveauAutonomie } from "./types";
 
+/**
+ * Une ligne du journal. N'y mettre que des identifiants et des faits, jamais un
+ * nom, un téléphone, un e-mail ni une adresse IP : l'effacement RGPD d'une
+ * personne ne doit jamais toucher au journal.
+ */
 export type JournalEntry = {
-  /** Activité concernée. Obligatoire : on ne laisse pas la base deviner. */
-  activite: Activite;
   /** Nature de l'action, ex. "reponse_factuelle", "creation_incident". */
   type: string;
   entiteType?: string;
@@ -20,7 +23,7 @@ export type JournalEntry = {
 
 /**
  * Écrit une ligne dans le journal `action` — jamais de update ni delete : un
- * déclencheur en base (migration 0023) les refuse, même pour la service role.
+ * déclencheur en base les refuse, même pour la service role.
  * Seule l'insertion est possible. Voir CLAUDE.md, "Toute action sensible passe
  * par la file de validation et écrit dans le journal."
  */
@@ -28,7 +31,6 @@ export async function ecrireAuJournal(entree: JournalEntry) {
   const supabase = createServiceClient();
 
   const { error } = await supabase.from("action").insert({
-    activite: entree.activite,
     type: entree.type,
     entite_type: entree.entiteType,
     entite_id: entree.entiteId,

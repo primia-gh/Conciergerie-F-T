@@ -76,21 +76,18 @@ export function VueFiches({
         <a href="#logements" className="inline-flex min-h-11 items-center text-accent hover:underline">
           Logements
         </a>
-        <a href="#fiches-premium" className="inline-flex min-h-11 items-center text-accent hover:underline">
-          Premium
-        </a>
       </nav>
 
       <section id="fiches-ft" aria-labelledby="titre-ft" className="mt-8 scroll-mt-24">
-        <TitreSection id="titre-ft">Conciergerie F&amp;T · fiche générale</TitreSection>
+        <TitreSection id="titre-ft">Fiche générale</TitreSection>
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
-          {SECTIONS_GLOBALES.ft.map((s) => (
+          {SECTIONS_GLOBALES.map((s) => (
             <CarteSection
               key={s.cle}
-              href={`/admin/fiches/ft/${s.cle}`}
+              href={`/admin/fiches/general/${s.cle}`}
               libelle={s.libelle}
               aide={s.aide}
-              fiche={resume.globales[`ft::${s.cle}`]}
+              fiche={resume.globales[s.cle]}
             />
           ))}
         </ul>
@@ -98,7 +95,7 @@ export function VueFiches({
 
       <section id="logements" aria-labelledby="titre-logements" className="mt-12 scroll-mt-24">
         <TitreSection id="titre-logements" compte={logements.length}>
-          Logements F&amp;T
+          Logements
         </TitreSection>
         <p className="mt-2 text-sm text-fg-muted">
           Un logement n&apos;est utilisé par l&apos;assistant qu&apos;une fois ses {OBLIGATOIRES} sections obligatoires
@@ -117,7 +114,7 @@ export function VueFiches({
               const proprietaire = Array.isArray(l.proprietaire) ? l.proprietaire[0] : l.proprietaire;
               return (
                 <li key={l.id}>
-                  <Link href={`/admin/fiches/ft/logements/${l.id}`} className={cn(carteLien, "h-full")}>
+                  <Link href={`/admin/fiches/logements/${l.id}`} className={cn(carteLien, "h-full")}>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <span className="truncate font-medium text-fg">{l.nom}</span>
@@ -160,20 +157,6 @@ export function VueFiches({
         </details>
       </section>
 
-      <section id="fiches-premium" aria-labelledby="titre-premium" className="mt-12 scroll-mt-24">
-        <TitreSection id="titre-premium">Conciergerie Premium</TitreSection>
-        <ul className="mt-4 grid gap-3 md:grid-cols-2">
-          {SECTIONS_GLOBALES.premium.map((s) => (
-            <CarteSection
-              key={s.cle}
-              href={`/admin/fiches/premium/${s.cle}`}
-              libelle={s.libelle}
-              aide={s.aide}
-              fiche={resume.globales[`premium::${s.cle}`]}
-            />
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

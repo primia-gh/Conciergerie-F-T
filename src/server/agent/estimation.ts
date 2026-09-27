@@ -117,7 +117,6 @@ export async function demanderEstimation(prev: EstimationState, formData: FormDa
   }
 
   await ecrireAuJournal({
-    activite: "ft",
     type: "demande_estimation",
     entiteType: "bien_prospect",
     entiteId: bien.id as string,

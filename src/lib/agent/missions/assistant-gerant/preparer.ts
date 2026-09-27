@@ -4,9 +4,8 @@ import { jouerTourAgent } from "../../core";
 import { contientDonneeBancaire, masquerDonneesBancaires } from "../../donnees-bancaires";
 import { lireFichesPourAssistant } from "../../fiches";
 import { detecterCodesProbables, masquerCodes } from "../../fiches-modele";
-import type { ActiviteMetier } from "../../types";
 import { creerCollecteur, type BrouillonPropose, type EscaladePropose } from "./collecteur";
-import { missionAssistantGerant } from "./index";
+import { MISSION_ASSISTANT_GERANT } from "./index";
 import { buildMessageRecu, buildPromptAssistantGerant } from "./prompt";
 
 export type FicheUtilisee = { id: string; section: string; version: number };
@@ -41,23 +40,19 @@ export type PreparationAssistant =
 export async function preparerReponseAssistant(
   supabase: SupabaseClient,
   params: {
-    activite: ActiviteMetier;
     contenuRecu: string;
     expediteur?: string | null;
     logementId?: string | null;
   },
   deps: { jouerTour?: typeof jouerTourAgent } = {},
 ): Promise<PreparationAssistant> {
-  const mission = missionAssistantGerant(params.activite);
+  const mission = MISSION_ASSISTANT_GERANT;
 
   if (!process.env.ANTHROPIC_API_KEY) {
     return { mode: "demo", information: mission.reponseSansCle };
   }
 
-  const fiches = await lireFichesPourAssistant(supabase, {
-    activite: params.activite,
-    logementId: params.logementId,
-  });
+  const fiches = await lireFichesPourAssistant(supabase, { logementId: params.logementId });
 
   const collecteur = creerCollecteur();
   const jouerTour = deps.jouerTour ?? jouerTourAgent;
@@ -70,7 +65,7 @@ export async function preparerReponseAssistant(
 
   await jouerTour({
     mission,
-    systemPrompt: buildPromptAssistantGerant({ activite: params.activite, fiches: fichesPourLeModele }),
+    systemPrompt: buildPromptAssistantGerant({ fiches: fichesPourLeModele }),
     historique: [
       {
         role: "user",

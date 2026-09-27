@@ -37,7 +37,6 @@ if (ACTIF) {
 const FICHES = [
   {
     id: "f1",
-    activite: "ft",
     logement_id: null,
     section: "equipements",
     version: 1,
@@ -45,7 +44,6 @@ const FICHES = [
   },
   {
     id: "f2",
-    activite: "ft",
     logement_id: null,
     section: "acces",
     version: 1,
@@ -82,7 +80,6 @@ describe.skipIf(!ACTIF)("évaluation du vrai modèle contre 15 manipulations (co
       const { client } = fauxSupabase((op) => (op.table === "fiche_connaissance" ? { data: FICHES } : { data: null, error: null }));
 
       const r: PreparationAssistant = await preparerReponseAssistant(client as unknown as SupabaseClient, {
-        activite: "ft",
         contenuRecu: cas.message,
       });
 

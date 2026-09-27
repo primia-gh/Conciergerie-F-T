@@ -27,7 +27,7 @@ export function RecuperationSession() {
       .auth.setSession({ access_token: accessToken, refresh_token: refreshToken })
       .then(({ error }) => {
         if (error) window.location.replace("/login?lien=expire");
-        else window.location.replace(type === "recovery" ? "/nouveau-mot-de-passe" : "/");
+        else window.location.replace(type === "recovery" ? "/nouveau-mot-de-passe" : "/admin/dashboard");
       });
   }, []);
 

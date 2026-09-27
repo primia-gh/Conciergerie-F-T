@@ -8,7 +8,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { ecrireAuJournal } from "@/lib/agent/journal";
 import { masquerDonneesBancaires } from "@/lib/agent/donnees-bancaires";
 import { preparerReponseAssistant } from "@/lib/agent/missions/assistant-gerant/preparer";
-import { missionAssistantGerant } from "@/lib/agent/missions/assistant-gerant";
+import { MISSION_ASSISTANT_GERANT } from "@/lib/agent/missions/assistant-gerant";
 import {
   LONGUEUR_MAX_MESSAGE,
   decisionCloture,
@@ -26,13 +26,12 @@ import type { FormState } from "./ft-admin";
  * que le Gérant relit puis envoie lui-même (voir cloturerDemande).
  *
  * Accès par la service role après assertRole("admin") : l'agent passe par le
- * serveur, pas par la session du navigateur (voir migration 0016).
+ * serveur, pas par la session du navigateur (DECISIONS.md).
  */
 export async function creerDemande(_prevState: FormState, formData: FormData): Promise<FormState> {
   await assertRole("admin");
 
   const parsed = nouvelleDemandeSchema.safeParse({
-    activite: formData.get("activite") ?? undefined,
     logementId: formData.get("logementId") ?? undefined,
     expediteur: formData.get("expediteur") ?? undefined,
     contenu: formData.get("contenu") ?? "",
@@ -40,7 +39,7 @@ export async function creerDemande(_prevState: FormState, formData: FormData): P
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "Formulaire invalide." };
   }
-  const { activite, logementId } = parsed.data;
+  const { logementId } = parsed.data;
 
   // « Aucune donnée bancaire ne transite par l'agent » : numéros de carte et IBAN
   // sont masqués AVANT l'enregistrement et avant tout envoi au modèle.
@@ -71,7 +70,6 @@ export async function creerDemande(_prevState: FormState, formData: FormData): P
   const { data: demande, error: erreurCreation } = await supabase
     .from("demande")
     .insert({
-      activite,
       logement_id: logementId,
       expediteur,
       contenu_recu: contenu,
@@ -88,7 +86,6 @@ export async function creerDemande(_prevState: FormState, formData: FormData): P
   let detailErreur: string | undefined;
   try {
     const preparation = await preparerReponseAssistant(supabase, {
-      activite,
       contenuRecu: contenu,
       expediteur,
       logementId,
@@ -108,12 +105,11 @@ export async function creerDemande(_prevState: FormState, formData: FormData): P
   }
 
   await ecrireAuJournal({
-    activite,
     type: "preparation_brouillon",
     entiteType: "demande",
     entiteId: demandeId,
     decision: miseAJour.journal.decision,
-    regleAppliquee: missionAssistantGerant(activite).nom,
+    regleAppliquee: MISSION_ASSISTANT_GERANT.nom,
     autonomieAuMoment: "propose",
     auteur: "agent",
     justification:
@@ -153,7 +149,7 @@ export async function cloturerDemande(
 
   const { data: demande } = await supabase
     .from("demande")
-    .select("id, activite, statut, brouillon, traite_le")
+    .select("id, statut, brouillon, traite_le")
     .eq("id", demandeId)
     .maybeSingle();
   if (!demande) return { error: "Demande introuvable." };
@@ -184,7 +180,6 @@ export async function cloturerDemande(
   if (!misesAJour || misesAJour.length === 0) return { error: "Cette demande a déjà été traitée." };
 
   await ecrireAuJournal({
-    activite: demande.activite as "ft" | "premium",
     type: decision.journal.type,
     entiteType: "demande",
     entiteId: demandeId,

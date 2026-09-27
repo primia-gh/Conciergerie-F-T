@@ -5,63 +5,45 @@ import { enregistrerFicheSchema, nouveauLogementSchema } from "./fiches-saisie";
 const LOGEMENT = "11111111-1111-4111-8111-111111111111";
 
 describe("enregistrerFicheSchema", () => {
-  it("accepte une section de logement F&T et normalise le contenu", () => {
+  it("accepte une section de logement et normalise le contenu", () => {
     const r = enregistrerFicheSchema.parse({
-      activite: "ft",
       logementId: LOGEMENT,
       section: "acces",
       contenu: "  Étage 3  \r\n\r\n\r\nAscenseur\r\n",
     });
 
-    expect(r).toEqual({ activite: "ft", logementId: LOGEMENT, section: "acces", contenu: "Étage 3\n\nAscenseur" });
+    expect(r).toEqual({ logementId: LOGEMENT, section: "acces", contenu: "Étage 3\n\nAscenseur" });
   });
 
   it("accepte une section globale sans logement (chaîne vide = pas de logement)", () => {
     const r = enregistrerFicheSchema.parse({
-      activite: "premium",
       logementId: "",
-      section: "faq_premium",
-      contenu: "Q : x",
+      section: "offre_ft",
+      contenu: "Services : x",
     });
     expect(r.logementId).toBeNull();
   });
 
   it("refuse une section de logement hors d'un logement, et l'inverse", () => {
-    expect(enregistrerFicheSchema.safeParse({ activite: "ft", section: "acces", contenu: "x" }).success).toBe(false);
-    expect(
-      enregistrerFicheSchema.safeParse({ activite: "ft", logementId: LOGEMENT, section: "offre_ft", contenu: "x" })
-        .success,
-    ).toBe(false);
-  });
-
-  it("refuse une section d'une autre activité", () => {
-    expect(enregistrerFicheSchema.safeParse({ activite: "premium", section: "offre_ft", contenu: "x" }).success).toBe(
-      false,
-    );
-    expect(enregistrerFicheSchema.safeParse({ activite: "ft", section: "faq_premium", contenu: "x" }).success).toBe(
+    expect(enregistrerFicheSchema.safeParse({ section: "acces", contenu: "x" }).success).toBe(false);
+    expect(enregistrerFicheSchema.safeParse({ logementId: LOGEMENT, section: "offre_ft", contenu: "x" }).success).toBe(
       false,
     );
   });
 
-  it("refuse un logement pour Premium", () => {
-    const r = enregistrerFicheSchema.safeParse({
-      activite: "premium",
-      logementId: LOGEMENT,
-      section: "acces",
-      contenu: "x",
-    });
-    expect(r.success).toBe(false);
-    if (!r.success) expect(r.error.issues[0]!.message).toBe("Un logement n'existe que pour F&T.");
+  it("refuse une section inconnue, comme les anciennes sections Premium", () => {
+    expect(enregistrerFicheSchema.safeParse({ section: "faq_premium", contenu: "x" }).success).toBe(false);
+    expect(enregistrerFicheSchema.safeParse({ section: "inconnue", contenu: "x" }).success).toBe(false);
   });
 
   it("refuse un identifiant de logement qui n'est pas un UUID", () => {
     expect(
-      enregistrerFicheSchema.safeParse({ activite: "ft", logementId: "abc", section: "acces", contenu: "x" }).success,
+      enregistrerFicheSchema.safeParse({ logementId: "abc", section: "acces", contenu: "x" }).success,
     ).toBe(false);
   });
 
   it("refuse un contenu vide ou démesuré, accepte la limite exacte", () => {
-    const base = { activite: "ft", section: "offre_ft" } as const;
+    const base = { section: "offre_ft" } as const;
     expect(enregistrerFicheSchema.safeParse({ ...base, contenu: " \n " }).success).toBe(false);
     expect(enregistrerFicheSchema.safeParse({ ...base, contenu: "a".repeat(8000) }).success).toBe(true);
     expect(enregistrerFicheSchema.safeParse({ ...base, contenu: "a".repeat(8001) }).success).toBe(false);

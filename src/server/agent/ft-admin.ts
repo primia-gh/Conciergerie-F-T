@@ -29,7 +29,6 @@ export async function changerNiveauAutonomie(regleId: string, formData: FormData
 
   if (avant && avant.niveau_autonomie !== niveau) {
     await ecrireAuJournal({
-      activite: "ft",
       type: "changement_autonomie",
       entiteType: "regle",
       entiteId: regleId,
@@ -53,7 +52,6 @@ export async function toutRemettreEnPropose(): Promise<void> {
   const { data: regles } = await supabase
     .from("regle")
     .select("id, tache, niveau_autonomie, version")
-    .eq("activite", "ft")
     .eq("actif", true)
     .in("niveau_autonomie", ["agit_apres_validation", "agit_seul"])
     .returns<{ id: string; tache: string; niveau_autonomie: string; version: number }[]>();
@@ -65,7 +63,6 @@ export async function toutRemettreEnPropose(): Promise<void> {
       .eq("id", r.id);
     if (error) continue;
     await ecrireAuJournal({
-      activite: "ft",
       type: "changement_autonomie",
       entiteType: "regle",
       entiteId: r.id,
@@ -94,7 +91,6 @@ export async function changerStatutProprietaire(
   await supabase.from("proprietaire").update({ statut }).eq("id", proprietaireId);
 
   await ecrireAuJournal({
-    activite: "ft",
     type: "changement_statut_proprietaire",
     entiteType: "proprietaire",
     entiteId: proprietaireId,

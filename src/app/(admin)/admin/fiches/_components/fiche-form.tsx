@@ -29,12 +29,10 @@ export function AvertissementsCodes({ lignes }: { lignes?: string[] }) {
 }
 
 export function FicheForm({
-  activite,
   logementId,
   section,
   contenu,
 }: {
-  activite: "ft" | "premium";
   logementId: string | null;
   section: string;
   contenu: string;
@@ -44,7 +42,6 @@ export function FicheForm({
   return (
     // Erreur : le texte modifié reste dans la zone (voir envoyerSansVider).
     <form onSubmit={envoyerSansVider(formAction)} className="flex flex-col gap-3">
-      <input type="hidden" name="activite" value={activite} />
       {logementId && <input type="hidden" name="logementId" value={logementId} />}
       <input type="hidden" name="section" value={section} />
       <label htmlFor={`contenu-${section}`} className="sr-only">

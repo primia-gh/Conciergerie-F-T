@@ -11,7 +11,6 @@ import { NouvelleDemandeForm } from "./nouvelle-demande-form";
 
 export type DemandeRow = {
   id: string;
-  activite: "ft" | "premium";
   statut: "nouveau" | "brouillon_pret" | "valide" | "corrige" | "escalade";
   expediteur: string | null;
   contenu_recu: string;
@@ -22,8 +21,6 @@ export type DemandeRow = {
 };
 
 export type FiltreBoite = "a_traiter" | "traitees" | "toutes";
-
-const ACTIVITE_LIBELLE = { ft: "F&T", premium: "Premium" } as const;
 
 export function badgeStatut(d: Pick<DemandeRow, "statut" | "traite_le" | "escalade_urgente">) {
   if (d.traite_le) {
@@ -116,7 +113,6 @@ export function VueBoite({
                     >
                       <span className="min-w-0 flex-1">
                         <span className="flex flex-wrap items-center gap-2">
-                          <Badge variant="neutral">{ACTIVITE_LIBELLE[d.activite]}</Badge>
                           <Badge variant={statut.variant}>{statut.libelle}</Badge>
                           <span className="text-xs text-fg-faint">{ilYa(d.created_at)}</span>
                         </span>

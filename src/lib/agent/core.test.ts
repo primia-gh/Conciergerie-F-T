@@ -18,7 +18,6 @@ function outil(name: string): Anthropic.Tool {
 
 const missionA: Mission = {
   nom: "mission_a",
-  activite: "ft",
   outils: [outil("outil_a")],
   reponseSansCle: "SANS_CLE_A",
   reponseSiTropDeTours: "TROP_DE_TOURS_A",
@@ -26,7 +25,6 @@ const missionA: Mission = {
 
 const missionB: Mission = {
   nom: "mission_b",
-  activite: "premium",
   outils: [outil("outil_b1"), outil("outil_b2")],
   reponseSansCle: "SANS_CLE_B",
   reponseSiTropDeTours: "TROP_DE_TOURS_B",

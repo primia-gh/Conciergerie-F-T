@@ -28,7 +28,6 @@ export async function GET(request: Request) {
   const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 
   const niveauRelance = await lireNiveauAutonomie(supabase, {
-    activite: "ft",
     domaine: "communication",
     tache: "relance_prospect_48h",
   });
@@ -77,7 +76,6 @@ export async function GET(request: Request) {
       "Vous vous étiez renseigné sur la gestion de votre bien avec Conciergerie F&T — souhaitez-vous qu'on reprenne l'échange où on l'avait laissé ?";
 
     await supabase.from("message_agent").insert({
-      activite: "ft",
       bien_prospect_id: prospect.id,
       canal: "email",
       sens: "sortant",
@@ -96,7 +94,6 @@ export async function GET(request: Request) {
     }
 
     await ecrireAuJournal({
-      activite: "ft",
       type: "relance_prospect",
       entiteType: "bien_prospect",
       entiteId: prospect.id,

@@ -1,16 +1,17 @@
 import type { MetadataRoute } from "next";
 
+// Manifeste de l'espace du Gérant installé sur l'écran d'accueil. L'app de
+// l'équipe terrain aura le sien, limité à son adresse (lot G5).
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Conciergerie Premium",
-    short_name: "Conciergerie",
-    description: "Service de conciergerie privée haut de gamme, sur demande.",
-    // "/" redirige déjà vers le bon dashboard pour un utilisateur connecté
-    // (voir src/app/(accueil)/page.tsx) — un seul point d'entrée pour les 4 rôles.
-    start_url: "/",
+    name: "Conciergerie F&T",
+    short_name: "F&T",
+    description: "Conciergerie de location courte durée : gestion des logements, séjours et équipe.",
+    // Sans session, la page protégée renvoie vers la connexion.
+    start_url: "/admin/dashboard",
     display: "standalone",
-    background_color: "#14120e",
-    theme_color: "#14120e",
+    background_color: "#1b241e",
+    theme_color: "#1b241e",
     icons: [
       { src: "/icons/192", sizes: "192x192", type: "image/png" },
       { src: "/icons/512", sizes: "512x512", type: "image/png" },

@@ -19,7 +19,7 @@ export default function FtNotFound() {
         </p>
       </div>
       <Link
-        href="/location"
+        href="/"
         className="inline-flex min-h-12 items-center rounded-full bg-brand px-7 font-bold text-brand-fg transition-colors hover:bg-[#e6dccb] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
       >
         Découvrir Conciergerie F&amp;T

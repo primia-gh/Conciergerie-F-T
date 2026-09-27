@@ -1,23 +1,10 @@
 /**
- * Libellés affichés dans les espaces connectés pour les valeurs internes de la
+ * Libellés affichés dans l'espace du Gérant pour les valeurs internes de la
  * base (énumérations de schema.ts). Une valeur absente s'affiche telle quelle :
  * voir libelles.test.ts, qui vérifie que chaque valeur a son libellé.
  */
 type Variante = "neutral" | "accent" | "success" | "warning" | "danger";
 type Libelle = { libelle: string; variante: Variante };
-
-export const STATUT_PROPOSITION: Record<string, Libelle> = {
-  draft: { libelle: "Brouillon", variante: "neutral" },
-  sent: { libelle: "Envoyée au client", variante: "accent" },
-  accepted: { libelle: "Acceptée", variante: "success" },
-  rejected: { libelle: "Refusée", variante: "danger" },
-};
-
-export const STATUT_PARTENAIRE: Record<string, Libelle> = {
-  active: { libelle: "Actif", variante: "success" },
-  pending: { libelle: "En attente", variante: "warning" },
-  inactive: { libelle: "Inactif", variante: "neutral" },
-};
 
 export const STATUT_PROPRIETAIRE: Record<string, Libelle> = {
   prospect: { libelle: "Nouveau prospect", variante: "accent" },

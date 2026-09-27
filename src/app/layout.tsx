@@ -1,15 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Jost } from "next/font/google";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { fraunces, karla } from "@/app/fonts-ft";
 import { ToastContextProvider } from "@/hooks/use-toast";
 import { Toaster } from "@/components/ui/toaster";
-
-// Texte de « Marine & or » : Premium, connexion, espaces connectés et leurs
-// menus. Posée ici (sur <html>) pour servir aussi hors des enveloppes de thème.
-const jost = Jost({
-  variable: "--font-jost",
-  subsets: ["latin"],
-});
 
 // Chasse fixe : seulement dans l'espace du Gérant (contenu des fiches), donc
 // pas préchargée sur les pages publiques.
@@ -22,32 +16,34 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
-    default: "Conciergerie Premium",
-    template: "%s — Conciergerie Premium",
+    default: "Conciergerie F&T",
+    template: "%s — Conciergerie F&T",
   },
   description:
-    "Conciergerie privée : décrivez votre besoin, un concierge dédié recherche et vous propose des solutions prêtes à valider.",
+    "Conciergerie F&T, conciergerie de location courte durée : nous gérons votre logement, de l'annonce au ménage.",
   appleWebApp: {
-    title: "Conciergerie",
+    title: "Conciergerie F&T",
     statusBarStyle: "default",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e1a31",
+  themeColor: "#1b241e",
 };
 
+// « Nuit en forêt » (Karla, Fraunces) posé sur <html> : il sert aussi aux menus
+// déroulants et fenêtres affichés hors de l'enveloppe de la page (globals.css).
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${jost.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${karla.variable} ${fraunces.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {/* Premier élément au clavier : saute directement au contenu principal (#contenu). */}
         <a
           href="#contenu"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-[#f4f1ea] focus:px-4 focus:py-3 focus:font-medium focus:text-[#0e1a31] focus:outline-2 focus:outline-offset-2 focus:outline-[#c9a24e]"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-md focus:bg-[#f3ede2] focus:px-4 focus:py-3 focus:font-medium focus:text-[#1b241e] focus:outline-2 focus:outline-offset-2 focus:outline-[#e3a07a]"
         >
           Aller au contenu
         </a>

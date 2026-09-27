@@ -9,7 +9,6 @@ export const metadata: Metadata = { title: "Message reçu" };
 
 type DemandeRow = {
   id: string;
-  activite: "ft" | "premium";
   statut: "nouveau" | "brouillon_pret" | "valide" | "corrige" | "escalade";
   expediteur: string | null;
   logement_id: string | null;
@@ -26,8 +25,6 @@ type DemandeRow = {
   created_at: string;
 };
 
-const ACTIVITE_LIBELLE = { ft: "F&T", premium: "Premium" } as const;
-
 export default async function AdminBoiteDemandePage({ params }: PageProps<"/admin/boite/[id]">) {
   const { id } = await params;
   const supabase = await createClient();
@@ -35,7 +32,7 @@ export default async function AdminBoiteDemandePage({ params }: PageProps<"/admi
   const { data: demande } = await supabase
     .from("demande")
     .select(
-      "id, activite, statut, expediteur, logement_id, logement:logement_id(nom), contenu_recu, langue, brouillon, reponse_finale, motif_escalade, categorie_escalade, escalade_urgente, fiches_utilisees, traite_le, created_at",
+      "id, statut, expediteur, logement_id, logement:logement_id(nom), contenu_recu, langue, brouillon, reponse_finale, motif_escalade, categorie_escalade, escalade_urgente, fiches_utilisees, traite_le, created_at",
     )
     .eq("id", id)
     .maybeSingle<DemandeRow>();
@@ -47,16 +44,16 @@ export default async function AdminBoiteDemandePage({ params }: PageProps<"/admi
   const logement = Array.isArray(demande.logement) ? demande.logement[0] : demande.logement;
 
   // Une réponse corrigée, ou une escalade reprise à la main, signale peut-être une
-  // fiche incomplète. Les fiches proposées sont celles de CETTE demande : son
-  // activité, et son logement s'il y en a un.
+  // fiche incomplète. Les fiches proposées sont celles de CETTE demande : les
+  // fiches générales, et celles de son logement s'il y en a un.
   const proposerAjout = traitee && (demande.statut === "corrige" || demande.statut === "escalade");
   const optionsAjout = [
-    ...sectionsPour(demande.activite, "globale").map((s) => ({
+    ...sectionsPour("globale").map((s) => ({
       value: `globale:${s.cle}`,
-      label: `Fiche générale ${ACTIVITE_LIBELLE[demande.activite]} — ${s.libelle}`,
+      label: `Fiche générale — ${s.libelle}`,
     })),
     ...(demande.logement_id && logement
-      ? sectionsPour(demande.activite, "logement").map((s) => ({
+      ? sectionsPour("logement").map((s) => ({
           value: `logement:${s.cle}`,
           label: `${logement.nom} — ${s.libelle}`,
         }))
@@ -67,7 +64,6 @@ export default async function AdminBoiteDemandePage({ params }: PageProps<"/admi
     <VueDemandeBoite
       d={{
         id: demande.id,
-        activite: demande.activite,
         statut: demande.statut,
         expediteur: demande.expediteur,
         logement: logement?.nom ?? null,

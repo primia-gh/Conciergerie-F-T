@@ -32,14 +32,13 @@ beforeEach(() => {
 });
 
 describe("toutRemettreEnPropose", () => {
-  it("ne lit que les tâches F&T actives qui ne sont pas déjà à « Propose »", async () => {
+  it("ne lit que les tâches actives qui ne sont pas déjà à « Propose »", async () => {
     const operations = installer(() => ({ data: [], error: null }));
     await toutRemettreEnPropose();
 
     const lecture = operations.find((o) => o.op === "select" && o.table === "regle");
     expect(lecture?.filtres).toEqual(
       expect.arrayContaining([
-        ["eq:activite", "ft"],
         ["eq:actif", true],
         ["in:niveau_autonomie", ["agit_apres_validation", "agit_seul"]],
       ]),
@@ -60,7 +59,6 @@ describe("toutRemettreEnPropose", () => {
     expect(ecrireAuJournal).toHaveBeenCalledTimes(2);
     expect(ecrireAuJournal).toHaveBeenCalledWith(
       expect.objectContaining({
-        activite: "ft",
         type: "changement_autonomie",
         entiteId: "r1",
         auteur: "gerant",

@@ -10,64 +10,45 @@ import {
 } from "./demande";
 
 describe("nouvelleDemandeSchema", () => {
-  it("accepte F&T et Premium, normalise les sauts de ligne et l'expéditeur vide", () => {
+  it("normalise les sauts de ligne et l'expéditeur vide", () => {
     const r = nouvelleDemandeSchema.parse({
-      activite: "premium",
       expediteur: "   ",
       contenu: "  Bonjour\r\nMerci  ",
     });
 
-    expect(r).toEqual({ activite: "premium", logementId: null, expediteur: null, contenu: "Bonjour\nMerci" });
+    expect(r).toEqual({ logementId: null, expediteur: null, contenu: "Bonjour\nMerci" });
   });
 
-  it("accepte un logement pour F&T, refuse un identifiant qui n'est pas un UUID", () => {
+  it("accepte un logement, refuse un identifiant qui n'est pas un UUID", () => {
     const logementId = "11111111-1111-4111-8111-111111111111";
 
-    expect(nouvelleDemandeSchema.parse({ activite: "ft", logementId, contenu: "Bonjour" }).logementId).toBe(logementId);
-    expect(nouvelleDemandeSchema.safeParse({ activite: "ft", logementId: "abc", contenu: "Bonjour" }).success).toBe(
+    expect(nouvelleDemandeSchema.parse({ logementId, contenu: "Bonjour" }).logementId).toBe(logementId);
+    expect(nouvelleDemandeSchema.safeParse({ logementId: "abc", contenu: "Bonjour" }).success).toBe(
       false,
     );
   });
 
   it("traite une chaîne vide comme « pas de logement »", () => {
-    expect(nouvelleDemandeSchema.parse({ activite: "ft", logementId: "", contenu: "Bonjour" }).logementId).toBeNull();
+    expect(nouvelleDemandeSchema.parse({ logementId: "", contenu: "Bonjour" }).logementId).toBeNull();
   });
 
-  it("refuse un logement pour Premium", () => {
-    const r = nouvelleDemandeSchema.safeParse({
-      activite: "premium",
-      logementId: "11111111-1111-4111-8111-111111111111",
-      contenu: "Bonjour",
-    });
-
-    expect(r.success).toBe(false);
-    if (!r.success) expect(r.error.issues[0]!.message).toBe("Un logement n'existe que pour F&T.");
-  });
-
-  it("refuse « commun » : une demande appartient toujours à une activité", () => {
-    const r = nouvelleDemandeSchema.safeParse({ activite: "commun", contenu: "Bonjour" });
-    expect(r.success).toBe(false);
-  });
-
-  it("refuse une activité absente avec un message compréhensible", () => {
-    const r = nouvelleDemandeSchema.safeParse({ contenu: "Bonjour" });
-    expect(r.success).toBe(false);
-    if (!r.success) expect(r.error.issues[0]!.message).toBe("Choisissez F&T ou Premium.");
+  it("ignore un champ « activité » envoyé par un ancien formulaire : il n'y a qu'une activité", () => {
+    const r = nouvelleDemandeSchema.parse({ activite: "premium", contenu: "Bonjour" });
+    expect(r).not.toHaveProperty("activite");
   });
 
   it("refuse un message vide ou fait d'espaces", () => {
-    expect(nouvelleDemandeSchema.safeParse({ activite: "ft", contenu: "  \n " }).success).toBe(false);
+    expect(nouvelleDemandeSchema.safeParse({ contenu: "  \n " }).success).toBe(false);
   });
 
   it("refuse un message trop long, accepte la limite exacte", () => {
     const limite = "a".repeat(LONGUEUR_MAX_MESSAGE);
-    expect(nouvelleDemandeSchema.safeParse({ activite: "ft", contenu: limite }).success).toBe(true);
-    expect(nouvelleDemandeSchema.safeParse({ activite: "ft", contenu: limite + "a" }).success).toBe(false);
+    expect(nouvelleDemandeSchema.safeParse({ contenu: limite }).success).toBe(true);
+    expect(nouvelleDemandeSchema.safeParse({ contenu: limite + "a" }).success).toBe(false);
   });
 
   it("refuse un expéditeur de plus de 100 caractères", () => {
     const r = nouvelleDemandeSchema.safeParse({
-      activite: "ft",
       contenu: "Bonjour",
       expediteur: "x".repeat(101),
     });

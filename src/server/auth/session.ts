@@ -10,7 +10,13 @@ import { createClient } from "@/lib/supabase/server";
  */
 export type Profile = {
   id: string;
-  role: "client" | "concierge" | "admin" | "partner";
+  /**
+   * `admin` : le Gérant. `en_attente` : tout autre compte (créé sans passer par
+   * lui), sans aucun accès tant qu'il ne lui a pas donné un rôle. L'équipe, les
+   * propriétaires et les voyageurs n'ont pas de compte : ils passent par des
+   * liens personnels (décision du 2026-09-27, DECISIONS.md).
+   */
+  role: "admin" | "en_attente";
   first_name: string | null;
   last_name: string | null;
   avatar_url: string | null;

@@ -1,30 +1,27 @@
 import type { ReactNode } from "react";
-import type { Viewport } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { bodoni } from "@/app/fonts";
-import { PhotoCadree, Soleil } from "@/components/premium/ornements";
-import { PHOTOS } from "@/components/premium/photos";
-
-export const viewport: Viewport = {
-  themeColor: "#0e1a31",
-};
 
 /**
- * Connexion, inscription, mot de passe oublié : en « Marine & or », comme les
- * espaces connectés (décision du Gérant, 2026-09-25). Formulaire à gauche,
- * photo d'ambiance à droite sur grand écran.
+ * Connexion et mot de passe oublié, en « Nuit en forêt » comme tout le site.
+ * Formulaire à gauche ; à droite, sur grand écran, la marque sur l'arche vert
+ * nuit de l'accueil (aucune photo de banque d'images pour F&T : ses visuels
+ * seront de vraies photos des logements).
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className={`${bodoni.variable} theme-premium grain flex min-h-dvh flex-1`}>
+    <div className="theme-ft grain flex min-h-dvh flex-1">
       <main id="contenu" className="flex w-full flex-col px-6 py-8 sm:px-10 lg:w-1/2 lg:px-16">
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/"
-            className="font-display text-xl tracking-wide whitespace-nowrap sm:text-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+            className="flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
-            Conciergerie <em className="text-accent-hover">Premium</em>
+            <Image src="/brand/cle-ft-clair.svg" alt="" width={32} height={35} className="h-9 w-auto" unoptimized />
+            <span className="font-display text-xl whitespace-nowrap sm:text-2xl">
+              Conciergerie <em className="text-accent">F&amp;T</em>
+            </span>
           </Link>
           <Link
             href="/"
@@ -39,13 +36,17 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           <div className="w-full max-w-md">{children}</div>
         </div>
       </main>
-      <aside aria-hidden="true" className="relative hidden overflow-hidden bg-bg-subtle lg:flex lg:w-1/2 lg:items-center lg:justify-center">
-        <Soleil className="absolute bottom-0 left-1/2 w-[900px] max-w-none -translate-x-1/2 opacity-20" />
-        <div className="relative flex flex-col items-center gap-10 px-12">
-          <PhotoCadree photo={PHOTOS.tableDuSoir} sizes="360px" cadre className="aspect-[4/5] w-[360px]" />
-          <p className="max-w-sm text-center font-display text-3xl leading-snug">
-            Ce que vous imaginez, <em className="text-accent-hover">nous l&apos;organisons.</em>
+      <aside
+        aria-hidden="true"
+        className="relative hidden overflow-hidden bg-bg-subtle lg:flex lg:w-1/2 lg:items-center lg:justify-center"
+      >
+        <span className="absolute -bottom-40 left-1/2 h-[720px] w-[540px] -translate-x-1/2 rounded-t-[999px] bg-[radial-gradient(ellipse_at_50%_35%,#3a4a3f_0%,#22302a_70%)] opacity-90" />
+        <div className="relative flex flex-col items-center gap-8 px-12 text-center">
+          <Image src="/brand/cle-ft-clair.svg" alt="" width={65} height={72} className="h-20 w-auto" unoptimized />
+          <p className="max-w-sm font-display text-3xl leading-snug font-light">
+            Propriétaires : nous gérons <em className="text-accent">votre logement.</em>
           </p>
+          <p className="text-sm text-fg-faint">Gestion locative · Accueil · Ménage · Séjours</p>
         </div>
       </aside>
     </div>

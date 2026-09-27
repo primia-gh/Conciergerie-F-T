@@ -16,18 +16,16 @@ function fakeSupabase(ligne: { niveau_autonomie: string } | null) {
 }
 
 describe("lireNiveauAutonomie", () => {
-  it("filtre toujours par activité, domaine, tâche et règle active", async () => {
+  it("filtre toujours par domaine, tâche et règle active", async () => {
     const { supabase, filtres } = fakeSupabase({ niveau_autonomie: "agit_seul" });
 
     const niveau = await lireNiveauAutonomie(supabase, {
-      activite: "premium",
       domaine: "communication",
       tache: "reponse_factuelle",
     });
 
     expect(niveau).toBe("agit_seul");
     expect(filtres).toEqual({
-      activite: "premium",
       domaine: "communication",
       tache: "reponse_factuelle",
       actif: true,
@@ -38,7 +36,6 @@ describe("lireNiveauAutonomie", () => {
     const { supabase } = fakeSupabase(null);
 
     const niveau = await lireNiveauAutonomie(supabase, {
-      activite: "ft",
       domaine: "communication",
       tache: "inconnue",
     });

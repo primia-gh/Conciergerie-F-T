@@ -91,7 +91,7 @@ describe("demanderEstimation", () => {
     expect(bien).toMatchObject({ type: "Appartement", capacite: 4, residence_principale: false });
 
     expect(ecrireAuJournal).toHaveBeenCalledWith(
-      expect.objectContaining({ activite: "ft", type: "demande_estimation", entiteType: "bien_prospect" }),
+      expect.objectContaining({ type: "demande_estimation", entiteType: "bien_prospect" }),
     );
   });
 

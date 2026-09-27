@@ -7,7 +7,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { assertRole } from "@/server/auth/guards";
 import { ecrireAuJournal } from "@/lib/agent/journal";
-import type { ActiviteMetier } from "@/lib/agent/types";
 import {
   ajouterLigne,
   completudeLogement,
@@ -26,18 +25,17 @@ export type FicheFormState = {
 };
 
 const uuidSchema = z.string().uuid();
-const CODE_CONFLIT = "23505"; // violation d'unicité Postgres (voir migration 0026)
+const CODE_CONFLIT = "23505"; // violation d'unicité Postgres (une version par section)
 const MESSAGE_CONFLIT =
   "Cette section vient d'être modifiée par ailleurs. Rechargez la page avant de réessayer.";
 
-type Portee = { activite: ActiviteMetier; logementId: string | null; section: string };
+type Portee = { logementId: string | null; section: string };
 type VersionExistante = { id: string; version: number; contenu: string };
 
 async function derniereVersion(supabase: SupabaseClient, portee: Portee): Promise<VersionExistante | null> {
   let requete = supabase
     .from("fiche_connaissance")
     .select("id, version, contenu")
-    .eq("activite", portee.activite)
     .eq("section", portee.section);
   requete = portee.logementId ? requete.eq("logement_id", portee.logementId) : requete.is("logement_id", null);
 
@@ -56,7 +54,6 @@ async function insererVersion(
   const { data, error } = await supabase
     .from("fiche_connaissance")
     .insert({
-      activite: portee.activite,
       logement_id: portee.logementId,
       section: portee.section,
       contenu,
@@ -76,21 +73,19 @@ function rafraichirFiches() {
 }
 
 /**
- * Nouvelle version d'une section de fiche, pour une activité et, pour F&T,
- * éventuellement un logement. Accès par la session du Gérant (donc sous RLS) :
+ * Nouvelle version d'une section de fiche, globale ou d'un logement. Accès par la session du Gérant (donc sous RLS) :
  * ce n'est pas l'agent qui écrit ici, c'est le Gérant.
  */
 export async function enregistrerFiche(_prevState: FicheFormState, formData: FormData): Promise<FicheFormState> {
   await assertRole("admin");
 
   const parsed = enregistrerFicheSchema.safeParse({
-    activite: formData.get("activite") ?? undefined,
     logementId: formData.get("logementId") ?? undefined,
     section: formData.get("section") ?? "",
     contenu: formData.get("contenu") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Formulaire invalide." };
-  const { activite, logementId, section, contenu } = parsed.data;
+  const { logementId, section, contenu } = parsed.data;
 
   const supabase = await createClient();
 
@@ -99,7 +94,7 @@ export async function enregistrerFiche(_prevState: FicheFormState, formData: For
     if (!logement) return { error: "Logement introuvable." };
   }
 
-  const portee: Portee = { activite, logementId, section };
+  const portee: Portee = { logementId, section };
   const precedente = await derniereVersion(supabase, portee);
   if (precedente && normaliserContenuFiche(precedente.contenu) === contenu) {
     return { error: "Le contenu est identique à la version actuelle." };
@@ -111,7 +106,6 @@ export async function enregistrerFiche(_prevState: FicheFormState, formData: For
   }
 
   await ecrireAuJournal({
-    activite,
     type: "mise_a_jour_fiche",
     entiteType: "fiche_connaissance",
     entiteId: resultat.id,
@@ -135,13 +129,12 @@ export async function restaurerVersion(ficheId: string): Promise<FicheFormState>
   const supabase = await createClient();
   const { data: ancienne } = await supabase
     .from("fiche_connaissance")
-    .select("id, activite, logement_id, section, version, contenu")
+    .select("id, logement_id, section, version, contenu")
     .eq("id", ficheId)
     .maybeSingle();
   if (!ancienne) return { error: "Version introuvable." };
 
   const portee: Portee = {
-    activite: ancienne.activite as ActiviteMetier,
     logementId: (ancienne.logement_id as string | null) ?? null,
     section: ancienne.section as string,
   };
@@ -161,7 +154,6 @@ export async function restaurerVersion(ficheId: string): Promise<FicheFormState>
   }
 
   await ecrireAuJournal({
-    activite: portee.activite,
     type: "restauration_fiche",
     entiteType: "fiche_connaissance",
     entiteId: resultat.id,
@@ -179,8 +171,8 @@ export async function restaurerVersion(ficheId: string): Promise<FicheFormState>
  * une ligne de fiche. L'information est ajoutée à la fin de la dernière
  * version, ce qui crée une nouvelle version.
  *
- * La fiche visée est toujours cohérente avec la demande : son activité, et son
- * logement — jamais un logement donné par le formulaire.
+ * La fiche visée est toujours cohérente avec la demande : son logement, jamais
+ * un logement donné par le formulaire.
  */
 export async function ajouterALaFiche(
   demandeId: string,
@@ -201,7 +193,7 @@ export async function ajouterALaFiche(
   const supabase = await createClient();
   const { data: demande } = await supabase
     .from("demande")
-    .select("id, activite, logement_id, statut, traite_le")
+    .select("id, logement_id, statut, traite_le")
     .eq("id", demandeId)
     .maybeSingle();
   if (!demande) return { error: "Demande introuvable." };
@@ -209,15 +201,14 @@ export async function ajouterALaFiche(
     return { error: "Cette demande n'appelle pas d'ajout à une fiche." };
   }
 
-  const activite = demande.activite as ActiviteMetier;
   const logementId = cible.portee === "logement" ? ((demande.logement_id as string | null) ?? null) : null;
   if (cible.portee === "logement" && !logementId) return { error: "Cette demande n'a pas de logement." };
 
-  if (!trouverSection(activite, cible.portee, cible.section)) {
+  if (!trouverSection(cible.portee, cible.section)) {
     return { error: "Cette section n'existe pas pour cette fiche." };
   }
 
-  const portee: Portee = { activite, logementId, section: cible.section };
+  const portee: Portee = { logementId, section: cible.section };
   const precedente = await derniereVersion(supabase, portee);
   const ajout = ajouterLigne(precedente?.contenu ?? null, ligne);
   if (!ajout.ok) return { error: ajout.error };
@@ -228,7 +219,6 @@ export async function ajouterALaFiche(
   }
 
   await ecrireAuJournal({
-    activite,
     type: "ajout_a_la_fiche",
     entiteType: "fiche_connaissance",
     entiteId: resultat.id,
@@ -289,7 +279,6 @@ export async function creerLogement(_prevState: FicheFormState, formData: FormDa
   const logementId = logement.id as string;
 
   await ecrireAuJournal({
-    activite: "ft",
     type: "creation_logement",
     entiteType: "logement",
     entiteId: logementId,
@@ -299,7 +288,7 @@ export async function creerLogement(_prevState: FicheFormState, formData: FormDa
 
   rafraichirFiches();
   // Hors de tout try/catch : redirect() fonctionne en levant une exception interne.
-  redirect(`/admin/fiches/ft/logements/${logementId}`);
+  redirect(`/admin/fiches/logements/${logementId}`);
 }
 
 /**
@@ -338,7 +327,6 @@ export async function activerLogement(logementId: string): Promise<FicheFormStat
   if (error) return { error: "Impossible d'activer le logement, réessayez." };
 
   await ecrireAuJournal({
-    activite: "ft",
     type: "activation_logement",
     entiteType: "logement",
     entiteId: logementId,
@@ -369,7 +357,6 @@ export async function desactiverLogement(logementId: string): Promise<FicheFormS
   if (error) return { error: "Impossible de désactiver le logement, réessayez." };
 
   await ecrireAuJournal({
-    activite: "ft",
     type: "desactivation_logement",
     entiteType: "logement",
     entiteId: logementId,

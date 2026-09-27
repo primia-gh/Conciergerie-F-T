@@ -99,13 +99,11 @@ export async function envoyerMessageProprietaire(input: {
     supabase
       .from("fiche_connaissance")
       .select("contenu")
-      .eq("activite", MISSION_PROSPECT_FT.activite)
       .is("logement_id", null)
       .eq("section", "offre_ft")
       .order("version", { ascending: false })
       .limit(1),
     lireNiveauAutonomie(supabase, {
-      activite: MISSION_PROSPECT_FT.activite,
       domaine: "communication",
       tache: "reponse_offre_prospect",
     }),
@@ -121,7 +119,6 @@ export async function envoyerMessageProprietaire(input: {
   const niveauAutonomie = niveauRegle ?? "agit_apres_validation";
 
   await supabase.from("message_agent").insert({
-    activite: MISSION_PROSPECT_FT.activite,
     bien_prospect_id: bienProspectId,
     canal: "chat_site",
     sens: "entrant",
@@ -172,7 +169,6 @@ export async function envoyerMessageProprietaire(input: {
           await supabase.from("proprietaire").update(updateProprietaire).eq("id", proprietaireId);
         }
         await ecrireAuJournal({
-          activite: "ft",
           type: "qualification_prospect",
           entiteType: "bien_prospect",
           entiteId: bienProspectId!,
@@ -198,7 +194,6 @@ export async function envoyerMessageProprietaire(input: {
           statut: "propose",
         });
         await ecrireAuJournal({
-          activite: "ft",
           type: "creation_rendez_vous",
           entiteType: "bien_prospect",
           entiteId: bienProspectId!,
@@ -214,7 +209,6 @@ export async function envoyerMessageProprietaire(input: {
         escalade = true;
         const motif = String((appel.input as Record<string, unknown>).motif ?? "non précisé");
         await ecrireAuJournal({
-          activite: "ft",
           type: "escalade",
           entiteType: "bien_prospect",
           entiteId: bienProspectId!,
@@ -239,7 +233,6 @@ export async function envoyerMessageProprietaire(input: {
     : "Merci pour votre message. Un membre de l'équipe F&T vous répond personnellement très vite.";
 
   await supabase.from("message_agent").insert({
-    activite: MISSION_PROSPECT_FT.activite,
     bien_prospect_id: bienProspectId,
     canal: "chat_site",
     sens: "sortant",
@@ -249,7 +242,6 @@ export async function envoyerMessageProprietaire(input: {
   });
 
   await ecrireAuJournal({
-    activite: "ft",
     type: "reponse_offre_prospect",
     entiteType: "bien_prospect",
     entiteId: bienProspectId!,

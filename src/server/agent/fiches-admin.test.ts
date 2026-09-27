@@ -52,7 +52,7 @@ beforeEach(() => {
 });
 
 describe("enregistrerFiche", () => {
-  const champsOffre = { activite: "ft", section: "offre_ft", contenu: "Nouvelle offre" };
+  const champsOffre = { section: "offre_ft", contenu: "Nouvelle offre" };
 
   it("refuse tout quand l'appelant n'est pas admin : aucune base, aucun journal", async () => {
     assertRole.mockRejectedValue(new Error("Action non autorisée pour ce rôle."));
@@ -81,7 +81,6 @@ describe("enregistrerFiche", () => {
     expect(etat).toEqual({ error: null, success: true, avertissements: [] });
     const insertion = operations.find((o) => o.op === "insert")!;
     expect(insertion.payload).toEqual({
-      activite: "ft",
       logement_id: null,
       section: "offre_ft",
       contenu: "Nouvelle offre",
@@ -91,7 +90,6 @@ describe("enregistrerFiche", () => {
     expect(operations.some((o) => o.op === "update")).toBe(false);
     expect(ecrireAuJournal).toHaveBeenCalledWith(
       expect.objectContaining({
-        activite: "ft",
         type: "mise_a_jour_fiche",
         entiteType: "fiche_connaissance",
         entiteId: "v2",
@@ -105,10 +103,10 @@ describe("enregistrerFiche", () => {
       op.op === "select" ? { data: null } : { data: { id: "n", version: 1 }, error: null },
     );
 
-    await enregistrerFiche(initial, formulaire({ activite: "premium", section: "faq_premium", contenu: "Q : x" }));
+    await enregistrerFiche(initial, formulaire({ section: "offre_ft", contenu: "Services : x" }));
 
     expect(operations.find((o) => o.op === "insert")!.payload).toMatchObject({
-      activite: "premium",
+      section: "offre_ft",
       version: 1,
     });
   });
@@ -122,7 +120,7 @@ describe("enregistrerFiche", () => {
 
     const etat = await enregistrerFiche(
       initial,
-      formulaire({ activite: "ft", logementId: LOGEMENT, section: "regles", contenu: "Pas de fêtes" }),
+      formulaire({ logementId: LOGEMENT, section: "regles", contenu: "Pas de fêtes" }),
     );
 
     expect(etat.success).toBe(true);
@@ -139,7 +137,7 @@ describe("enregistrerFiche", () => {
 
     const etat = await enregistrerFiche(
       initial,
-      formulaire({ activite: "ft", logementId: LOGEMENT, section: "regles", contenu: "x" }),
+      formulaire({ logementId: LOGEMENT, section: "regles", contenu: "x" }),
     );
 
     expect(etat.error).toBe("Logement introuvable.");
@@ -181,7 +179,7 @@ describe("enregistrerFiche", () => {
 
     const etat = await enregistrerFiche(
       initial,
-      formulaire({ activite: "ft", logementId: LOGEMENT, section: "acces", contenu: "Étage 3\nDigicode : 4521" }),
+      formulaire({ logementId: LOGEMENT, section: "acces", contenu: "Étage 3\nDigicode : 4521" }),
     );
 
     expect(etat.error).toBeNull();
@@ -193,7 +191,6 @@ describe("enregistrerFiche", () => {
 describe("restaurerVersion", () => {
   const ancienne = {
     id: FICHE_ANCIENNE,
-    activite: "ft",
     logement_id: null,
     section: "offre_ft",
     version: 1,
@@ -233,14 +230,13 @@ describe("restaurerVersion", () => {
     expect(etat.success).toBe(true);
     const insertion = operations.find((o) => o.op === "insert")!;
     expect(insertion.payload).toMatchObject({
-      activite: "ft",
       section: "offre_ft",
       contenu: "Ancien contenu",
       version: 3,
     });
     expect(operations.some((o) => o.op === "update" || o.op === "delete")).toBe(false);
     expect(ecrireAuJournal).toHaveBeenCalledWith(
-      expect.objectContaining({ type: "restauration_fiche", entiteId: "v3", activite: "ft" }),
+      expect.objectContaining({ type: "restauration_fiche", entiteId: "v3" }),
     );
   });
 
@@ -287,7 +283,7 @@ describe("creerLogement", () => {
 
     await expect(
       creerLogement(initial, formulaire({ ...champs, nouveauProprietaire: "Jean Exemple" })),
-    ).rejects.toThrow(`REDIRECT:/admin/fiches/ft/logements/${LOGEMENT}`);
+    ).rejects.toThrow(`REDIRECT:/admin/fiches/logements/${LOGEMENT}`);
 
     expect(operations.find((o) => o.table === "proprietaire" && o.op === "insert")!.payload).toEqual({
       nom: "Jean Exemple",
@@ -302,7 +298,7 @@ describe("creerLogement", () => {
       statut: "inactif",
     });
     expect(ecrireAuJournal).toHaveBeenCalledWith(
-      expect.objectContaining({ activite: "ft", type: "creation_logement", entiteId: LOGEMENT }),
+      expect.objectContaining({ type: "creation_logement", entiteId: LOGEMENT }),
     );
   });
 
@@ -402,7 +398,7 @@ describe("activerLogement", () => {
     expect(miseAJour.payload).toEqual({ statut: "actif" });
     expect(miseAJour.filtres).toContainEqual(["eq:id", LOGEMENT]);
     expect(ecrireAuJournal).toHaveBeenCalledWith(
-      expect.objectContaining({ activite: "ft", type: "activation_logement", entiteId: LOGEMENT }),
+      expect.objectContaining({ type: "activation_logement", entiteId: LOGEMENT }),
     );
   });
 

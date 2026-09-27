@@ -10,7 +10,6 @@ import { FicheForm } from "./fiche-form";
 import { RestaurerBouton } from "./restaurer-bouton";
 
 type Props = {
-  activite: "ft" | "premium";
   logementId: string | null;
   section: SectionModele;
   retour: { href: string; libelle: string };
@@ -19,12 +18,11 @@ type Props = {
 
 /**
  * Éditeur d'une section de fiche + historique de ses versions. Partagé par les
- * fiches globales (offre F&T, sections Premium) et les fiches de logement.
+ * fiches générales (offre F&T) et les fiches de logement.
  */
 export async function EditeurSection(props: Props) {
   const supabase = await createClient();
   const versions = await lireVersions(supabase, {
-    activite: props.activite,
     logementId: props.logementId,
     section: props.section.cle,
   });
@@ -33,7 +31,6 @@ export async function EditeurSection(props: Props) {
 
 /** Présentation de l'éditeur (sans lecture en base). */
 export function VueEditeurSection({
-  activite,
   logementId,
   section,
   retour,
@@ -47,7 +44,7 @@ export function VueEditeurSection({
       <LienRetour href={retour.href}>{retour.libelle}</LienRetour>
       <header>
         <p className={cn(surtitre, "text-accent")}>
-          {activite === "ft" ? "Conciergerie F&T" : "Conciergerie Premium"} · fiche
+          {logementId ? "Fiche du logement" : "Fiche générale"}
         </p>
         <h1 className="mt-3 font-display text-4xl break-words text-fg">{titre}</h1>
         <p className="mt-3 max-w-3xl leading-relaxed text-fg-muted">{section.aide}</p>
@@ -69,7 +66,7 @@ export function VueEditeurSection({
             {logementId && <li>Ni code ni mot de passe : écrivez « transmis par le Gérant ».</li>}
           </ul>
           <div className="mt-5">
-            <FicheForm activite={activite} logementId={logementId} section={section.cle} contenu={actuelle?.contenu ?? ""} />
+            <FicheForm logementId={logementId} section={section.cle} contenu={actuelle?.contenu ?? ""} />
           </div>
         </section>
 

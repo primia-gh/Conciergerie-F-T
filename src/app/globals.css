@@ -1,69 +1,27 @@
 @import "tailwindcss";
 
 /*
- * Charte graphique — voir DECISIONS.md (« Refonte visuelle », « Espaces connectés »).
- * Une seule liste de jetons (les composants n'utilisent que ceux-ci), redéfinie
- * par thème :
- * - `:root` et `.theme-premium` : « Marine & or » (choix du Gérant,
- *   2026-09-25) — pages publiques de Conciergerie Premium, connexion et tous
- *   les espaces connectés (client, concierge, partenaire, Gérant). `:root`
- *   sert aussi aux menus déroulants et fenêtres, affichés hors de l'enveloppe.
- * - `.theme-ft` : pages publiques de Conciergerie F&T, « Nuit en forêt »
- *   (choix du Gérant, 2026-09-25) — vert nuit, crème, terre cuite claire.
- * - `.theme-premium-clair` : sections ivoire de Premium.
- * Un thème s'applique en posant sa classe sur l'enveloppe de la page (voir
- * les layout.tsx de `(ft)` et `(premium)`, et components/espace). Contrastes
- * du texte vérifiés ≥ 4,5 sur les fonds et surfaces de chaque thème.
+ * Charte graphique — voir DECISIONS.md (« Refonte visuelle », « Séparation des
+ * deux activités »). Une seule liste de jetons (les composants n'utilisent que
+ * ceux-ci) : « Nuit en forêt » de Conciergerie F&T (choix du Gérant,
+ * 2026-09-25) — vert nuit, crème, terre cuite claire ; polices Fraunces
+ * (titres) et Karla (texte), posées sur <html> (app/layout.tsx). Depuis la
+ * séparation d'avec Premium (2026-09-27), c'est le thème de tout le site :
+ * pages publiques, connexion, espace du Gérant, liens envoyés aux voyageurs et
+ * aux propriétaires. `:root` sert aussi aux menus déroulants et fenêtres,
+ * affichés hors de l'enveloppe de la page. `.theme-ft` reste posé par les
+ * layouts (même jetons) pour les éléments qui s'y réfèrent. Contrastes du
+ * texte vérifiés ≥ 4,5 sur les fonds et surfaces.
  */
 :root {
   --radius-sm: 0.375rem;
   --radius-md: 0.625rem;
   --radius-lg: 1rem;
 
-  --shadow-soft: 0 1px 2px rgb(3 8 20 / 0.3), 0 12px 32px rgb(3 8 20 / 0.4);
+  --shadow-soft: 0 1px 2px rgb(8 12 9 / 0.3), 0 12px 32px rgb(8 12 9 / 0.4);
 }
 
-/*
- * « Marine & or » — polices Jost (texte, posée sur <html>) et Bodoni Moda
- * (titres, posée sur l'enveloppe qui porte `.theme-premium`). Hors enveloppe
- * (menus déroulants, fenêtres), les titres retombent sur Jost.
- */
 :root,
-.theme-premium {
-  --color-bg: #0e1a31;
-  --color-bg-subtle: #0a1427;
-  --color-surface: #15254a;
-  --color-surface-raised: #1c2f5a;
-  --color-fg: #f4f1ea;
-  --color-fg-muted: #aeb6c8;
-  --color-fg-faint: #8e98ae;
-  --color-border: #2b3b61;
-  --color-filet: rgb(201 162 78 / 0.35);
-
-  --color-accent: #c9a24e;
-  --color-accent-hover: #ddbe78;
-  --color-accent-fg: #0e1a31;
-
-  --color-brand: #c9a24e;
-  --color-brand-fg: #0e1a31;
-  --color-inverse-bg: #0a1427;
-  --color-inverse-fg: #f4f1ea;
-
-  --color-danger: #f0877a;
-  --color-danger-fg: #0e1a31;
-  --color-success: #7ccba2;
-  --color-success-fg: #0e1a31;
-  --color-warning: #e8b96a;
-  --color-warning-fg: #0e1a31;
-
-  --font-body: var(--font-jost);
-  --font-heading: var(--font-bodoni, var(--font-jost));
-
-  /* Calendriers, horloges et barres de défilement natifs en sombre. */
-  color-scheme: dark;
-}
-
-/* Conciergerie F&T, « Nuit en forêt » — polices Fraunces (titres) et Karla (texte). */
 .theme-ft {
   --color-bg: #1b241e;
   --color-bg-subtle: #243029;
@@ -94,39 +52,15 @@
   --color-warning-fg: #1b241e;
 
   --font-body: var(--font-karla);
-  --font-heading: var(--font-fraunces);
+  --font-heading: var(--font-fraunces, var(--font-karla));
 
+  /* Calendriers, horloges et barres de défilement natifs en sombre. */
   color-scheme: dark;
 }
 
-/* Sections ivoire de Premium (Sélection, Engagements) : or foncé pour rester lisible. */
-.theme-premium-clair {
-  --color-bg: #f4f1ea;
-  --color-bg-subtle: #ece6da;
-  --color-surface: #fbf9f4;
-  --color-surface-raised: #ffffff;
-  --color-fg: #0e1a31;
-  --color-fg-muted: #44506a;
-  --color-fg-faint: #5b6680;
-  --color-border: #e0d8c6;
-  --color-filet: rgb(122 88 18 / 0.35);
-
-  --color-accent: #7a5812;
-  --color-accent-hover: #5e440e;
-  --color-accent-fg: #fbf9f4;
-
-  color-scheme: light;
-}
-
-.theme-ft,
-.theme-premium,
-.theme-premium-clair {
+.theme-ft {
   background: var(--color-bg);
   color: var(--color-fg);
-}
-
-.theme-ft,
-.theme-premium {
   font-family: var(--font-body);
 }
 
@@ -168,14 +102,6 @@ body {
   color: var(--color-fg);
 }
 
-/* Le fond visible au-delà de la page (défilement élastique) suit l'activité affichée. */
-body:has(.theme-ft) {
-  background: #1b241e;
-}
-body:has(.theme-premium) {
-  background: #0e1a31;
-}
-
 /* Squelette de chargement (voir components/espace/squelettes.tsx). */
 .squelette {
   background: var(--color-surface);
@@ -194,7 +120,7 @@ body:has(.theme-premium) {
 
 /* Grain léger sur les grands aplats sombres, pour éviter l'effet « écran plat ». */
 .grain {
-  background-image: radial-gradient(rgb(244 241 234 / 0.035) 1px, transparent 1px);
+  background-image: radial-gradient(rgb(243 237 226 / 0.035) 1px, transparent 1px);
   background-size: 3px 3px;
 }
 

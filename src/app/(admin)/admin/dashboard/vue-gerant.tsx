@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, BadgeCheck, Building2, FileEdit, Inbox, UserPlus } from "lucide-react";
-import { HorizontalBarChart } from "@/components/features/horizontal-bar-chart";
+import { AlertTriangle, ArrowRight, FileEdit, Inbox, UserPlus } from "lucide-react";
 import { EnTetePage, PAGE, TitreSection } from "@/components/espace/en-tete";
 import { NIVEAU_AUTONOMIE, libelleTache } from "@/components/espace/libelles";
 import { dateLongue } from "@/lib/dates";
@@ -13,23 +12,12 @@ export type DonneesGerant = {
     escaladesUrgentes: number;
     brouillons: number;
     prospects: number;
-    demandesSansConcierge: number;
-    formulesDemandees: number;
   };
   /** Tâches de l'assistant qui ne sont pas au niveau « Propose ». */
   reglesAutonomes: { tache: string; niveau: string }[];
-  ft: { logements: number; logementsActifs: number; prospectsTotal: number };
-  premium: {
-    ouvertes: number;
-    terminees: number;
-    clients: number;
-    clientsActifs: number;
-    concierges: number;
-    reservations: number;
-    heuresPriseEnCharge: number | null;
-    parCategorie: { label: string; value: number }[];
-    parJour: { label: string; value: number }[];
-  };
+  logements: number;
+  logementsActifs: number;
+  prospectsTotal: number;
 };
 
 function CarteATraiter({
@@ -88,17 +76,15 @@ function Chiffre({ libelle, valeur, note }: { libelle: string; valeur: string; n
   );
 }
 
-/** Tableau de bord du Gérant, pour ses deux activités (présentation seule). */
+/** Tableau de bord du Gérant (présentation seule). */
 export function VueGerant({ d }: { d: DonneesGerant }) {
   const t = d.aTraiter;
-  const total = t.escalades + t.brouillons + t.prospects + t.demandesSansConcierge + t.formulesDemandees;
+  const total = t.escalades + t.brouillons + t.prospects;
 
   return (
     <div className={PAGE.large}>
       <EnTetePage surtitre={dateLongue(new Date())} titre={`Bonjour ${d.prenom ?? ""}`}>
-        {total === 0
-          ? "Rien ne vous attend pour le moment, sur aucune des deux activités."
-          : "Voici ce qui vous attend, pour vos deux activités."}
+        {total === 0 ? "Rien ne vous attend pour le moment." : "Voici ce qui vous attend."}
       </EnTetePage>
 
       {d.reglesAutonomes.length > 0 && (
@@ -127,7 +113,7 @@ export function VueGerant({ d }: { d: DonneesGerant }) {
 
       <section aria-labelledby="a-traiter" className="mt-10">
         <TitreSection id="a-traiter">À traiter</TitreSection>
-        <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <CarteATraiter
             href="/admin/boite"
             icone={Inbox}
@@ -148,103 +134,37 @@ export function VueGerant({ d }: { d: DonneesGerant }) {
             icone={UserPlus}
             valeur={t.prospects}
             libelle="Propriétaires à contacter"
-            detail="F&T · nouveaux prospects"
-          />
-          <CarteATraiter
-            href="/admin/requests?status=NEW"
-            icone={Building2}
-            valeur={t.demandesSansConcierge}
-            libelle="Demandes sans concierge"
-            detail="Premium"
-          />
-          <CarteATraiter
-            href="/admin/forfaits"
-            icone={BadgeCheck}
-            valeur={t.formulesDemandees}
-            libelle="Formules à activer"
-            detail="Premium · demandes des clients"
+            detail="Nouveaux prospects"
           />
         </div>
       </section>
 
-      <div className="mt-12 grid grid-cols-1 gap-12 lg:grid-cols-2 lg:gap-10">
-        <section aria-labelledby="titre-ft">
-          <TitreSection id="titre-ft">Conciergerie F&amp;T</TitreSection>
-          <dl className="mt-4 grid grid-cols-2 gap-4">
-            <Chiffre
-              libelle="Logements actifs"
-              valeur={`${d.ft.logementsActifs} / ${d.ft.logements}`}
-              note={
-                d.ft.logements - d.ft.logementsActifs > 0
-                  ? `${d.ft.logements - d.ft.logementsActifs} à compléter dans « Fiches »`
-                  : "Utilisables par l'assistant"
-              }
-            />
-            <Chiffre libelle="Propriétaires prospects" valeur={String(d.ft.prospectsTotal)} note="Tous statuts confondus" />
-          </dl>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-            <Link href="/admin/fiches" className="inline-flex min-h-11 items-center text-accent hover:underline">
-              Fiches et logements
-            </Link>
-            <Link href="/admin/ft" className="inline-flex min-h-11 items-center text-accent hover:underline">
-              Prospects
-            </Link>
-            <Link href="/admin/ft/regles" className="inline-flex min-h-11 items-center text-accent hover:underline">
-              Réglages d&apos;autonomie
-            </Link>
-          </div>
-        </section>
-
-        <section aria-labelledby="titre-premium">
-          <TitreSection id="titre-premium">Conciergerie Premium</TitreSection>
-          <dl className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
-            <Chiffre libelle="Demandes ouvertes" valeur={String(d.premium.ouvertes)} />
-            <Chiffre libelle="Terminées" valeur={String(d.premium.terminees)} />
-            <Chiffre libelle="Réservations" valeur={String(d.premium.reservations)} />
-            <Chiffre
-              libelle="Clients"
-              valeur={String(d.premium.clients)}
-              note={`${d.premium.clientsActifs} avec au moins une demande`}
-            />
-            <Chiffre libelle="Concierges" valeur={String(d.premium.concierges)} />
-            <Chiffre
-              libelle="Prise en charge"
-              valeur={d.premium.heuresPriseEnCharge !== null ? `${d.premium.heuresPriseEnCharge.toLocaleString("fr-FR", { maximumFractionDigits: 1 })} h` : "—"}
-              note={d.premium.heuresPriseEnCharge !== null ? "Délai moyen" : "Aucune demande attribuée"}
-            />
-          </dl>
-          <p className="mt-3 text-xs text-fg-muted">
-            Chiffre d&apos;affaires et satisfaction apparaîtront quand le paiement et les avis clients seront branchés.
-          </p>
-        </section>
-      </div>
-
-      <div className="mt-12 grid gap-6 lg:grid-cols-2">
-        <section aria-labelledby="titre-categories" className="rounded-lg border border-border bg-surface p-6">
-          <h2 id="titre-categories" className="font-display text-xl text-fg">
-            Demandes Premium par catégorie
-          </h2>
-          <div className="mt-5">
-            {d.premium.parCategorie.length === 0 ? (
-              <p className="text-sm text-fg-muted">Aucune demande pour l&apos;instant.</p>
-            ) : (
-              <HorizontalBarChart data={d.premium.parCategorie} />
-            )}
-          </div>
-        </section>
-        <section aria-labelledby="titre-jours" className="rounded-lg border border-border bg-surface p-6">
-          <h2 id="titre-jours" className="font-display text-xl text-fg">
-            Demandes Premium, 14 derniers jours
-          </h2>
-          <div className="mt-5">
-            {d.premium.parJour.every((j) => j.value === 0) ? (
-              <p className="text-sm text-fg-muted">Aucune demande sur la période.</p>
-            ) : (
-              <HorizontalBarChart data={d.premium.parJour.filter((j) => j.value > 0)} />
-            )}
-          </div>
-        </section>
-      </div>
+      <section aria-labelledby="titre-parc" className="mt-12">
+        <TitreSection id="titre-parc">Votre parc</TitreSection>
+        <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:max-w-2xl">
+          <Chiffre
+            libelle="Logements actifs"
+            valeur={`${d.logementsActifs} / ${d.logements}`}
+            note={
+              d.logements - d.logementsActifs > 0
+                ? `${d.logements - d.logementsActifs} à compléter dans « Logements et fiches »`
+                : "Utilisables par l'assistant"
+            }
+          />
+          <Chiffre libelle="Propriétaires prospects" valeur={String(d.prospectsTotal)} note="Tous statuts confondus" />
+        </dl>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <Link href="/admin/fiches" className="inline-flex min-h-11 items-center text-accent hover:underline">
+            Logements et fiches
+          </Link>
+          <Link href="/admin/ft" className="inline-flex min-h-11 items-center text-accent hover:underline">
+            Propriétaires
+          </Link>
+          <Link href="/admin/ft/regles" className="inline-flex min-h-11 items-center text-accent hover:underline">
+            Réglages d&apos;autonomie
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

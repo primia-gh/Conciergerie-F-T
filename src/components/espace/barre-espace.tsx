@@ -11,37 +11,27 @@ import {
   DropdownSeparator,
   DropdownTrigger,
 } from "@/components/ui/dropdown";
-import { NotificationsBell, type NotificationRow } from "@/components/features/notifications-bell";
 import { signOut } from "@/server/auth/actions";
 import { cn } from "@/lib/utils";
-import { ESPACES, lienActif, type RoleEspace } from "./navigation";
-
-const ROLE_LIBELLES: Record<RoleEspace, string> = {
-  client: "Client",
-  concierge: "Concierge",
-  admin: "Gérant",
-  partner: "Partenaire",
-};
+import { ESPACE_GERANT, lienActif } from "./navigation";
 
 type Props = {
-  role: RoleEspace;
   prenom: string | null;
   nomComplet: string;
-  notifications: NotificationRow[];
 };
 
 /**
- * Barre du haut de tous les espaces connectés : marque, menu du rôle,
- * notifications et menu du compte. Sous le seuil du grand écran, le menu passe
- * dans un panneau ouvert par le bouton « Menu ».
+ * Barre du haut de l'espace du Gérant : marque, menu et menu du compte. Sous
+ * le seuil du grand écran, le menu passe dans un panneau ouvert par le bouton
+ * « Menu ».
  */
-export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) {
-  const espace = ESPACES[role];
+export function BarreEspace({ prenom, nomComplet }: Props) {
+  const espace = ESPACE_GERANT;
   const chemin = usePathname();
   const [menuOuvert, setMenuOuvert] = useState(false);
   const idPanneau = useId();
   const initiale = (prenom?.trim()[0] ?? nomComplet.trim()[0] ?? "?").toUpperCase();
-  // Le Gérant a six rubriques : le menu complet n'apparaît qu'en très grand écran.
+  // Au-delà de trois rubriques, le menu complet n'apparaît qu'en très grand écran.
   const seuil = espace.liens.length > 3 ? "xl" : "lg";
 
   // Échap referme le panneau mobile.
@@ -61,20 +51,12 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
           href={espace.accueil}
           className="flex shrink-0 items-baseline gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
         >
-          {role === "admin" ? (
-            <span className="font-display text-xl whitespace-nowrap sm:text-2xl">
-              Espace du <em className="text-accent-hover">Gérant</em>
-            </span>
-          ) : (
-            <>
-              <span className="font-display text-xl whitespace-nowrap sm:text-2xl">
-                Conciergerie <em className="text-accent-hover">Premium</em>
-              </span>
-              <span className="hidden border-l border-border pl-3 text-[0.7rem] font-medium tracking-[0.18em] whitespace-nowrap text-fg-muted uppercase md:inline">
-                {espace.nom}
-              </span>
-            </>
-          )}
+          <span className="font-display text-xl whitespace-nowrap sm:text-2xl">
+            Conciergerie <em className="text-accent">F&amp;T</em>
+          </span>
+          <span className="hidden border-l border-border pl-3 text-[0.7rem] font-medium tracking-[0.18em] whitespace-nowrap text-fg-muted uppercase md:inline">
+            {espace.nom}
+          </span>
         </Link>
 
         <nav
@@ -101,16 +83,8 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
         </nav>
 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
-          {espace.notifications && <NotificationsBell notifications={notifications} role={role} />}
-
           <div className={cn("hidden", seuil === "xl" ? "xl:block" : "lg:block")}>
-            <MenuCompte
-              initiale={initiale}
-              prenom={prenom}
-              nomComplet={nomComplet}
-              role={role}
-              chemin={chemin}
-            />
+            <MenuCompte initiale={initiale} prenom={prenom} nomComplet={nomComplet} chemin={chemin} />
           </div>
 
           <button
@@ -168,9 +142,7 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
               >
                 {initiale}
               </span>
-              <span>
-                {nomComplet} · {ROLE_LIBELLES[role]}
-              </span>
+              <span>{nomComplet} · Gérant</span>
             </p>
             <Link
               href="/account"
@@ -206,13 +178,11 @@ function MenuCompte({
   initiale,
   prenom,
   nomComplet,
-  role,
   chemin,
 }: {
   initiale: string;
   prenom: string | null;
   nomComplet: string;
-  role: RoleEspace;
   chemin: string;
 }) {
   const [deconnexion, startTransition] = useTransition();
@@ -237,7 +207,7 @@ function MenuCompte({
       <DropdownContent align="end" className="w-60 p-1">
         <div className="px-3 py-2.5">
           <p className="truncate text-sm font-medium text-fg">{nomComplet}</p>
-          <p className="text-xs text-fg-muted">{ROLE_LIBELLES[role]}</p>
+          <p className="text-xs text-fg-muted">Gérant</p>
         </div>
         <DropdownSeparator />
         <DropdownItem asChild className="min-h-10 gap-3 px-3">
@@ -246,7 +216,7 @@ function MenuCompte({
           </Link>
         </DropdownItem>
         <DropdownItem asChild className="min-h-10 gap-3 px-3">
-          <Link href={ESPACES[role].voirLeSite}>
+          <Link href={ESPACE_GERANT.voirLeSite}>
             <ExternalLink aria-hidden="true" className="h-4 w-4 text-fg-muted" /> Voir le site
           </Link>
         </DropdownItem>

@@ -1,5 +1,3 @@
-import type { ActiviteMetier } from "./types";
-
 export type SectionModele = {
   /** Clé stockée dans `fiche_connaissance.section`. */
   cle: string;
@@ -14,7 +12,7 @@ export type SectionModele = {
 export const LONGUEUR_MAX_FICHE = 8000;
 
 /**
- * Sections d'une fiche de LOGEMENT (F&T uniquement), telles que le cahier des
+ * Sections d'une fiche de LOGEMENT, telles que le cahier des
  * charges les décrit. Accès, équipements, règles et dépannage sont
  * obligatoires : « un logement n'est activé pour l'agent que si sa fiche est
  * complète sur ces sections ».
@@ -63,54 +61,27 @@ export const SECTIONS_LOGEMENT: SectionModele[] = [
 ];
 
 /**
- * Sections GLOBALES (sans logement) de chaque activité. La clé `offre_ft`
- * existe déjà en base et sert au chat de prospection : elle ne change pas.
- * Les sections Premium sont une proposition calquée sur la fiche offre F&T,
- * à valider par le Gérant — le cahier des charges ne décrit pas Premium.
+ * Sections GLOBALES (sans logement). La clé `offre_ft` sert aussi au chat de
+ * prospection et à la page publique `/proprietaires`.
  */
-export const SECTIONS_GLOBALES: Record<ActiviteMetier, SectionModele[]> = {
-  ft: [
-    {
-      cle: "offre_ft",
-      libelle: "Offre F&T",
-      aide: "Services inclus, options, rémunération, secteur, types de biens, engagement, déroulé d'une mise en gestion, questions fréquentes, ce que F&T ne fait pas. Une information par ligne.",
-      obligatoire: false,
-    },
-  ],
-  premium: [
-    {
-      cle: "offre_premium",
-      libelle: "Services et abonnement",
-      aide: "Services proposés, formules d'abonnement et leurs tarifs, ce que comprend chaque formule, comment se passe une demande.",
-      obligatoire: false,
-    },
-    {
-      cle: "faq_premium",
-      libelle: "Questions fréquentes",
-      aide: "Les questions qui reviennent, avec la réponse en une ou deux lignes.",
-      obligatoire: false,
-    },
-    {
-      cle: "limites_premium",
-      libelle: "Ce que Premium ne fait pas",
-      aide: "Ce qui est hors périmètre, pour que l'assistant sache quand transmettre au lieu de répondre.",
-      obligatoire: false,
-    },
-  ],
-};
+export const SECTIONS_GLOBALES: SectionModele[] = [
+  {
+    cle: "offre_ft",
+    libelle: "Offre F&T",
+    aide: "Services inclus, options, rémunération, secteur, types de biens, engagement, déroulé d'une mise en gestion, questions fréquentes, ce que F&T ne fait pas. Une information par ligne.",
+    obligatoire: false,
+  },
+];
 
-/** Sections utilisables selon la portée : un logement (F&T seulement) ou globale. */
-export function sectionsPour(activite: ActiviteMetier, portee: "logement" | "globale"): SectionModele[] {
-  if (portee === "logement") return activite === "ft" ? SECTIONS_LOGEMENT : [];
-  return SECTIONS_GLOBALES[activite];
+export type Portee = "logement" | "globale";
+
+/** Sections utilisables selon la portée : un logement, ou les fiches globales. */
+export function sectionsPour(portee: Portee): SectionModele[] {
+  return portee === "logement" ? SECTIONS_LOGEMENT : SECTIONS_GLOBALES;
 }
 
-export function trouverSection(
-  activite: ActiviteMetier,
-  portee: "logement" | "globale",
-  cle: string,
-): SectionModele | undefined {
-  return sectionsPour(activite, portee).find((s) => s.cle === cle);
+export function trouverSection(portee: Portee, cle: string): SectionModele | undefined {
+  return sectionsPour(portee).find((s) => s.cle === cle);
 }
 
 export type CompletudeLogement = { complete: boolean; manquantes: SectionModele[] };
@@ -223,7 +194,7 @@ export function ajouterLigne(contenuActuel: string | null, ligne: string): Ajout
 
 /**
  * Ne garde que la dernière version de chaque section, à partir de lignes de
- * UNE même portée (un logement, ou les fiches globales d'une activité).
+ * UNE même portée (un logement, ou les fiches globales).
  * L'ordre d'arrivée n'a pas d'importance : la plus haute version gagne.
  */
 export function dernieresVersions<T extends { section: string; version: number }>(lignes: T[]): T[] {

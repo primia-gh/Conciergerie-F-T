@@ -28,7 +28,7 @@ export async function GET(
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          backgroundColor: "#14120e",
+          backgroundColor: "#1b241e",
         }}
       >
         <div
@@ -36,10 +36,10 @@ export async function GET(
             fontSize: glyphSize,
             fontWeight: 600,
             fontFamily: "serif",
-            color: "#c9a25c",
+            color: "#f3ede2",
           }}
         >
-          C
+          F
         </div>
       </div>
     ),

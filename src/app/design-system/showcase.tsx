@@ -80,8 +80,8 @@ export function DesignSystemShowcase() {
 
       <Section title="Typographie">
         <div className="flex flex-col gap-3">
-          <p className="font-display text-3xl text-fg">Bodoni Moda — titres</p>
-          <p className="font-sans text-base text-fg">Jost — texte courant et interface</p>
+          <p className="font-display text-3xl text-fg">Fraunces — titres</p>
+          <p className="font-sans text-base text-fg">Karla — texte courant et interface</p>
           <p className="font-mono text-sm text-fg-muted">Geist Mono — code, identifiants</p>
         </div>
       </Section>
@@ -251,7 +251,7 @@ export function DesignSystemShowcase() {
         <Button
           variant="secondary"
           onClick={() =>
-            toast({ title: "Demande envoyée", description: "Votre concierge a été notifié.", variant: "success" })
+            toast({ title: "Demande envoyée", description: "Le Gérant a été prévenu.", variant: "success" })
           }
         >
           Déclencher un toast

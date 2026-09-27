@@ -49,9 +49,9 @@ describe("ajoutFicheSchema", () => {
   });
 
   it("accepte une cible globale", () => {
-    expect(ajoutFicheSchema.parse({ cible: "globale:faq_premium", ligne: "x" }).cible).toEqual({
+    expect(ajoutFicheSchema.parse({ cible: "globale:offre_ft", ligne: "x" }).cible).toEqual({
       portee: "globale",
-      section: "faq_premium",
+      section: "offre_ft",
     });
   });
 

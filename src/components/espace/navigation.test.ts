@@ -1,40 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { ESPACES, lienActif, lienNotification } from "./navigation";
+import { ESPACE_GERANT, lienActif } from "./navigation";
 
-const [mesDemandes, nouvelleDemande] = ESPACES.client.liens;
+const lien = (href: string) => ESPACE_GERANT.liens.find((l) => l.href === href)!;
 const ID = "3f2b8c1e-4d5a-4b6c-9e7f-0a1b2c3d4e5f";
 
 describe("lienActif", () => {
-  it("allume « Mes demandes » sur le tableau de bord et le suivi d'une demande", () => {
-    expect(lienActif(mesDemandes, "/client/dashboard")).toBe(true);
-    expect(lienActif(mesDemandes, `/client/requests/${ID}`)).toBe(true);
-    expect(lienActif(nouvelleDemande, `/client/requests/${ID}`)).toBe(false);
+  it("allume la rubrique sur ses pages de détail", () => {
+    expect(lienActif(lien("/admin/fiches"), `/admin/fiches/logements/${ID}`)).toBe(true);
+    expect(lienActif(lien("/admin/boite"), `/admin/boite/${ID}`)).toBe(true);
   });
 
-  it("n'allume que « Nouvelle demande » sur le formulaire", () => {
-    expect(lienActif(mesDemandes, "/client/requests/new")).toBe(false);
-    expect(lienActif(nouvelleDemande, "/client/requests/new")).toBe(true);
+  it("n'allume pas « Propriétaires » sur les réglages d'autonomie, rangés à part", () => {
+    expect(lienActif(lien("/admin/ft"), `/admin/ft/${ID}`)).toBe(true);
+    expect(lienActif(lien("/admin/ft"), "/admin/ft/regles")).toBe(false);
+    expect(lienActif(lien("/admin/ft/regles"), "/admin/ft/regles")).toBe(true);
   });
 
   it("ne confond pas deux adresses qui commencent pareil", () => {
-    const fiches = ESPACES.admin.liens.find((l) => l.href === "/admin/fiches")!;
-    expect(lienActif(fiches, "/admin/fiches/ft/logements/x")).toBe(true);
-    expect(lienActif(fiches, "/admin/fichesXYZ")).toBe(false);
-    expect(lienActif(fiches, "/account")).toBe(false);
-  });
-});
-
-describe("lienNotification", () => {
-  it("ouvre la demande concernée dans l'espace du rôle", () => {
-    expect(lienNotification("client", { requestId: ID })).toBe(`/client/requests/${ID}`);
-    expect(lienNotification("concierge", { requestId: ID })).toBe(`/concierge/requests/${ID}`);
-    expect(lienNotification("partner", { requestId: ID })).toBeNull();
+    expect(lienActif(lien("/admin/fiches"), "/admin/fichesXYZ")).toBe(false);
+    expect(lienActif(lien("/admin/fiches"), "/account")).toBe(false);
   });
 
-  it("n'ouvre rien si l'identifiant est absent ou douteux", () => {
-    expect(lienNotification("client", {})).toBeNull();
-    expect(lienNotification("client", null)).toBeNull();
-    expect(lienNotification("client", { requestId: "../../admin" })).toBeNull();
-    expect(lienNotification("client", { requestId: "//exemple.com" })).toBeNull();
+  it("ne propose que des pages de l'espace du Gérant", () => {
+    for (const l of ESPACE_GERANT.liens) expect(l.href.startsWith("/admin/")).toBe(true);
   });
 });

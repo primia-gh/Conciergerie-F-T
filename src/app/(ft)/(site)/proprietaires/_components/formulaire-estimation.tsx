@@ -30,7 +30,7 @@ export function FormulaireEstimation() {
           Nous vous rappelons sous 24 h au numéro indiqué, pour parler de votre logement et convenir
           d&apos;une visite.
         </p>
-        <Link href="/location" className="border-b border-accent pb-1 text-fg transition-colors hover:text-accent">
+        <Link href="/" className="border-b border-accent pb-1 text-fg transition-colors hover:text-accent">
           Retour à l&apos;accueil F&amp;T
         </Link>
       </div>

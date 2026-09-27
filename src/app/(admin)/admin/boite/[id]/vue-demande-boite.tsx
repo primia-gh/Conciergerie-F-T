@@ -11,7 +11,6 @@ import { ClotureForm } from "./cloture-form";
 
 export type DonneesDemandeBoite = {
   id: string;
-  activite: "ft" | "premium";
   statut: "nouveau" | "brouillon_pret" | "valide" | "corrige" | "escalade";
   expediteur: string | null;
   logement: string | null;
@@ -29,7 +28,6 @@ export type DonneesDemandeBoite = {
   optionsAjout: { value: string; label: string }[];
 };
 
-const ACTIVITE_LIBELLE = { ft: "F&T", premium: "Premium" } as const;
 const LANGUE_LIBELLE: Record<string, string> = {
   fr: "français",
   en: "anglais",
@@ -55,7 +53,6 @@ export function VueDemandeBoite({ d }: { d: DonneesDemandeBoite }) {
         </p>
         <h1 className="font-display text-4xl break-words text-fg">{d.expediteur ?? "Expéditeur non précisé"}</h1>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="neutral">{ACTIVITE_LIBELLE[d.activite]}</Badge>
           {d.logement && <Badge variant="accent">{d.logement}</Badge>}
           <Badge variant={statut.variant}>{statut.libelle}</Badge>
         </div>

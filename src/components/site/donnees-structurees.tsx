@@ -16,32 +16,13 @@ export function DonneesStructurees({ donnees }: { donnees: Record<string, unknow
 
 export const ADRESSE_SITE = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
-export const DONNEES_SITE = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  name: "Conciergerie F&T · Conciergerie Premium",
-  url: ADRESSE_SITE,
-  inLanguage: "fr-FR",
-};
-
-export const DONNEES_PREMIUM = {
-  "@context": "https://schema.org",
-  "@type": "ProfessionalService",
-  name: "Conciergerie Premium",
-  url: `${ADRESSE_SITE}/premium`,
-  description:
-    "Conciergerie privée sur abonnement : décrivez votre besoin, un concierge dédié recherche et vous propose des solutions prêtes à valider.",
-  serviceType: "Conciergerie privée",
-  inLanguage: "fr-FR",
-};
-
 // Secteur et nature du service : fiche offre F&T validée par le Gérant (2026-09-17),
 // publication autorisée le 2026-09-25.
 export const DONNEES_FT = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: "Conciergerie F&T",
-  url: `${ADRESSE_SITE}/location`,
+  url: ADRESSE_SITE,
   logo: `${ADRESSE_SITE}/brand/cle-ft.svg`,
   description:
     "Conciergerie de location courte durée : gestion complète de votre logement sur Airbnb et Booking, de l'annonce à l'accueil des voyageurs.",
