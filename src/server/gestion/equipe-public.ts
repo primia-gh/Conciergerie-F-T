@@ -1,0 +1,70 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createServiceClient } from "@/lib/supabase/service";
+import { ecrireAuJournal } from "@/lib/agent/journal";
+import { JETON } from "@/lib/menages";
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export type EtatMission = { error: string | null; success?: string };
+
+/**
+ * Actions de la page du prestataire (/equipe/<jeton>), SANS connexion : le
+ * seul contrôle est le jeton de son lien personnel. Chaque action revérifie
+ * donc que le jeton désigne un prestataire actif ET que la mission est bien à
+ * lui. Elle ne peut que confirmer ou terminer SA mission et y signaler un
+ * problème : jamais lire ni modifier autre chose.
+ */
+async function missionDuPrestataire(jeton: string, missionId: string) {
+  if (!JETON.test(jeton) || !UUID.test(missionId)) return null;
+  const supabase = createServiceClient();
+  const { data: prestataire } = await supabase.from("prestataire").select("id").eq("jeton", jeton).eq("actif", true).maybeSingle<{ id: string }>();
+  if (!prestataire) return null;
+  const { data: mission } = await supabase
+    .from("menage")
+    .select("id, statut, date")
+    .eq("id", missionId)
+    .eq("prestataire_id", prestataire.id)
+    .maybeSingle<{ id: string; statut: string; date: string }>();
+  return mission ? { supabase, prestataire, mission } : null;
+}
+
+/** Le prestataire confirme qu'il fera la mission. */
+export async function confirmerMission(jeton: string, missionId: string): Promise<void> {
+  const acces = await missionDuPrestataire(jeton, missionId);
+  if (!acces || acces.mission.statut !== "planifie") return;
+  const maintenant = new Date().toISOString();
+  await acces.supabase.from("menage").update({ statut: "confirme", confirme_le: maintenant, updated_at: maintenant }).eq("id", missionId).eq("statut", "planifie");
+  await ecrireAuJournal({ activite: "ft", type: "confirmation_mission", entiteType: "menage", entiteId: missionId, decision: `Mission du ${acces.mission.date} confirmée`, auteur: `prestataire:${acces.prestataire.id}` });
+  revalidatePath(`/equipe/${jeton}`);
+  revalidatePath("/admin/menages");
+}
+
+/** Le prestataire déclare la mission terminée, avec un éventuel problème à signaler. */
+export async function terminerMission(jeton: string, missionId: string, _avant: EtatMission, donnees: FormData): Promise<EtatMission> {
+  const acces = await missionDuPrestataire(jeton, missionId);
+  if (!acces) return { error: "Ce lien n'est plus valable. Demandez-en un nouveau à la conciergerie." };
+  if (acces.mission.statut !== "planifie" && acces.mission.statut !== "confirme") return { error: "Cette mission est déjà terminée ou annulée." };
+
+  const anomalie = String(donnees.get("anomalie") ?? "").trim().slice(0, 1000);
+  const maintenant = new Date().toISOString();
+  const { error } = await acces.supabase
+    .from("menage")
+    .update({ statut: "termine", termine_le: maintenant, anomalies_detectees: anomalie || null, updated_at: maintenant })
+    .eq("id", missionId)
+    .in("statut", ["planifie", "confirme"]);
+  if (error) return { error: "L'enregistrement a échoué. Réessayez." };
+
+  await ecrireAuJournal({
+    activite: "ft",
+    type: "fin_mission",
+    entiteType: "menage",
+    entiteId: missionId,
+    decision: `Mission du ${acces.mission.date} terminée${anomalie ? ", avec un problème signalé" : ""}`,
+    auteur: `prestataire:${acces.prestataire.id}`,
+  });
+  revalidatePath(`/equipe/${jeton}`);
+  revalidatePath("/admin/menages");
+  return { error: null, success: "Merci, c'est noté." };
+}

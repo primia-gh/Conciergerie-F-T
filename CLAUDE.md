@@ -108,6 +108,16 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > **Migrations `0027` et `0028` à appliquer** (table `calendrier_source`, colonnes `type`,
 > `nom_voyageur`, `note`, `source_id` de `reservation`) : appliquées nulle part, donc l'écran
 > échouera en ligne tant qu'elles ne le sont pas ; rejouer ensuite `test/securite/rls-audit.sql`.
+> **Lot 2 écrit, jamais essayé avec une base** : `/admin/menages` (rotations d'aujourd'hui et de
+> demain, missions des trois prochaines semaines, attribution, montant et consignes, ajout d'une
+> mission ou d'une intervention), `/admin/menages/equipe` (prestataires, prestataire attitré par
+> logement, missions à payer), et `/equipe/<jeton>` : page du prestataire **sans connexion**
+> (confirmer, terminer, signaler un problème ; jeton de 64 caractères renouvelable, contrôlé à
+> chaque action dans `src/server/gestion/equipe-public.ts`). Un ménage est créé à chaque départ,
+> déplacé ou annulé avec le séjour (`src/lib/menages.ts`, `plan-menages.ts`). Choix faits pour le
+> Gérant, à confirmer : prestataire attitré proposé d'office, rémunération au forfait ou à l'heure
+> au choix par prestataire. **Photos des prestataires non faites** (reportées au lot 3, avec les
+> photos d'incident). **Migrations `0029` et `0030` à appliquer**, après `0027` et `0028`.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

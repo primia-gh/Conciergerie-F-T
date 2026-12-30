@@ -6,6 +6,7 @@ import { assertRole } from "@/server/auth/guards";
 import { ecrireAuJournal } from "@/lib/agent/journal";
 import { plateformeDuLien } from "@/lib/adapters/pms/ical";
 import { nombreDeNuits } from "@/lib/calendrier";
+import { mettreAJourMenages } from "./plan-menages";
 import { synchroniserCalendriers } from "./synchronisation";
 
 export type EtatFormulaire = { error: string | null; success?: string };
@@ -44,7 +45,9 @@ export async function ajouterSource(_avant: EtatFormulaire, donnees: FormData): 
   });
 
   const bilan = await synchroniserCalendriers(supabase, logementId);
+  await mettreAJourMenages(supabase);
   revalidatePath(PAGE);
+  revalidatePath("/admin/menages");
   return bilan.enErreur > 0
     ? { error: null, success: "Lien enregistré, mais sa lecture a échoué : voyez le détail dans la liste des liens." }
     : { error: null, success: "Lien enregistré et calendrier lu." };
@@ -79,8 +82,11 @@ export async function retirerSource(sourceId: string): Promise<void> {
 export async function synchroniserMaintenant(): Promise<EtatFormulaire> {
   await assertRole("admin");
   try {
-    const bilan = await synchroniserCalendriers(await createClient());
+    const supabase = await createClient();
+    const bilan = await synchroniserCalendriers(supabase);
+    await mettreAJourMenages(supabase);
     revalidatePath(PAGE);
+    revalidatePath("/admin/menages");
     if (bilan.sources === 0) return { error: null, success: "Aucun lien de calendrier à lire pour l'instant." };
     return bilan.enErreur > 0
       ? { error: `${bilan.enErreur} calendrier(s) n'ont pas pu être lus : voyez le détail dans la liste des liens.` }
@@ -152,7 +158,9 @@ export async function creerReservationDirecte(_avant: EtatFormulaire, donnees: F
     decision: `${type === "blocage" ? "Dates fermées" : "Réservation directe"} du ${dateArrivee} au ${dateDepart} (${nuits} nuit${nuits > 1 ? "s" : ""})`,
     auteur: "gerant",
   });
+  await mettreAJourMenages(supabase);
   revalidatePath(PAGE);
+  revalidatePath("/admin/menages");
   return { error: null, success: type === "blocage" ? "Dates fermées enregistrées." : "Réservation enregistrée." };
 }
 
@@ -180,5 +188,7 @@ export async function annulerReservationDirecte(reservationId: string): Promise<
     decision: `Annulation du séjour du ${annulee.date_arrivee} au ${annulee.date_depart}`,
     auteur: "gerant",
   });
+  await mettreAJourMenages(supabase);
   revalidatePath(PAGE);
+  revalidatePath("/admin/menages");
 }

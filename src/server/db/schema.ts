@@ -502,6 +502,10 @@ export const logement = pgTable("logement", {
   heureArrivee: time("heure_arrivee"),
   heureDepart: time("heure_depart"),
   dureeMenageMinutes: integer("duree_menage_minutes"),
+  // Prestataire de ménage attitré : proposé d'office pour chaque ménage du logement.
+  // (Sans contrainte de clé étrangère ici pour éviter une référence circulaire dans
+  // ce fichier ; elle est posée par la migration 0030, écrite à la main.)
+  prestataireMenageId: uuid("prestataire_menage_id"),
   // "activé pour l'agent seulement si sa fiche est complète" (§ Base de connaissances).
   statut: text("statut").notNull().default("inactif"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -679,29 +683,53 @@ export const prestataire = pgTable("prestataire", {
   disponibilites: jsonb("disponibilites").notNull().default({}),
   contact: text("contact"),
   tarif: numeric("tarif", { precision: 10, scale: 2 }),
+  // « forfait » : `tarif` par mission. « horaire » : `tarif` par heure, multiplié
+  // par la durée de ménage du logement.
+  modeTarif: text("mode_tarif").notNull().default("forfait"),
+  telephone: text("telephone"),
+  email: text("email"),
+  actif: boolean("actif").notNull().default(true),
+  // Clé de son lien personnel (/equipe/<jeton>) : longue, aléatoire, renouvelable.
+  jeton: text("jeton").unique(),
   note: numeric("note", { precision: 3, scale: 2 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-// Phase 4 — table posée en L0 (toutes les tables du modèle de données le
-// sont), mais sans utilisation réelle avant le lot L4.
-export const menage = pgTable("menage", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  logementId: uuid("logement_id")
-    .notNull()
-    .references(() => logement.id, { onDelete: "cascade" }),
-  reservationId: uuid("reservation_id").references(() => reservation.id, { onDelete: "set null" }),
-  prestataireId: uuid("prestataire_id").references(() => prestataire.id, { onDelete: "set null" }),
-  date: date("date").notNull(),
-  statut: text("statut").notNull().default("planifie"),
-  checklist: jsonb("checklist").notNull().default([]),
-  photosAvant: jsonb("photos_avant").notNull().default([]),
-  photosApres: jsonb("photos_apres").notNull().default([]),
-  anomaliesDetectees: text("anomalies_detectees"),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+// Missions de ménage et d'intervention (lot 2 de l'outil de gestion, 2026-12-30).
+// `type` : menage ou intervention. `statut` : planifie, confirme (par le
+// prestataire), termine, annule. Un ménage est créé d'office à chaque départ
+// (une seule mission par réservation, voir l'index unique).
+export const menage = pgTable(
+  "menage",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logementId: uuid("logement_id")
+      .notNull()
+      .references(() => logement.id, { onDelete: "cascade" }),
+    reservationId: uuid("reservation_id").references(() => reservation.id, { onDelete: "set null" }),
+    prestataireId: uuid("prestataire_id").references(() => prestataire.id, { onDelete: "set null" }),
+    date: date("date").notNull(),
+    statut: text("statut").notNull().default("planifie"),
+    checklist: jsonb("checklist").notNull().default([]),
+    photosAvant: jsonb("photos_avant").notNull().default([]),
+    photosApres: jsonb("photos_apres").notNull().default([]),
+    anomaliesDetectees: text("anomalies_detectees"),
+    type: text("type").notNull().default("menage"),
+    // Consignes du Gérant, lues par le prestataire.
+    note: text("note"),
+    montant: numeric("montant", { precision: 10, scale: 2 }),
+    confirmeLe: timestamp("confirme_le", { withTimezone: true }),
+    termineLe: timestamp("termine_le", { withTimezone: true }),
+    payeLe: timestamp("paye_le", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex("menage_reservation_idx").on(table.reservationId),
+    index("menage_date_idx").on(table.date),
+  ],
+);
 
 // "Ce que l'agent a le droit de dire" — fiche offre F&T (portée globale) et
 // fiches par logement (portée = logementId), versionnées.

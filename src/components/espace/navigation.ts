@@ -37,6 +37,7 @@ export const ESPACES: Record<RoleEspace, Espace> = {
     liens: [
       { href: "/admin/dashboard", libelle: "Tableau de bord" },
       { href: "/admin/calendrier", libelle: "Calendrier" },
+      { href: "/admin/menages", libelle: "Ménages" },
       { href: "/admin/boite", libelle: "Boîte de réception" },
       { href: "/admin/fiches", libelle: "Fiches" },
       { href: "/admin/ft", libelle: "Agent F&T" },

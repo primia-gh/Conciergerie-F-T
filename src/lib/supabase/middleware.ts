@@ -34,6 +34,7 @@ const PUBLIC_PATH_PREFIXES = [
   "/apple-icon",
   "/guide/",
   "/proprietaire/",
+  "/equipe/", // lien personnel d'un prestataire (jeton long et aléatoire, contrôlé dans la page)
 ];
 
 export function isPublicPath(pathname: string) {

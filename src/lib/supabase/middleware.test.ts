@@ -31,6 +31,8 @@ describe("isPublicPath", () => {
 
   it("laisse les réseaux sociaux lire les images d'aperçu des deux accueils", () => {
     expect(isPublicPath("/opengraph-image-qoynq3")).toBe(true);
+    expect(isPublicPath("/equipe/" + "a".repeat(64))).toBe(true);
+    expect(isPublicPath("/equipes")).toBe(false);
     expect(isPublicPath("/premium/opengraph-image-1iyv64")).toBe(true);
     expect(isPublicPath("/location/opengraph-image-3k2x9a")).toBe(true);
   });
