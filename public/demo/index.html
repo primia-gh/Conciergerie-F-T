@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Démonstration — Conciergerie F&amp;T</title>
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; background: #070b09; color: #f6f3ee; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .barre { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 14px; background: #0d1411; border-bottom: 1px solid #26332c; }
+  .marque { font-weight: 600; white-space: nowrap; }
+  .marque b { color: #ec8248; font-weight: 600; }
+  select, .bouton { height: 40px; border-radius: 10px; border: 1px solid #26332c; background: #17221d; color: #f6f3ee; font: inherit; padding: 0 12px; }
+  select { min-width: 220px; max-width: 100%; }
+  .bouton { cursor: pointer; }
+  .bouton[aria-pressed="true"] { background: #b94f18; border-color: #b94f18; }
+  .bouton:focus-visible, select:focus-visible { outline: 2px solid #ec8248; outline-offset: 2px; }
+  .groupe { display: flex; gap: 6px; }
+  .note { margin: 0 0 0 auto; color: #b4bbb5; font-size: 13px; }
+  .scene { flex: 1; min-height: 0; display: flex; justify-content: center; background: #070b09; }
+  iframe { flex: 1; width: 100%; height: 100%; border: 0; background: #0d1411; }
+  .telephone iframe { flex: none; width: 390px; max-width: 100%; margin: 14px 0; height: calc(100% - 28px); border: 1px solid #26332c; border-radius: 26px; }
+  @media (max-width: 640px) { .note { margin-left: 0; } .mode { display: none; } }
+</style>
+</head>
+<body>
+<header class="barre">
+  <span class="marque">Démonstration · Conciergerie <b>F&amp;T</b></span>
+  <label for="ecran" style="position:absolute;left:-9999px">Écran affiché</label>
+  <select id="ecran">
+    <optgroup label="Site public">
+      <option value="accueil">Page d'accueil</option>
+      <option value="offre">L'offre en détail</option>
+      <option value="connexion">Connexion</option>
+    </optgroup>
+    <optgroup label="Espace du Gérant">
+      <option value="aujourdhui">Aujourd'hui</option>
+      <option value="calendrier">Calendrier</option>
+      <option value="calendrier-sejour">Calendrier : détail d'un séjour</option>
+      <option value="menages">Ménages</option>
+      <option value="equipe">Équipe et paiements</option>
+      <option value="logements">Logements et fiches</option>
+      <option value="logement">Fiche d'un logement</option>
+      <option value="incidents">Incidents</option>
+      <option value="stocks">Stocks</option>
+      <option value="pilotage">Pilotage</option>
+      <option value="facturation">Facturation</option>
+      <option value="reglages">Facturation : réglages et taux</option>
+      <option value="document">Un relevé de gestion émis</option>
+    </optgroup>
+    <optgroup label="Prestataire">
+      <option value="prestataire">Page du prestataire (téléphone)</option>
+    </optgroup>
+  </select>
+  <div class="groupe">
+    <button type="button" class="bouton" id="precedent" aria-label="Écran précédent">←</button>
+    <button type="button" class="bouton" id="suivant" aria-label="Écran suivant">→</button>
+  </div>
+  <div class="groupe mode" role="group" aria-label="Taille de l'écran">
+    <button type="button" class="bouton" id="ordinateur" aria-pressed="true">Ordinateur</button>
+    <button type="button" class="bouton" id="telephone" aria-pressed="false">Téléphone</button>
+  </div>
+  <p class="note">Données fictives · rien n'est enregistré</p>
+</header>
+<main class="scene" id="scene">
+  <iframe id="cadre" title="Écran du site" src="pages/accueil.html"></iframe>
+</main>
+<script>
+  const choix = document.getElementById("ecran");
+  const cadre = document.getElementById("cadre");
+  const scene = document.getElementById("scene");
+  const ecrans = [...choix.options].map((o) => o.value);
+  let ancreEnAttente = "";
+
+  function afficher(page, ancre) {
+    if (!ecrans.includes(page)) page = "accueil";
+    choix.value = page;
+    ancreEnAttente = ancre || "";
+    cadre.src = "pages/" + page + ".html";
+    // La page du prestataire est faite pour un téléphone.
+    if (page === "prestataire") mode(true);
+    try { history.replaceState(null, "", "#" + page); } catch {}
+  }
+  function mode(telephone) {
+    scene.classList.toggle("telephone", telephone);
+    document.getElementById("telephone").setAttribute("aria-pressed", String(telephone));
+    document.getElementById("ordinateur").setAttribute("aria-pressed", String(!telephone));
+  }
+  function pas(n) {
+    afficher(ecrans[(ecrans.indexOf(choix.value) + n + ecrans.length) % ecrans.length]);
+  }
+
+  choix.addEventListener("change", () => afficher(choix.value));
+  document.getElementById("precedent").addEventListener("click", () => pas(-1));
+  document.getElementById("suivant").addEventListener("click", () => pas(1));
+  document.getElementById("ordinateur").addEventListener("click", () => mode(false));
+  document.getElementById("telephone").addEventListener("click", () => mode(true));
+  // Un clic sur un lien, dans l'écran affiché, demande à changer d'écran.
+  addEventListener("message", (e) => {
+    if (e.source === cadre.contentWindow && e.data && e.data.proto === "aller") afficher(e.data.page, e.data.ancre);
+  });
+  cadre.addEventListener("load", () => {
+    if (ancreEnAttente) cadre.contentWindow.postMessage({ proto: "ancre", ancre: ancreEnAttente }, "*");
+    ancreEnAttente = "";
+  });
+  addEventListener("hashchange", () => { const p = location.hash.slice(1); if (p && p !== choix.value) afficher(p); });
+  if (location.hash.length > 1) afficher(location.hash.slice(1));
+</script>
+</body>
+</html>

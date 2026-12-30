@@ -194,6 +194,10 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > redirigé, `/admin/…` renvoie à la connexion. **Pas encore vérifié avec le compte du Gérant.**
 > `gestion-regles.sql` et `droits-utilisateurs.sql` n'ont pas été rejoués en production.
 > Retour arrière : Vercel → déploiement du 2026-09-26 (`fbc0cc4`) → « Promote ».
+> **Démonstration sans compte (2026-12-30)** : `/demo` (dossier `public/demo`, lien sur la page de
+> connexion) : 17 écrans capturés sur le banc local avec des données fictives, fichiers figés,
+> aucune lecture de la base. Seul `/demo/…` peut être affiché dans un cadre, par le site lui-même
+> (`next.config.ts`). Les captures ne suivent pas le code : les refaire après un changement d'écran.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

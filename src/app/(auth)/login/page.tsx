@@ -20,6 +20,13 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         <MessageFormulaire erreur="Ce lien n'est plus valide (déjà utilisé ou expiré). Connectez-vous, ou demandez un nouveau lien." />
       )}
       <FormulaireConnexion suite={suite} />
+      {/* Lien simple (et non <Link>) : la démonstration est un dossier de fichiers figés. */}
+      <a
+        href="/demo"
+        className="flex min-h-11 items-center text-sm text-fg-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
+      >
+        Voir une démonstration de l'espace, sans compte
+      </a>
     </div>
   );
 }

@@ -75,6 +75,7 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       { source: "/location", destination: "/", permanent: false },
+      { source: "/demo", destination: "/demo/index.html", permanent: false },
       { source: "/premium", destination: "/", permanent: false },
       { source: "/premium/:chemin*", destination: "/", permanent: false },
       // Inscription et espaces Premium (client, concierge, partenaire) fermés :
@@ -98,6 +99,18 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+      // Démonstration (public/demo) : des captures figées du site, à données fictives,
+      // affichées dans un cadre de la même origine. Seule cette partie peut être encadrée,
+      // et seulement par le site lui-même.
+      {
+        source: "/demo/:path*",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          ...(isDev
+            ? []
+            : [{ key: "Content-Security-Policy", value: contentSecurityPolicy.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }]),
+        ],
       },
     ];
   },
