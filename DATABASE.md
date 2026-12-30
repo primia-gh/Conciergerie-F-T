@@ -257,8 +257,8 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0035` | Facturation : tables `parametre_facturation` (une seule ligne : mentions de l'émetteur, TVA, options), `compteur_facturation` (dernier numéro par type et par année), `document_facturation` (documents émis, contenu figé). **En production depuis le 2026-12-30.** |
 | `0036` | Écrite à la main : règles d'accès des trois tables, contraintes, fonction `numero_facturation_suivant` (numérotation sans trou) et déclencheur qui interdit de modifier ou supprimer un document émis. **En production depuis le 2026-12-30.** |
 | `0037` | `logement.jeton_calendrier` : clé du lien de calendrier publié par le site pour ce logement. **En production depuis le 2026-12-30.** |
-| `0038` | `logement.jeton_guide` et `proprietaire.jeton_acces` (clés aléatoires et renouvelables des liens `/guide/…` et `/proprietaire/…`, remplies d'office) ; `menage.annulation_auto` (mission annulée par le site et non par le Gérant). **Pas encore appliquée en production au 2026-12-30.** |
-| `0039` | Écrite à la main : fonction `emettre_document_facturation` (numéro et document dans la même transaction) ; chemin de recherche fixé sur `document_facturation_fige`. **Pas encore appliquée en production au 2026-12-30.** |
+| `0038` | `logement.jeton_guide` et `proprietaire.jeton_acces` (clés aléatoires et renouvelables des liens `/guide/…` et `/proprietaire/…`, remplies d'office) ; `menage.annulation_auto` (mission annulée par le site et non par le Gérant). **En production depuis le 2026-12-30.** |
+| `0039` | Écrite à la main : fonction `emettre_document_facturation` (numéro et document dans la même transaction) ; chemin de recherche fixé sur `document_facturation_fige`. **En production depuis le 2026-12-30.** |
 
 `0015` à `0026` appliquées sur la dev et, depuis le 2026-09-24, sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.
