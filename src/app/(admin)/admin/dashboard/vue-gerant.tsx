@@ -161,6 +161,9 @@ export function VueGerant({ d }: { d: DonneesGerant }) {
             <Link href="/admin/menages" className="inline-flex min-h-11 items-center text-accent hover:underline">
               Ménages
             </Link>
+            <Link href="/admin/incidents" className="inline-flex min-h-11 items-center text-accent hover:underline">
+              Incidents
+            </Link>
             <Link href="/admin/fiches" className="inline-flex min-h-11 items-center text-accent hover:underline">
               Fiches et logements
             </Link>

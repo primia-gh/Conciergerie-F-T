@@ -1,18 +1,25 @@
 import Link from "next/link";
-import { BookOpen, CheckCircle2, ChevronRight, KeyRound, UserRound } from "lucide-react";
+import { AlertTriangle, BookOpen, CheckCircle2, ChevronRight, ExternalLink, ImageIcon, KeyRound, Settings2, UserRound } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { LienRetour, PAGE, TitreSection, carteLien, surtitre } from "@/components/espace/en-tete";
+import { Galerie, type PhotoGalerie } from "@/components/gestion/galerie";
 import { SECTIONS_LOGEMENT, type CompletudeLogement } from "@/lib/agent/fiches-modele";
+import { GRAVITES, STATUTS_INCIDENT, TYPES_INCIDENT, type Gravite, type StatutIncident, type TypeIncident } from "@/lib/incidents";
 import { dateCourte } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ActivationBoutons } from "../../../_components/activation-boutons";
 import { CopierLien } from "../../../_components/copier-lien";
+import { FormulaireLogement, FormulairePhotosLogement, type GestionLogement } from "../../../_components/gestion-logement";
 
 export type DonneesLogement = {
   logement: { id: string; nom: string; adresse: string; capacite: number | null; statut: string };
   proprietaire: { id: string; nom: string } | null;
   sections: Record<string, { contenu: string; version: number; created_at: string } | undefined>;
   completude: CompletudeLogement;
+  gestion: GestionLogement;
+  photos: PhotoGalerie[];
+  /** Incidents non résolus du logement. */
+  incidents: { id: string; type: string; gravite: string | null; statut: string; description: string; createdAt: string }[];
 };
 
 /** Fiche d'un logement F&T (présentation seule : les données viennent de page.tsx). */
@@ -70,9 +77,84 @@ export function VueLogement({ d }: { d: DonneesLogement }) {
               );
             })}
           </ul>
+
+          {/* ── Photos ── */}
+          <section aria-labelledby="titre-photos" className="mt-10">
+            <TitreSection id="titre-photos" compte={d.photos.length}>
+              Photos
+            </TitreSection>
+            <p className="mt-2 mb-4 text-sm text-fg-muted">
+              <ImageIcon aria-hidden="true" className="mr-1.5 inline h-4 w-4 text-accent" strokeWidth={1.5} />
+              Elles apparaissent en tête du guide voyageur. La première sert de photo principale.
+            </p>
+            <Galerie photos={d.photos} description={`Photo de ${logement.nom}`} supprimable={`/admin/fiches/ft/logements/${logement.id}`} className="mb-4 grid grid-cols-3 gap-2 sm:grid-cols-4" />
+            <FormulairePhotosLogement logementId={logement.id} />
+          </section>
+
+          {/* ── Informations pratiques et tarifs ── */}
+          <section aria-labelledby="titre-gestion" className="mt-10 rounded-lg border border-border bg-surface p-5 sm:p-6">
+            <h2 id="titre-gestion" className="flex items-center gap-2 font-display text-xl text-fg">
+              <Settings2 aria-hidden="true" className="h-5 w-5 text-accent" strokeWidth={1.5} /> Informations et tarifs de référence
+            </h2>
+            <p className="mt-2 mb-5 text-sm text-fg-muted">
+              Vos repères pour ce logement. Les prix réellement affichés aux voyageurs se règlent sur Airbnb et Booking : le
+              site ne peut pas les modifier.
+            </p>
+            <FormulaireLogement logementId={logement.id} nom={logement.nom} adresse={logement.adresse} capacite={logement.capacite} gestion={d.gestion} />
+          </section>
         </section>
 
         <aside className="flex flex-col gap-5" aria-label="Activation et liens">
+          {d.incidents.length > 0 && (
+            <section aria-labelledby="titre-incidents" className="rounded-lg border border-danger/50 bg-danger/5 p-5">
+              <h2 id="titre-incidents" className="flex items-center gap-2 font-display text-xl text-fg">
+                <AlertTriangle aria-hidden="true" className="h-5 w-5 text-danger" strokeWidth={1.5} /> {d.incidents.length} incident
+                {d.incidents.length > 1 ? "s" : ""} en cours
+              </h2>
+              <ul className="mt-3 flex flex-col gap-3 text-sm">
+                {d.incidents.slice(0, 4).map((i) => (
+                  <li key={i.id}>
+                    <span className="block font-medium text-fg">
+                      {TYPES_INCIDENT[i.type as TypeIncident] ?? "Incident"}
+                      {i.gravite && <> · gravité {GRAVITES[i.gravite as Gravite]?.toLowerCase() ?? i.gravite}</>} ·{" "}
+                      {STATUTS_INCIDENT[i.statut as StatutIncident]?.toLowerCase() ?? i.statut}
+                    </span>
+                    <span className="line-clamp-2 text-fg-muted">{i.description}</span>
+                  </li>
+                ))}
+              </ul>
+              <Link href="/admin/incidents" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-accent hover:underline">
+                Voir les incidents
+              </Link>
+            </section>
+          )}
+
+          {(d.gestion.annonceAirbnbUrl || d.gestion.annonceBookingUrl) && (
+            <section aria-labelledby="titre-annonces" className="rounded-lg border border-border bg-surface p-5">
+              <h2 id="titre-annonces" className="flex items-center gap-2 font-display text-xl text-fg">
+                <ExternalLink aria-hidden="true" className="h-5 w-5 text-accent" strokeWidth={1.5} /> Annonces
+              </h2>
+              <ul className="mt-3 flex flex-col gap-1 text-sm">
+                {(
+                  [
+                    ["Airbnb", d.gestion.annonceAirbnbUrl],
+                    ["Booking", d.gestion.annonceBookingUrl],
+                  ] as const
+                ).map(
+                  ([nom, url]) =>
+                    url && (
+                      <li key={nom}>
+                        <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-2 text-accent hover:underline">
+                          Ouvrir l&apos;annonce {nom}
+                          <ExternalLink aria-hidden="true" className="h-3.5 w-3.5" />
+                        </a>
+                      </li>
+                    ),
+                )}
+              </ul>
+            </section>
+          )}
+
           <section aria-labelledby="titre-activation" className="rounded-lg border border-accent/60 bg-surface p-5">
             <h2 id="titre-activation" className="flex items-center gap-2 font-display text-xl text-fg">
               <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-accent" strokeWidth={1.5} /> Activation

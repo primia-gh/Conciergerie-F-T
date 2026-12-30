@@ -2,6 +2,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Home, Sparkles, Users, Wrench } from "lucide-react";
 import { EnTetePage, PAGE, TitreSection } from "@/components/espace/en-tete";
 import { EtatVide } from "@/components/espace/etat-vide";
+import { Galerie, type PhotoGalerie } from "@/components/gestion/galerie";
 import { Badge } from "@/components/ui/badge";
 import { ajouterJours } from "@/lib/calendrier";
 import { dateLongue } from "@/lib/dates";
@@ -31,7 +32,10 @@ export function VueMenages({
   prestataires,
   missions,
   reservations,
+  photos = {},
 }: {
+  /** Photos de fin de mission, par identifiant de mission. */
+  photos?: Record<string, PhotoGalerie[]>;
   aujourdhui: string;
   logements: LogementMenage[];
   prestataires: PrestataireMenage[];
@@ -258,6 +262,7 @@ export function VueMenages({
                           Signalé : {mission.anomalie}
                         </span>
                       )}
+                      <Galerie photos={photos[mission.id] ?? []} description="Photo de fin de ménage" className="mt-2 grid w-full max-w-md grid-cols-6 gap-1.5" />
                     </span>
                     <span className="flex items-center gap-3">
                       {mission.montant !== null && <span className="text-fg-muted">{euros(mission.montant)}</span>}

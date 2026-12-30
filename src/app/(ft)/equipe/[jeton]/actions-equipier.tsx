@@ -2,6 +2,7 @@
 
 import { useActionState, useTransition } from "react";
 import { Check } from "lucide-react";
+import { ChampPhotos } from "@/components/gestion/champ-photos";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import { confirmerMission, terminerMission, type EtatMission } from "@/server/gestion/equipe-public";
 
@@ -20,11 +21,12 @@ export function BoutonConfirmer({ jeton, missionId }: { jeton: string; missionId
   );
 }
 
-/** « Mission terminée », avec un problème à signaler si besoin. */
+/** « Mission terminée », avec des photos et un problème à signaler si besoin. */
 export function FormulaireTerminer({ jeton, missionId }: { jeton: string; missionId: string }) {
   const [etat, action, enCours] = useActionState(terminerMission.bind(null, jeton, missionId), initial);
   return (
     <form onSubmit={envoyerSansVider(action)} className="flex flex-col gap-3">
+      <ChampPhotos id={`photos-${missionId}`} libelle="Photos du logement, une fois terminé (facultatif)" disabled={enCours} />
       <label htmlFor={`anomalie-${missionId}`} className="text-sm font-medium text-fg">
         Un problème à signaler ? <span className="font-normal text-fg-muted">(facultatif)</span>
       </label>

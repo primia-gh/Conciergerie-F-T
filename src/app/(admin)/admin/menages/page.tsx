@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterJours, aujourdhuiParis } from "@/lib/calendrier";
 import type { ReservationPourMenage } from "@/lib/menages";
+import { lirePhotos } from "@/server/gestion/photos";
 import { COLONNES_MISSION, COLONNES_PRESTATAIRE, versMission, versPrestataire, type LigneMission, type LignePrestataire } from "./donnees";
 import { VueMenages } from "./vue-menages";
 
@@ -28,8 +29,15 @@ export default async function MenagesPage() {
       .returns<{ id: string; logement_id: string; type: string; statut: string; date_arrivee: string; date_depart: string }[]>(),
   ]);
 
+  // Photos envoyées par les prestataires en fin de mission (le rôle admin est vérifié par le layout).
+  const photos = await lirePhotos(
+    "menage",
+    (missions ?? []).filter((m) => m.statut === "termine").map((m) => m.id),
+  );
+
   return (
     <VueMenages
+      photos={Object.fromEntries(photos)}
       aujourdhui={aujourdhui}
       logements={(logements ?? []).map((l) => ({ id: l.id, nom: l.nom, prestataireMenageId: l.prestataire_menage_id }))}
       prestataires={(prestataires ?? []).map(versPrestataire)}

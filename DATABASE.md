@@ -193,7 +193,7 @@ Index : `(user_id, read_at)`.
 ## 2 bis. Agent IA (F&T et assistant du Gérant) — tables ajoutées
 
 Ajoutées **à côté** des tables de Conciergerie Premium ci-dessus, jamais à leur place. 16 tables,
-migrations `0015` à `0030`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
+migrations `0015` à `0032`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
 Contexte et décisions : `docs/cahier-des-charges-v2.md`, `DECISIONS.md`.
 
 **Nommage.** Noms en français, comme dans le cahier des charges. Seule exception : `message` du
@@ -249,6 +249,8 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0028` | Règles d'accès de `calendrier_source` (Gérant seul), écrite à la main. **Appliquée nulle part au 2026-12-30.** |
 | `0029` | Ménages et équipes : `menage` gagne `type`, `note`, `montant`, `confirme_le`, `termine_le`, `paye_le` et une unicité par réservation ; `prestataire` gagne `mode_tarif`, `telephone`, `email`, `actif`, `jeton` (lien personnel) ; `logement` gagne `prestataire_menage_id`. **Appliquée nulle part au 2026-12-30.** |
 | `0030` | Clé étrangère de `logement.prestataire_menage_id`, écrite à la main. **Appliquée nulle part au 2026-12-30.** |
+| `0031` | Logements, incidents, photos : table `photo_gestion` ; `logement` gagne les tarifs de référence (`prix_nuit_base`, `prix_nuit_haute_saison`, `frais_menage`, `caution`, `sejour_minimum`) et les liens des annonces ; `incident` gagne `cout_reel`, `resolu_le`, `declare_par`, `menage_id`. **Appliquée nulle part au 2026-12-30.** |
+| `0032` | Écrite à la main : règles d'accès de `photo_gestion`, un seul rattachement par photo, clé étrangère `incident.menage_id`, et création du dépôt privé de photos `gestion`. **Appliquée nulle part au 2026-12-30.** |
 
 Appliquées sur la base de **dev** (`concierge-app-dev`) ; **pas** sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.

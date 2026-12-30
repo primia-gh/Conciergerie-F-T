@@ -506,6 +506,16 @@ export const logement = pgTable("logement", {
   // (Sans contrainte de clé étrangère ici pour éviter une référence circulaire dans
   // ce fichier ; elle est posée par la migration 0030, écrite à la main.)
   prestataireMenageId: uuid("prestataire_menage_id"),
+  // Tarifs de référence (lot 3) : repères du Gérant. Les prix réellement affichés
+  // se règlent sur Airbnb et Booking, que le site ne peut pas modifier.
+  prixNuitBase: numeric("prix_nuit_base", { precision: 10, scale: 2 }),
+  prixNuitHauteSaison: numeric("prix_nuit_haute_saison", { precision: 10, scale: 2 }),
+  fraisMenage: numeric("frais_menage", { precision: 10, scale: 2 }),
+  caution: numeric("caution", { precision: 10, scale: 2 }),
+  sejourMinimum: integer("sejour_minimum"),
+  // Adresses des annonces, pour les ouvrir d'un clic.
+  annonceAirbnbUrl: text("annonce_airbnb_url"),
+  annonceBookingUrl: text("annonce_booking_url"),
   // "activé pour l'agent seulement si sa fiche est complète" (§ Base de connaissances).
   statut: text("statut").notNull().default("inactif"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -671,6 +681,14 @@ export const incident = pgTable("incident", {
   prestataireId: uuid("prestataire_id").references(() => prestataire.id, { onDelete: "set null" }),
   coutEstime: numeric("cout_estime", { precision: 10, scale: 2 }),
   validationProprietaire: boolean("validation_proprietaire"),
+  // Lot 3. `statut` : ouvert, en_cours, resolu. `gravite` : faible, moyenne, haute.
+  // `declare_par` : "gerant" ou "prestataire:<id>" (signalement en fin de ménage).
+  coutReel: numeric("cout_reel", { precision: 10, scale: 2 }),
+  resoluLe: timestamp("resolu_le", { withTimezone: true }),
+  declarePar: text("declare_par").notNull().default("gerant"),
+  // Mission pendant laquelle le problème a été signalé (sans contrainte ici : `menage`
+  // est déclaré plus bas dans ce fichier ; clé étrangère posée par la migration 0032).
+  menageId: uuid("menage_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
@@ -728,6 +746,29 @@ export const menage = pgTable(
   (table) => [
     uniqueIndex("menage_reservation_idx").on(table.reservationId),
     index("menage_date_idx").on(table.date),
+  ],
+);
+
+// Photos de l'outil de gestion (lot 3) : celles d'un logement (annonce, livret),
+// d'un incident ou d'une fin de ménage. Une ligne par fichier du dépôt privé
+// « gestion » (Supabase Storage) ; exactement un des trois rattachements est rempli.
+export const photoGestion = pgTable(
+  "photo_gestion",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logementId: uuid("logement_id").references(() => logement.id, { onDelete: "cascade" }),
+    incidentId: uuid("incident_id").references(() => incident.id, { onDelete: "cascade" }),
+    menageId: uuid("menage_id").references(() => menage.id, { onDelete: "cascade" }),
+    chemin: text("chemin").notNull().unique(),
+    legende: text("legende"),
+    // "gerant" ou "prestataire:<id>".
+    auteur: text("auteur").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("photo_gestion_logement_idx").on(table.logementId),
+    index("photo_gestion_incident_idx").on(table.incidentId),
+    index("photo_gestion_menage_idx").on(table.menageId),
   ],
 );
 

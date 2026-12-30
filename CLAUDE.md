@@ -116,8 +116,17 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > chaque action dans `src/server/gestion/equipe-public.ts`). Un ménage est créé à chaque départ,
 > déplacé ou annulé avec le séjour (`src/lib/menages.ts`, `plan-menages.ts`). Choix faits pour le
 > Gérant, à confirmer : prestataire attitré proposé d'office, rémunération au forfait ou à l'heure
-> au choix par prestataire. **Photos des prestataires non faites** (reportées au lot 3, avec les
-> photos d'incident). **Migrations `0029` et `0030` à appliquer**, après `0027` et `0028`.
+> au choix par prestataire. **Migrations `0029` et `0030` à appliquer**, après `0027` et `0028`.
+> **Lot 3 écrit, jamais essayé avec une base** : photos (dépôt privé Supabase « gestion », lues par
+> adresses signées d'une heure, `src/server/gestion/photos.ts` ; images reconnues à leurs premiers
+> octets, 5 Mo et 8 photos au plus, réduites dans le navigateur par `components/gestion/champ-photos.tsx`
+> car Vercel refuse plus de 4,5 Mo par envoi) ; fiche logement étendue (`/admin/fiches/ft/logements/[id]` :
+> photos, informations pratiques, tarifs de référence, liens des annonces, incidents en cours) ;
+> `/admin/incidents` (déclarer, suivre, coûts, photos, envoyer un prestataire) ; un problème signalé
+> par un prestataire en fin de ménage ouvre un incident ; photos de fin de ménage ; livret voyageur
+> `/guide/[id]` refait avec les photos. Les tarifs sont des repères : le site ne modifie pas les
+> prix d'Airbnb et de Booking. **Migrations `0031` et `0032` à appliquer** (`0032` crée aussi le
+> dépôt de photos), après `0027` à `0030`.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

@@ -63,6 +63,10 @@ const nextConfig: NextConfig = {
   // chaque page les préchargeait toutes (≈ 180 Ko de trop). Voir app/fonts.ts.
   experimental: {
     cssChunking: "graph",
+    // Envoi de photos (logements, incidents, fin de ménage) : 1 Mo par défaut.
+    // Vercel refuse de toute façon une requête de plus de 4,5 Mo : les photos sont
+    // donc réduites dans le navigateur avant l'envoi (components/gestion/champ-photos.tsx).
+    serverActions: { bodySizeLimit: "4mb" },
   },
   // Conciergerie Premium retirée des pages publiques (décision du Gérant,
   // 2026-12-30) : ses pages et l'ancienne adresse /location mènent à l'accueil

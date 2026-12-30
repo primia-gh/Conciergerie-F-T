@@ -141,6 +141,13 @@
       "when": 1798621036682,
       "tag": "0029_gestion_menages_equipes",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798622013761,
+      "tag": "0031_gestion_logements_incidents_photos",
+      "breakpoints": true
     }
   ]
 }

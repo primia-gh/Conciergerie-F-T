@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { completudeLogement, dernieresVersions } from "@/lib/agent/fiches-modele";
+import { lirePhotos } from "@/server/gestion/photos";
 import { VueLogement } from "./vue-logement";
 
 export const metadata: Metadata = { title: "Logement" };
@@ -14,7 +15,18 @@ type LogementRow = {
   capacite: number | null;
   statut: string;
   proprietaire: { id: string; nom: string } | { id: string; nom: string }[] | null;
+  heure_arrivee: string | null;
+  heure_depart: string | null;
+  duree_menage_minutes: number | null;
+  sejour_minimum: number | null;
+  prix_nuit_base: string | null;
+  prix_nuit_haute_saison: string | null;
+  frais_menage: string | null;
+  caution: string | null;
+  annonce_airbnb_url: string | null;
+  annonce_booking_url: string | null;
 };
+type IncidentRow = { id: string; type: string; gravite: string | null; statut: string; description: string; created_at: string };
 
 type FicheRow = { section: string; contenu: string; version: number; created_at: string };
 
@@ -23,10 +35,12 @@ export default async function AdminLogementPage({ params }: PageProps<"/admin/fi
   if (!z.string().uuid().safeParse(id).success) notFound();
 
   const supabase = await createClient();
-  const [{ data: logement }, { data: fiches }] = await Promise.all([
+  const [{ data: logement }, { data: fiches }, { data: incidents }] = await Promise.all([
     supabase
       .from("logement")
-      .select("id, nom, adresse, capacite, statut, proprietaire:proprietaire_id(id, nom)")
+      .select(
+        "id, nom, adresse, capacite, statut, proprietaire:proprietaire_id(id, nom), heure_arrivee, heure_depart, duree_menage_minutes, sejour_minimum, prix_nuit_base, prix_nuit_haute_saison, frais_menage, caution, annonce_airbnb_url, annonce_booking_url",
+      )
       .eq("id", id)
       .maybeSingle<LogementRow>(),
     supabase
@@ -34,8 +48,18 @@ export default async function AdminLogementPage({ params }: PageProps<"/admin/fi
       .select("section, contenu, version, created_at")
       .eq("logement_id", id)
       .returns<FicheRow[]>(),
+    supabase
+      .from("incident")
+      .select("id, type, gravite, statut, description, created_at")
+      .eq("logement_id", id)
+      .neq("statut", "resolu")
+      .order("created_at", { ascending: false })
+      .returns<IncidentRow[]>(),
   ]);
   if (!logement) notFound();
+  // Le rôle admin est déjà vérifié par le layout de l'espace : on peut lire le dépôt des photos.
+  const photos = (await lirePhotos("logement", [id])).get(id) ?? [];
+  const nombre = (v: string | null) => (v === null ? null : Number(v));
 
   const dernieres = dernieresVersions(fiches ?? []);
   const parSection = new Map(dernieres.map((f) => [f.section, f]));
@@ -55,6 +79,21 @@ export default async function AdminLogementPage({ params }: PageProps<"/admin/fi
         proprietaire: proprietaire ?? null,
         sections: Object.fromEntries(parSection),
         completude,
+        gestion: {
+          // « 16:00:00 » en base → « 16:00 » pour le champ de saisie.
+          heureArrivee: logement.heure_arrivee?.slice(0, 5) ?? null,
+          heureDepart: logement.heure_depart?.slice(0, 5) ?? null,
+          dureeMenage: logement.duree_menage_minutes,
+          sejourMinimum: logement.sejour_minimum,
+          prixNuitBase: nombre(logement.prix_nuit_base),
+          prixNuitHauteSaison: nombre(logement.prix_nuit_haute_saison),
+          fraisMenage: nombre(logement.frais_menage),
+          caution: nombre(logement.caution),
+          annonceAirbnbUrl: logement.annonce_airbnb_url,
+          annonceBookingUrl: logement.annonce_booking_url,
+        },
+        photos,
+        incidents: (incidents ?? []).map((i) => ({ id: i.id, type: i.type, gravite: i.gravite, statut: i.statut, description: i.description, createdAt: i.created_at })),
       }}
     />
   );
