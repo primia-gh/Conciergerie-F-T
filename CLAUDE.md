@@ -265,14 +265,15 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > appliquées à `concierge-app-prod` le 2026-12-30** (contrôlé : trois colonnes, trois règles, aucune table
 > sans règles d'accès). Pas essayé en ligne avec le compte du Gérant. À faire : montrer au Gérant
 > les points cochés d'une mission terminée (enregistrés, affichés nulle part).
-> **Points cochés et démonstration refaite (2026-12-30, sur la branche de travail, PAS en ligne)** :
+> **Points cochés et démonstration refaite (2026-12-30, publiés le jour même avec l'accord du Gérant)** :
 > l'écran Ménages montre, sur une mission terminée, les points de la check-list cochés par le
 > prestataire (`pointsCoches`, `menages/donnees.ts`). La démonstration `/demo` passe à 19 écrans
 > (ajout des messages aux voyageurs et de la page de séjour) avec les alertes, la check-list et le
 > remplaçant. **Pour la refaire** : `test/essai-local/demo/` (README, `donnees-demo.sql` à dates
 > relatives, `capturer.js` qui remplace `public/demo/pages`, `css`, `media`, `assets`) ; `index.html`
 > et `proto.js` restent écrits à la main. Les trois textes de messages de la démonstration sont des
-> exemples, pas ceux du Gérant. Aucune modification de la base. À publier avec l'accord du Gérant.
+> exemples, pas ceux du Gérant. Aucune modification de la base. En ligne, vérifié seulement que la page de la démonstration
+> liste bien les 19 écrans.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit
