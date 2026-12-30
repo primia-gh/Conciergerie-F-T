@@ -33,10 +33,27 @@ d'exécution restreint :
 | `current_app_role()` | `authenticated` (obligatoire) | Lit `profiles.role` sans provoquer de récursion RLS sur `profiles` | `EXECUTE` révoqué pour `anon`/`public` (migration 0003). Reste exécutable par `authenticated` car **toutes** les policies RLS en dépendent — le lui retirer casserait l'application. Accepté : la fonction ne retourne que le rôle de l'appelant lui-même, aucune donnée sensible. |
 | `handle_new_user()` | Système (trigger `on_auth_user_created`) | Doit pouvoir écrire dans `public.profiles` au moment de l'insertion dans `auth.users`, avant que la session de l'utilisateur n'existe | `EXECUTE` révoqué pour `public`/`anon`/`authenticated` (migration 0012) — cette fonction n'est **jamais** censée être appelée directement via RPC, uniquement déclenchée par le trigger système (qui invoque la fonction sans passer par le contrôle d'ACL des appels RPC classiques). |
 | `handle_profile_soft_delete()` | Système (trigger `on_profile_soft_delete`) | Doit pouvoir bannir un compte dans `auth.users` (table non accessible en écriture à `authenticated`) au moment de la suppression RGPD | `EXECUTE` révoqué pour tous les rôles applicatifs (migration 0013) — trigger uniquement. |
+| `prive.formule_du_client(uuid)` | `authenticated` (déclencheur uniquement) | Lit la formule (priorité, limite mensuelle) d'un client dans `plans`/`subscriptions` depuis le déclencheur `verrou_requests`, sans dépendre de la RLS de ces tables (migration 0027) | Schéma `prive`, non exposé par l’API : aucun appel RPC possible ; `EXECUTE` révoqué pour `anon`/`public` ; ne répond que pour l’appelant lui-même (ou un admin, ou un appel système) : aucune formule d'un autre client ne sort. |
 
 Vérifié via l'advisor sécurité Supabase (`get_advisors`, 2026-09-07) : plus aucun `WARN` sur
 `handle_new_user`/`handle_profile_soft_delete` après durcissement. `current_app_role()` reste
 signalé par l'advisor mais est un compromis assumé et documenté ci-dessus.
+
+### Verrous d'écriture (migration 0027, 2026-09-26)
+
+Les règles RLS « modifier sa propre ligne » de la migration 0002 choisissent les **lignes**, pas les
+**colonnes**. Constaté le 2026-09-26 : en appelant l'API de Supabase sans passer par le site, un
+compte pouvait se donner le rôle admin (`profiles.role`), choisir la priorité, le statut et le
+concierge de sa demande, dépasser la limite de sa formule, changer le prix d'une option, se
+rattacher un ancien abonnement, réécrire un message, ou modifier le statut et la commission de sa
+fiche partenaire. Un déclencheur BEFORE par table (`verrou_*`) laisse passer les appelants de
+confiance (`appelant_de_confiance()` : clé de service, éditeur SQL, fonctions SECURITY DEFINER,
+comptes admin) et n'autorise aux autres que les colonnes que le site modifie réellement ; une
+colonne ajoutée plus tard est interdite par défaut. Contrôle : `test/securite/droits-utilisateurs.sql`.
+
+Restent possibles, faute d'enjeu : un participant peut ajouter une ligne à l'historique de sa demande
+(`request_status_history`), un concierge peut modifier sa propre fiche concierge (disponibilité,
+nombre maximal de demandes).
 
 ## 3. Secrets et configuration
 

@@ -245,6 +245,7 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0024` | Retire la valeur par défaut de `activite` |
 | `0025` | `categorie_escalade`, `escalade_urgente` |
 | `0026` | Unicité des versions de fiche |
+| `0027` (sécurité) | Verrous d'écriture (toutes activités) : un utilisateur ne modifie que les colonnes que le site change réellement ; jamais son propre rôle (voir SECURITY.md §2). **En production depuis le 2026-09-27** ; le fichier du dépôt avait une faute de frappe (`as $`), corrigée le 2026-12-30. |
 | `0027` | Calendrier : table `calendrier_source` (liens iCal Airbnb/Booking par logement) ; `reservation` gagne `type` (reservation ou blocage), `nom_voyageur`, `note`, `source_id`, et une unicité par logement, canal et identifiant de plateforme. **Appliquée nulle part au 2026-12-30.** |
 | `0028` | Règles d'accès de `calendrier_source` (Gérant seul), écrite à la main. **Appliquée nulle part au 2026-12-30.** |
 | `0029` | Ménages et équipes : `menage` gagne `type`, `note`, `montant`, `confirme_le`, `termine_le`, `paye_le` et une unicité par réservation ; `prestataire` gagne `mode_tarif`, `telephone`, `email`, `actif`, `jeton` (lien personnel) ; `logement` gagne `prestataire_menage_id`. **Appliquée nulle part au 2026-12-30.** |
@@ -257,7 +258,7 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0036` | Écrite à la main : règles d'accès des trois tables, contraintes, fonction `numero_facturation_suivant` (numérotation sans trou) et déclencheur qui interdit de modifier ou supprimer un document émis. **Appliquée nulle part au 2026-12-30.** |
 | `0037` | `logement.jeton_calendrier` : clé du lien de calendrier publié par le site pour ce logement. **Appliquée nulle part au 2026-12-30.** |
 
-Appliquées sur la base de **dev** (`concierge-app-dev`) ; **pas** sur la production. Procédure et
+`0015` à `0026` appliquées sur la dev et, depuis le 2026-09-24, sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.
 
 ## 3. Row Level Security — principe (détail SQL en Phase 3)

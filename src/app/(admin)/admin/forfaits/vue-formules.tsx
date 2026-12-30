@@ -95,7 +95,8 @@ export function VueFormules({ clients }: { clients: ClientFormule[] }) {
                   </p>
                 </div>
                 <div className="w-full sm:w-72">
-                  <ChangerFormule clientId={c.id} actuelle={c.formule} nomClient={c.nom} />
+                  {/* Clé liée à la formule : le menu repart de la formule enregistrée après chaque changement. */}
+                  <ChangerFormule key={c.formule} clientId={c.id} actuelle={c.formule} nomClient={c.nom} />
                 </div>
               </li>
             ))}

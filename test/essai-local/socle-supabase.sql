@@ -7,7 +7,7 @@ create role service_role nologin bypassrls;
 create schema auth;
 create schema storage;
 create schema extensions;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text, raw_user_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now());
+create table auth.users (id uuid primary key default gen_random_uuid(), aud text, role text, email text, raw_user_meta_data jsonb default '{}'::jsonb, created_at timestamptz default now());
 -- auth.uid() lit l'identité du jeton transmis par PostgREST, comme sur Supabase.
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(coalesce(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', ''), '')::uuid

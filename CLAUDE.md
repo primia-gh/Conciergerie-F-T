@@ -174,6 +174,17 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > **Non commencé, en attente du Gérant** : e-mails automatiques (résumé du matin, missions des
 > prestataires, alertes ; il faut une clé Resend et un nom de domaine) et activation de
 > l'assistant avec le vrai modèle (il faut une clé Anthropic).
+> **Découvert le 2026-12-30 en préparant la mise en ligne, à trancher avec le Gérant** : une autre
+> branche, `gestion-locative` (2026-09-27), porte une décision contraire à ce chantier : Premium
+> reste en ligne sur `master` et `concierge-app-prod`, F&T devient un site distinct, avec un plan en
+> huit lots (G1 à G8, reprise de GuestLucky pour 8 logements, `docs/gestion-locative/` sur cette
+> branche ; G1 fait). Cette branche-ci est partie de `master` sans ce travail. **Rien n'a été mis en
+> ligne ni appliqué en production** en attendant le choix du Gérant. La protection
+> `0027_securite_verrous_ecriture` (un compte ne peut plus se donner le rôle admin), déjà en
+> production depuis le 2026-09-27, a été reprise ici : sur une base neuve elle est indispensable.
+> Vérifié sur le banc local : elle s'applique avec les migrations de gestion, audits OK. La
+> production contient deux comptes (un admin, un client du 2026-09-09), une demande Premium jamais
+> traitée, aucun abonnement, aucune connexion depuis le 2026-09-24.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit
