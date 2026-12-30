@@ -1,8 +1,8 @@
-// Prototype : ce script remplace, dans chaque écran capturé, ce que le vrai site fait avec son serveur.
+// Démonstration : ce script remplace, dans chaque écran capturé, ce que le vrai site fait avec son serveur.
 // Rien n'est enregistré nulle part.
 (function () {
   var RUBRIQUES = {
-    "Séjours": [["Calendrier", "calendrier"], ["Ménages et équipe", "menages"]],
+    "Séjours": [["Calendrier", "calendrier"], ["Ménages et équipe", "menages"], ["Messages aux voyageurs", "messages"]],
     "Logements": [["Logements et fiches", "logements"], ["Incidents", "incidents"], ["Stocks", "stocks"]],
     "Gestion": [["Pilotage", "pilotage"], ["Facturation", "facturation"]],
     "Assistant": [],
@@ -35,7 +35,7 @@
     menu.style.cssText = "position:fixed;z-index:9998;top:" + (r.bottom + 6) + "px;left:" + r.left + "px;min-width:220px;padding:4px;border-radius:10px;border:1px solid #26332c;background:#17221d;box-shadow:0 20px 40px -10px rgba(0,0,0,.6)";
     if (liens.length === 0) {
       var vide = document.createElement("p");
-      vide.textContent = "Écrans de l'assistant : non inclus dans le prototype.";
+      vide.textContent = "Écrans de l'assistant : non inclus dans la démonstration.";
       vide.style.cssText = "margin:0;padding:10px 12px;color:#b4bbb5;font:14px/1.4 system-ui,sans-serif;max-width:240px";
       menu.appendChild(vide);
     }
@@ -58,7 +58,7 @@
       var href = a.getAttribute("href") || "";
       if (a.dataset.protoPage) { e.preventDefault(); fermerMenu(); aller(a.dataset.protoPage, a.dataset.protoAncre); }
       else if (href.charAt(0) === "#" && href.length > 1) { /* ancre de la page : comportement normal */ }
-      else { e.preventDefault(); dire(/^(https?:|mailto:|tel:)/.test(href) ? "Lien extérieur : désactivé dans le prototype." : "Cet écran n'est pas dans le prototype."); }
+      else { e.preventDefault(); dire(/^(https?:|mailto:|tel:)/.test(href) ? "Lien extérieur : désactivé dans la démonstration." : "Cet écran n'est pas dans la démonstration."); }
       return;
     }
     var b = e.target.closest("button");
@@ -67,13 +67,13 @@
     if (RUBRIQUES[nom]) { e.preventDefault(); if (menu) fermerMenu(); else ouvrirMenu(b, RUBRIQUES[nom]); return; }
     fermerMenu();
     if (b.type === "submit" || b.closest("form")) return; // géré par « submit »
-    if (nom === "Menu") { dire("Pour changer d'écran, utilisez la liste en haut du prototype."); return; }
-    dire("Prototype : cette action n'enregistre rien.");
+    if (nom === "Menu") { dire("Pour changer d'écran, utilisez la liste en haut de la démonstration."); return; }
+    dire("Démonstration : cette action n'enregistre rien.");
   }, true);
 
   document.addEventListener("submit", function (e) {
     e.preventDefault();
-    dire("Prototype : le formulaire n'enregistre rien.");
+    dire("Démonstration : le formulaire n'enregistre rien.");
   }, true);
 
   // Apparition des blocs au défilement, comme sur le vrai site.

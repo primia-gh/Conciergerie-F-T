@@ -26,6 +26,8 @@ export type Mission = {
   payeLe: string | null;
   /** Avis du Gérant sur la qualité, de 1 à 5. */
   noteQualite: number | null;
+  /** Points de la check-list que le prestataire a cochés en terminant. */
+  pointsFaits: string[];
 };
 
 export type LigneMission = {
@@ -41,8 +43,17 @@ export type LigneMission = {
   anomalies_detectees: string | null;
   paye_le: string | null;
   note_qualite: number | null;
+  checklist: unknown;
 };
-export const COLONNES_MISSION = "id, logement_id, reservation_id, prestataire_id, date, type, statut, montant, note, anomalies_detectees, paye_le, note_qualite";
+export const COLONNES_MISSION = "id, logement_id, reservation_id, prestataire_id, date, type, statut, montant, note, anomalies_detectees, paye_le, note_qualite, checklist";
+
+/** Points cochés lus dans la colonne `checklist` (liste de `{ point, fait }`) : on ne garde que du texte, par prudence. */
+export function pointsCoches(checklist: unknown): string[] {
+  if (!Array.isArray(checklist)) return [];
+  return checklist.flatMap((ligne) =>
+    ligne && typeof ligne === "object" && (ligne as { fait?: unknown }).fait === true && typeof (ligne as { point?: unknown }).point === "string" ? [(ligne as { point: string }).point] : [],
+  );
+}
 
 export const versMission = (m: LigneMission): Mission => ({
   id: m.id,
@@ -57,6 +68,7 @@ export const versMission = (m: LigneMission): Mission => ({
   anomalie: m.anomalies_detectees,
   payeLe: m.paye_le,
   noteQualite: m.note_qualite,
+  pointsFaits: pointsCoches(m.checklist),
 });
 
 export type LignePrestataire = {

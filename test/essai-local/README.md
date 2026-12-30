@@ -48,3 +48,7 @@ prestataire sur téléphone, incidents, pilotage, stocks ; facturation jusqu'à 
 facture numérotée. L'étape 3 lit le jeton du prestataire dans la base : remplacer la
 valeur de `JETON` en tête du fichier par `select jeton from prestataire`.
 Chaque étape affiche `OK` ou `ECHEC` ; toutes passaient le 2026-12-30.
+
+## Démonstration du site
+
+Les captures de `/demo` se refont depuis ce banc : voir `demo/README.md`.

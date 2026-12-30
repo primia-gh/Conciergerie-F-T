@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Home, Sparkles, Users, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Home, ListChecks, Sparkles, Users, Wrench } from "lucide-react";
 import { EnTetePage, PAGE, TitreSection } from "@/components/espace/en-tete";
 import { EtatVide } from "@/components/espace/etat-vide";
 import { Galerie, type PhotoGalerie } from "@/components/gestion/galerie";
@@ -278,6 +278,21 @@ export function VueMenages({
                           <AlertTriangle aria-hidden="true" className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                           Signalé : {mission.anomalie}
                         </span>
+                      )}
+                      {mission.pointsFaits.length > 0 && (
+                        <details className="mt-1 text-xs text-fg-muted">
+                          <summary className="flex min-h-8 cursor-pointer items-center gap-1.5">
+                            <ListChecks aria-hidden="true" className="h-3.5 w-3.5" />
+                            Check-list : {mission.pointsFaits.length} point{mission.pointsFaits.length > 1 ? "s" : ""} coché{mission.pointsFaits.length > 1 ? "s" : ""} par le prestataire
+                          </summary>
+                          <ul className="mt-1 flex flex-col gap-1 pl-5">
+                            {mission.pointsFaits.map((point) => (
+                              <li key={point} className="list-disc">
+                                {point}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
                       )}
                       <Galerie photos={photos[mission.id] ?? []} description="Photo de fin de ménage" className="mt-2 grid w-full max-w-md grid-cols-6 gap-1.5" />
                     </span>
