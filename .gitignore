@@ -45,3 +45,6 @@ design/**/*.html
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# captures d'écran d'aperçu, jetables
+/apercu/
