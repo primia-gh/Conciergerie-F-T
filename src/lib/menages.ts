@@ -24,7 +24,7 @@ export type ReservationPourMenage = {
   dateArrivee: string;
   dateDepart: string;
 };
-export type MissionExistante = { id: string; reservationId: string | null; date: string; statut: string };
+export type MissionExistante = { id: string; reservationId: string | null; date: string; statut: string; /** Annulée par le site (séjour annulé), et non par le Gérant. */ annulationAuto?: boolean };
 export type LogementPourMenage = { id: string; prestataireMenageId: string | null; dureeMenageMinutes: number | null };
 export type PrestatairePourMenage = { id: string; actif: boolean; modeTarif: string; tarif: number | null };
 
@@ -44,6 +44,8 @@ export type PlanMenages = {
   aCreer: { reservationId: string; logementId: string; date: string; prestataireId: string | null; montant: number | null }[];
   aDeplacer: { id: string; date: string }[];
   aAnnuler: string[];
+  /** Missions annulées par le site dont le séjour est revenu : à remettre « planifié ». */
+  aRetablir: { id: string; date: string }[];
 };
 
 /**
@@ -52,8 +54,10 @@ export type PlanMenages = {
  *   d'office au prestataire attitré du logement s'il est actif ;
  * - un ménage dont le séjour a changé de date de départ suit cette date ;
  * - un ménage dont le séjour est annulé est annulé.
- * Un ménage terminé ou déjà annulé n'est jamais touché, et les dates fermées
- * (blocages) ne créent pas de ménage.
+ * - un ménage que le site avait annulé avec son séjour est rétabli si le séjour
+ *   revient (une plateforme peut renvoyer un calendrier incomplet, puis complet).
+ * Un ménage terminé, ou annulé par le Gérant lui-même, n'est jamais touché, et
+ * les dates fermées (blocages) ne créent pas de ménage.
  */
 export function planifierMenages(
   reservations: ReservationPourMenage[],
@@ -62,7 +66,7 @@ export function planifierMenages(
   prestataires: PrestatairePourMenage[],
   aujourdhui: string,
 ): PlanMenages {
-  const plan: PlanMenages = { aCreer: [], aDeplacer: [], aAnnuler: [] };
+  const plan: PlanMenages = { aCreer: [], aDeplacer: [], aAnnuler: [], aRetablir: [] };
   const parReservation = new Map(missions.filter((m) => m.reservationId).map((m) => [m.reservationId as string, m]));
   const logement = new Map(logements.map((l) => [l.id, l]));
   const prestataire = new Map(prestataires.map((p) => [p.id, p]));
@@ -85,7 +89,11 @@ export function planifierMenages(
       });
       continue;
     }
-    if (mission.statut === "termine" || mission.statut === "annule") continue;
+    if (mission.statut === "annule") {
+      if (mission.annulationAuto && active && r.dateDepart >= aujourdhui) plan.aRetablir.push({ id: mission.id, date: r.dateDepart });
+      continue;
+    }
+    if (mission.statut === "termine") continue;
     if (!active) plan.aAnnuler.push(mission.id);
     else if (mission.date !== r.dateDepart) plan.aDeplacer.push({ id: mission.id, date: r.dateDepart });
   }

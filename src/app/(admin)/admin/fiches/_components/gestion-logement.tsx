@@ -1,13 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChampPhotos } from "@/components/gestion/champ-photos";
 import { useCleFormulaire } from "@/hooks/cle-formulaire";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
-import { ajouterPhotosLogement, modifierLogement, type EtatFormulaire } from "@/server/gestion/logements";
+import { ajouterPhotosLogement, modifierLogement, renouvelerLien, type EtatFormulaire } from "@/server/gestion/logements";
 
 export type GestionLogement = {
   heureArrivee: string | null;
@@ -114,5 +114,42 @@ export function FormulairePhotosLogement({ logementId }: { logementId: string })
         {enCours ? "Envoi…" : "Envoyer les photos"}
       </Button>
     </form>
+  );
+}
+
+/**
+ * Change la clé d'un lien envoyé (guide du voyageur, page du propriétaire).
+ * L'ancien lien cesse aussitôt de fonctionner : en deux clics, pour éviter un geste involontaire.
+ */
+export function BoutonRenouvelerLien({ cible, id }: { cible: "guide" | "proprietaire"; id: string }) {
+  const [enCours, demarrer] = useTransition();
+  const [demande, setDemande] = useState(false);
+  if (!demande) {
+    return (
+      <Button type="button" variant="ghost" size="sm" onClick={() => setDemande(true)}>
+        Renouveler le lien
+      </Button>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        disabled={enCours}
+        onClick={() =>
+          demarrer(async () => {
+            await renouvelerLien(cible, id);
+            setDemande(false);
+          })
+        }
+      >
+        {enCours ? "Renouvellement…" : "Oui, couper l'ancien lien"}
+      </Button>
+      <Button type="button" variant="ghost" size="sm" disabled={enCours} onClick={() => setDemande(false)}>
+        Annuler
+      </Button>
+    </span>
   );
 }

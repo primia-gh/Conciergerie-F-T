@@ -94,19 +94,21 @@ describe("relevePrestataire", () => {
   it("additionne les missions terminées du mois", () => {
     const r = relevePrestataire(
       [
-        { logementNom: "Logement 1", date: "2026-06-03", type: "menage", montant: 45 },
-        { logementNom: "Logement 2", date: "2026-06-20", type: "intervention", montant: 60.5 },
-        { logementNom: "Logement 1", date: "2026-07-01", type: "menage", montant: 45 },
+        { id: "m1", logementNom: "Logement 1", date: "2026-06-03", type: "menage", montant: 45 },
+        { id: "m2", logementNom: "Logement 2", date: "2026-06-20", type: "intervention", montant: 60.5 },
+        { id: "m3", logementNom: "Logement 1", date: "2026-07-01", type: "menage", montant: 45 },
       ],
       "2026-06",
     );
     expect(r.total).toBe(105.5);
+    // Seules les missions du mois, dans l'ordre du relevé : ce sont elles qu'un règlement marquera payées.
+    expect(r.missionIds).toEqual(["m1", "m2"]);
     expect(r.missions[1]).toEqual({ libelle: "Intervention · Logement 2", detail: "le 20/06", montant: 60.5 });
     expect(r.blocages).toEqual([]);
   });
 
   it("bloque si une mission n'a pas de montant, ou s'il n'y en a aucune", () => {
-    expect(relevePrestataire([{ logementNom: "L", date: "2026-06-03", type: "menage", montant: null }], "2026-06").blocages).toEqual(["1 mission sans montant : précisez-le dans « Ménages »."]);
+    expect(relevePrestataire([{ id: "m4", logementNom: "L", date: "2026-06-03", type: "menage", montant: null }], "2026-06").blocages).toEqual(["1 mission sans montant : précisez-le dans « Ménages »."]);
     expect(relevePrestataire([], "2026-06").blocages).toEqual(["Aucune mission terminée ce mois-ci."]);
   });
 });

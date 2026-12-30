@@ -1,4 +1,4 @@
--- Règles de l'outil de gestion imposées par la base (migrations 0027 à 0036).
+-- Règles de l'outil de gestion imposées par la base (migrations 0027 à 0039).
 -- À rejouer sur la base de dev, puis sur la production, après ces migrations.
 -- Le bloc se termine VOLONTAIREMENT par une erreur « RESULTAT : … » qui annule
 -- toutes ses écritures (comme journal-immuable.sql) : chaque point doit dire (ok).
@@ -98,6 +98,26 @@ begin
     insert into document_facturation (type, numero, periode, proprietaire_id, prestataire_id, contenu, total) values ('releve_prestataire', 'ZZ-2099-0003', '2099-02', v_proprio, v_presta, '{}'::jsonb, 100);
     r := r || 'document a deux tiers=ACCEPTE(ERREUR); ';
   exception when check_violation then r := r || 'document a deux tiers=refuse(ok); ';
+  end;
+
+  -- 8. Émission en une seule opération (migration 0039) : un second document pour le
+  --    même mois est refusé ET ne consomme pas de numéro (numérotation sans trou).
+  declare
+    v_numero text; v_avant integer; v_apres integer;
+  begin
+    select numero into v_numero from emettre_document_facturation('releve_prestataire', 'ZX', 2099, '2099-03', null, v_presta, '{}'::jsonb, 10);
+    select dernier into v_avant from compteur_facturation where prefixe = 'ZX' and annee = 2099;
+    begin
+      perform emettre_document_facturation('releve_prestataire', 'ZX', 2099, '2099-03', null, v_presta, '{}'::jsonb, 10);
+      r := r || 'double emission=ACCEPTEE(ERREUR); ';
+    exception when unique_violation then
+      select dernier into v_apres from compteur_facturation where prefixe = 'ZX' and annee = 2099;
+      if v_numero = 'ZX-2099-0001' and v_avant = 1 and v_apres = 1 then
+        r := r || 'double emission=refusee, numero non consomme(ok); ';
+      else
+        r := r || 'double emission=NUMERO PERDU(ERREUR); ';
+      end if;
+    end;
   end;
 
   raise exception 'RESULTAT : %', r;

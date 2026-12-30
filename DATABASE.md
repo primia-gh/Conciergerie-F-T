@@ -193,7 +193,7 @@ Index : `(user_id, read_at)`.
 ## 2 bis. Agent IA (F&T et assistant du Gérant) — tables ajoutées
 
 Ajoutées **à côté** des tables de Conciergerie Premium ci-dessus, jamais à leur place. 16 tables,
-migrations `0015` à `0037`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
+migrations `0015` à `0039`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
 Contexte et décisions : `docs/cahier-des-charges-v2.md`, `DECISIONS.md`.
 
 **Nommage.** Noms en français, comme dans le cahier des charges. Seule exception : `message` du
@@ -246,17 +246,19 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0025` | `categorie_escalade`, `escalade_urgente` |
 | `0026` | Unicité des versions de fiche |
 | `0027` (sécurité) | Verrous d'écriture (toutes activités) : un utilisateur ne modifie que les colonnes que le site change réellement ; jamais son propre rôle (voir SECURITY.md §2). **En production depuis le 2026-09-27** ; le fichier du dépôt avait une faute de frappe (`as $`), corrigée le 2026-12-30. |
-| `0027` | Calendrier : table `calendrier_source` (liens iCal Airbnb/Booking par logement) ; `reservation` gagne `type` (reservation ou blocage), `nom_voyageur`, `note`, `source_id`, et une unicité par logement, canal et identifiant de plateforme. **Appliquée nulle part au 2026-12-30.** |
-| `0028` | Règles d'accès de `calendrier_source` (Gérant seul), écrite à la main. **Appliquée nulle part au 2026-12-30.** |
-| `0029` | Ménages et équipes : `menage` gagne `type`, `note`, `montant`, `confirme_le`, `termine_le`, `paye_le` et une unicité par réservation ; `prestataire` gagne `mode_tarif`, `telephone`, `email`, `actif`, `jeton` (lien personnel) ; `logement` gagne `prestataire_menage_id`. **Appliquée nulle part au 2026-12-30.** |
-| `0030` | Clé étrangère de `logement.prestataire_menage_id`, écrite à la main. **Appliquée nulle part au 2026-12-30.** |
-| `0031` | Logements, incidents, photos : table `photo_gestion` ; `logement` gagne les tarifs de référence (`prix_nuit_base`, `prix_nuit_haute_saison`, `frais_menage`, `caution`, `sejour_minimum`) et les liens des annonces ; `incident` gagne `cout_reel`, `resolu_le`, `declare_par`, `menage_id`. **Appliquée nulle part au 2026-12-30.** |
-| `0032` | Écrite à la main : règles d'accès de `photo_gestion`, un seul rattachement par photo, clé étrangère `incident.menage_id`, et création du dépôt privé de photos `gestion`. **Appliquée nulle part au 2026-12-30.** |
-| `0033` | Pilotage : tables `avis` (avis des voyageurs, saisis par le Gérant) et `stock_article` ; `menage` gagne `note_qualite`. **Appliquée nulle part au 2026-12-30.** |
-| `0034` | Écrite à la main : règles d'accès de `avis` et `stock_article`, bornes des notes et des quantités. **Appliquée nulle part au 2026-12-30.** |
-| `0035` | Facturation : tables `parametre_facturation` (une seule ligne : mentions de l'émetteur, TVA, options), `compteur_facturation` (dernier numéro par type et par année), `document_facturation` (documents émis, contenu figé). **Appliquée nulle part au 2026-12-30.** |
-| `0036` | Écrite à la main : règles d'accès des trois tables, contraintes, fonction `numero_facturation_suivant` (numérotation sans trou) et déclencheur qui interdit de modifier ou supprimer un document émis. **Appliquée nulle part au 2026-12-30.** |
-| `0037` | `logement.jeton_calendrier` : clé du lien de calendrier publié par le site pour ce logement. **Appliquée nulle part au 2026-12-30.** |
+| `0027` | Calendrier : table `calendrier_source` (liens iCal Airbnb/Booking par logement) ; `reservation` gagne `type` (reservation ou blocage), `nom_voyageur`, `note`, `source_id`, et une unicité par logement, canal et identifiant de plateforme. **En production depuis le 2026-12-30.** |
+| `0028` | Règles d'accès de `calendrier_source` (Gérant seul), écrite à la main. **En production depuis le 2026-12-30.** |
+| `0029` | Ménages et équipes : `menage` gagne `type`, `note`, `montant`, `confirme_le`, `termine_le`, `paye_le` et une unicité par réservation ; `prestataire` gagne `mode_tarif`, `telephone`, `email`, `actif`, `jeton` (lien personnel) ; `logement` gagne `prestataire_menage_id`. **En production depuis le 2026-12-30.** |
+| `0030` | Clé étrangère de `logement.prestataire_menage_id`, écrite à la main. **En production depuis le 2026-12-30.** |
+| `0031` | Logements, incidents, photos : table `photo_gestion` ; `logement` gagne les tarifs de référence (`prix_nuit_base`, `prix_nuit_haute_saison`, `frais_menage`, `caution`, `sejour_minimum`) et les liens des annonces ; `incident` gagne `cout_reel`, `resolu_le`, `declare_par`, `menage_id`. **En production depuis le 2026-12-30.** |
+| `0032` | Écrite à la main : règles d'accès de `photo_gestion`, un seul rattachement par photo, clé étrangère `incident.menage_id`, et création du dépôt privé de photos `gestion`. **En production depuis le 2026-12-30.** |
+| `0033` | Pilotage : tables `avis` (avis des voyageurs, saisis par le Gérant) et `stock_article` ; `menage` gagne `note_qualite`. **En production depuis le 2026-12-30.** |
+| `0034` | Écrite à la main : règles d'accès de `avis` et `stock_article`, bornes des notes et des quantités. **En production depuis le 2026-12-30.** |
+| `0035` | Facturation : tables `parametre_facturation` (une seule ligne : mentions de l'émetteur, TVA, options), `compteur_facturation` (dernier numéro par type et par année), `document_facturation` (documents émis, contenu figé). **En production depuis le 2026-12-30.** |
+| `0036` | Écrite à la main : règles d'accès des trois tables, contraintes, fonction `numero_facturation_suivant` (numérotation sans trou) et déclencheur qui interdit de modifier ou supprimer un document émis. **En production depuis le 2026-12-30.** |
+| `0037` | `logement.jeton_calendrier` : clé du lien de calendrier publié par le site pour ce logement. **En production depuis le 2026-12-30.** |
+| `0038` | `logement.jeton_guide` et `proprietaire.jeton_acces` (clés aléatoires et renouvelables des liens `/guide/…` et `/proprietaire/…`, remplies d'office) ; `menage.annulation_auto` (mission annulée par le site et non par le Gérant). **Pas encore appliquée en production au 2026-12-30.** |
+| `0039` | Écrite à la main : fonction `emettre_document_facturation` (numéro et document dans la même transaction) ; chemin de recherche fixé sur `document_facturation_fige`. **Pas encore appliquée en production au 2026-12-30.** |
 
 `0015` à `0026` appliquées sur la dev et, depuis le 2026-09-24, sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.

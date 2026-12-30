@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { completudeLogement, dernieresVersions } from "@/lib/agent/fiches-modele";
+import { JETON } from "@/lib/menages";
 
 type ProprietaireRow = {
   id: string;
@@ -23,24 +23,25 @@ type FicheRow = { logement_id: string | null; section: string; contenu: string; 
  * un écran qui a l'air cassé ni inventer des données.
  *
  * Troisième usage de la clé de service sans session (voir DECISIONS.md) :
- * le contrôle applicatif est ici l'identifiant non devinable, et le fait de
+ * le contrôle applicatif est ici une clé aléatoire et renouvelable, et le fait de
  * ne jamais sélectionner `proprietaire.notes` (usage interne uniquement).
  */
-async function lireProprietaire(id: string) {
-  if (!z.string().uuid().safeParse(id).success) return null;
+async function lireProprietaire(jeton: string) {
+  // Clé aléatoire et renouvelable (`proprietaire.jeton_acces`), jamais l'identifiant.
+  if (!JETON.test(jeton)) return null;
 
   const supabase = createServiceClient();
   const { data: proprietaire } = await supabase
     .from("proprietaire")
     .select("id, nom, date_signature, taux_commission")
-    .eq("id", id)
+    .eq("jeton_acces", jeton)
     .maybeSingle<ProprietaireRow>();
   if (!proprietaire) return null;
 
   const { data: logements } = await supabase
     .from("logement")
     .select("id, nom, adresse, capacite, statut")
-    .eq("proprietaire_id", id)
+    .eq("proprietaire_id", proprietaire.id)
     .returns<LogementRow[]>();
 
   const logementIds = (logements ?? []).map((l) => l.id);

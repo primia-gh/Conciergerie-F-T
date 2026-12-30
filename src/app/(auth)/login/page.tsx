@@ -25,7 +25,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         href="/demo"
         className="flex min-h-11 items-center text-sm text-fg-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
       >
-        Voir une démonstration de l'espace, sans compte
+        Voir une démonstration de l&apos;espace, sans compte
       </a>
     </div>
   );

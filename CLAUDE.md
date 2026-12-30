@@ -198,6 +198,24 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > connexion) : 17 écrans capturés sur le banc local avec des données fictives, fichiers figés,
 > aucune lecture de la base. Seul `/demo/…` peut être affiché dans un cadre, par le site lui-même
 > (`next.config.ts`). Les captures ne suivent pas le code : les refaire après un changement d'écran.
+> **Audit du 2026-12-30 et étape 1 des corrections : écrite et essayée sur le banc local, PAS en
+> ligne** (branche `claude/focused-gauss-geixqt` seulement ; `master` et la production sont
+> inchangées). Synchronisation : un séjour commencé n'est plus annulé par une lecture ; un calendrier
+> vide n'est cru qu'à la deuxième lecture de suite (message `CALENDRIER_VIDE`) ; l'écho des dates
+> publiées par le site n'est plus recompté ; retirer un lien annule ses séjours à venir. Ménages :
+> `menage.annulation_auto`, une mission annulée par le site est rétablie si le séjour revient,
+> jamais celle annulée par le Gérant. Facturation : `emettre_document_facturation` numérote et
+> enregistre en une opération ; un relevé de prestataire porte `contenu.missionIds` et son règlement
+> ne touche qu'elles. Liens `/guide/<jeton>` et `/proprietaire/<jeton>` (colonnes
+> `logement.jeton_guide`, `proprietaire.jeton_acces`, renouvelables ; l'identifiant ne marche plus).
+> Plafond commun de 20 demandes d'estimation par heure, compté en base. Domaines Airbnb en liste
+> fermée. **Migrations `0038` et `0039` à appliquer en production avant de publier ce code** (sans
+> elles, l'émission d'un document et les liens échouent) : à faire avec l'accord du Gérant.
+> **Non corrigé, en attente du Gérant** : date de comptage d'un séjour (arrivée dans son cahier de
+> septembre, départ dans le site) et base de la commission ; les dates fermées chez Booking restent
+> comptées comme des réservations (Booking ne les distingue pas). Reste de l'audit : protection des
+> mots de passe compromis à activer dans Supabase, débordement de la liste des logements sur
+> téléphone, boutons de 36 px, pages légales, puis les manques du cahier de septembre.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

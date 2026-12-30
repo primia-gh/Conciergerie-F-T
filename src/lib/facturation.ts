@@ -43,7 +43,7 @@ export type Ligne = { libelle: string; detail?: string; montant: number };
 const arrondi = (n: number) => Math.round(n * 100) / 100;
 const somme = (lignes: Ligne[]) => arrondi(lignes.reduce((total, l) => total + l.montant, 0));
 
-/** « RG-2026-0007 » : préfixe du type, année, rang sur quatre chiffres. */
+/** « RG-2026-0007 » : préfixe du type, année, rang sur quatre chiffres. La base applique la même forme à l'émission (fonction `emettre_document_facturation`, migration 0039). */
 export function formaterNumero(type: TypeDocument, annee: number, rang: number): string {
   return `${TYPES_DOCUMENT[type].prefixe}-${annee}-${String(rang).padStart(4, "0")}`;
 }
@@ -141,8 +141,8 @@ export function releveProprietaire(
   };
 }
 
-export type MissionFacturee = { logementNom: string; date: string; type: string; montant: number | null };
-export type RelevePrestataire = { missions: Ligne[]; total: number; blocages: string[] };
+export type MissionFacturee = { id: string; logementNom: string; date: string; type: string; montant: number | null };
+export type RelevePrestataire = { missions: Ligne[]; /** Identifiants des missions du relevé, dans le même ordre : ce sont elles, et elles seules, qu'un règlement marque payées. */ missionIds: string[]; total: number; blocages: string[] };
 
 /** Relevé de missions d'un prestataire pour un mois : ses missions terminées et le total qui lui est dû. */
 export function relevePrestataire(missions: MissionFacturee[], mois: string): RelevePrestataire {
@@ -152,10 +152,9 @@ export function relevePrestataire(missions: MissionFacturee[], mois: string): Re
   if (duMois.length === 0) blocages.push("Aucune mission terminée ce mois-ci.");
   if (sansMontant > 0) blocages.push(`${sansMontant} mission${sansMontant > 1 ? "s" : ""} sans montant : précisez-le dans « Ménages ».`);
 
-  const lignes = duMois
-    .filter((m) => m.montant !== null)
-    .map((m) => ({ libelle: `${m.type === "intervention" ? "Intervention" : "Ménage"} · ${m.logementNom}`, detail: `le ${jourCourt(m.date)}`, montant: m.montant as number }));
-  return { missions: lignes, total: somme(lignes), blocages };
+  const retenues = duMois.filter((m) => m.montant !== null);
+  const lignes = retenues.map((m) => ({ libelle: `${m.type === "intervention" ? "Intervention" : "Ménage"} · ${m.logementNom}`, detail: `le ${jourCourt(m.date)}`, montant: m.montant as number }));
+  return { missions: lignes, missionIds: retenues.map((m) => m.id), total: somme(lignes), blocages };
 }
 
 /** Contenu figé d'un document émis (colonne `contenu`) : ce qui a été calculé le jour de l'émission. */
@@ -166,4 +165,6 @@ export type ContenuDocument = {
   /** Lignes de synthèse sous les sections (« Commission », « TVA », « Net à vous reverser »). */
   synthese: { libelle: string; montant: number; fort?: boolean }[];
   mentions: string[];
+  /** Relevé de missions : les missions qu'il couvre (absent des documents émis avant le 2026-12-30). */
+  missionIds?: string[];
 };

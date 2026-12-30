@@ -467,6 +467,8 @@ export const proprietaire = pgTable("proprietaire", {
   ville: text("ville"),
   dateSignature: date("date_signature"),
   tauxCommission: numeric("taux_commission", { precision: 5, scale: 2 }),
+  /** Clé du lien de la page du propriétaire (/proprietaire/<jeton>) : aléatoire, renouvelable. */
+  jetonAcces: text("jeton_acces").notNull().unique().default(sql`replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`),
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
@@ -520,6 +522,8 @@ export const logement = pgTable("logement", {
   // Clé du lien de calendrier que le site PUBLIE pour ce logement (/api/calendrier/<jeton>.ics) :
   // Airbnb et Booking le relisent et ferment les dates des réservations directes.
   jetonCalendrier: text("jeton_calendrier").unique(),
+  /** Clé du lien du guide voyageur (/guide/<jeton>) : aléatoire, renouvelable, jamais l'identifiant du logement. */
+  jetonGuide: text("jeton_guide").notNull().unique().default(sql`replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`),
   // "activé pour l'agent seulement si sa fiche est complète" (§ Base de connaissances).
   statut: text("statut").notNull().default("inactif"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -746,6 +750,8 @@ export const menage = pgTable(
     payeLe: timestamp("paye_le", { withTimezone: true }),
     // Avis du Gérant sur la qualité du ménage, de 1 à 5 (lot 4).
     noteQualite: integer("note_qualite"),
+    /** Vrai si la mission a été annulée par le site parce que son séjour l'était : elle est rétablie si le séjour revient. Faux si le Gérant l'a annulée lui-même. */
+    annulationAuto: boolean("annulation_auto").notNull().default(false),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

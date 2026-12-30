@@ -76,6 +76,9 @@ describe("plateformeDuLien", () => {
     expect(plateformeDuLien("https://www.airbnb.fr/calendar/ical/123.ics?s=abc")).toBe("airbnb");
     expect(plateformeDuLien("https://www.airbnb.com/calendar/ical/123.ics?s=abc")).toBe("airbnb");
     expect(plateformeDuLien("https://www.airbnb.co.uk/calendar/ical/123.ics")).toBe("airbnb");
+    // Un domaine qui ressemble à Airbnb sans lui appartenir est refusé.
+    expect(plateformeDuLien("https://www.airbnb.xyz/calendar/ical/123.ics")).toBeNull();
+    expect(plateformeDuLien("https://airbnb.com.exemple.fr/calendar/ical/123.ics")).toBeNull();
     expect(plateformeDuLien(" https://admin.booking.com/hotel/hoteladmin/ical.html?t=abc ")).toBe("booking");
     expect(plateformeDuLien("https://ical.booking.com/v1/export?t=abc")).toBe("booking");
   });

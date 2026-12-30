@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { assertRole } from "@/server/auth/guards";
 import { ecrireAuJournal } from "@/lib/agent/journal";
 import { aujourdhuiParis, joursDuMois, libelleMois } from "@/lib/calendrier";
-import { estTypeDocument, formaterNumero, mentionsManquantes, TYPES_DOCUMENT, type ContenuDocument, type TypeDocument } from "@/lib/facturation";
+import { estTypeDocument, mentionsManquantes, TYPES_DOCUMENT, type ContenuDocument, type TypeDocument } from "@/lib/facturation";
 import { facturationDuMois } from "./facturation-donnees";
 
 export type EtatFormulaire = { error: string | null; success?: string };
@@ -96,6 +96,7 @@ export async function emettreDocument(type: TypeDocument, tiersId: string, mois:
       emetteur,
       tiers: { nom: p.nom },
       sections: [{ titre: `Missions terminées, ${periode.toLowerCase()}`, lignes: p.releve.missions, total }],
+      missionIds: p.releve.missionIds,
       synthese: [{ libelle: "Total dû", montant: total, fort: true }],
       mentions: ["Ce relevé récapitule les missions réalisées. Il ne remplace pas la facture du prestataire lorsque celle-ci est obligatoire."],
     };
@@ -159,17 +160,26 @@ export async function emettreDocument(type: TypeDocument, tiersId: string, mois:
   const { data: existant } = await supabase.from("document_facturation").select("numero").eq("type", type).eq("periode", mois).eq(colonne, tiersId).maybeSingle<{ numero: string }>();
   if (existant) return { error: `Ce document existe déjà pour ce mois : ${existant.numero}.` };
 
+  // Numéro et enregistrement en une seule opération (fonction SQL de la migration 0039) :
+  // si l'enregistrement échoue (double clic), le numéro n'est pas consommé.
   const annee = Number(aujourdhuiParis().slice(0, 4));
-  const { data: rang, error: erreurRang } = await supabase.rpc("numero_facturation_suivant", { p_prefixe: TYPES_DOCUMENT[type].prefixe, p_annee: annee });
-  if (erreurRang || typeof rang !== "number") return { error: "Le numéro n'a pas pu être attribué. Réessayez." };
-  const numero = formaterNumero(type, annee, rang);
-
-  const { data: cree, error } = await supabase
-    .from("document_facturation")
-    .insert({ type, numero, periode: mois, ...tiers, contenu, total: total.toFixed(2) })
-    .select("id")
-    .single<{ id: string }>();
-  if (error || !cree) return { error: "L'émission a échoué. Réessayez." };
+  const { data: emis, error } = await supabase
+    .rpc("emettre_document_facturation", {
+      p_type: type,
+      p_prefixe: TYPES_DOCUMENT[type].prefixe,
+      p_annee: annee,
+      p_periode: mois,
+      p_proprietaire: tiers.proprietaire_id,
+      p_prestataire: tiers.prestataire_id,
+      p_contenu: contenu,
+      p_total: total.toFixed(2),
+    })
+    .returns<{ id: string; numero: string }[]>();
+  const cree = Array.isArray(emis) ? emis[0] : null;
+  if (error || !cree) {
+    return { error: error?.code === "23505" ? "Ce document vient d'être émis pour ce mois : rechargez la page." : "L'émission a échoué. Réessayez." };
+  }
+  const numero = cree.numero;
 
   await ecrireAuJournal({ activite: "ft", type: "emission_document", entiteType: "document_facturation", entiteId: cree.id, decision: `${TYPES_DOCUMENT[type].libelle} ${numero} émis pour ${periode.toLowerCase()}`, auteur: "gerant" });
   revalidatePath(PAGE);
@@ -184,22 +194,20 @@ export async function marquerDocumentPaye(documentId: string, paye: boolean): Pr
   const supabase = await createClient();
   const { data: document } = await supabase
     .from("document_facturation")
-    .select("type, numero, periode, prestataire_id")
+    .select("type, numero, periode, prestataire_id, contenu")
     .eq("id", documentId)
-    .maybeSingle<{ type: string; numero: string; periode: string; prestataire_id: string | null }>();
+    .maybeSingle<{ type: string; numero: string; periode: string; prestataire_id: string | null; contenu: { missionIds?: string[] } | null }>();
   if (!document) return;
 
   const maintenant = new Date().toISOString();
   await supabase.from("document_facturation").update({ paye_le: paye ? maintenant : null }).eq("id", documentId);
   if (document.type === "releve_prestataire" && document.prestataire_id) {
-    const jours = joursDuMois(document.periode);
-    await supabase
-      .from("menage")
-      .update({ paye_le: paye ? maintenant : null, updated_at: maintenant })
-      .eq("prestataire_id", document.prestataire_id)
-      .eq("statut", "termine")
-      .gte("date", jours[0])
-      .lte("date", jours[jours.length - 1]);
+    // Seules les missions inscrites sur le relevé changent : une mission terminée
+    // après l'émission n'y figure pas et reste à régler à part.
+    const ids = (document.contenu?.missionIds ?? []).filter((id) => UUID.test(id));
+    if (ids.length > 0) {
+      await supabase.from("menage").update({ paye_le: paye ? maintenant : null, updated_at: maintenant }).in("id", ids);
+    }
     revalidatePath("/admin/menages/equipe");
   }
   await ecrireAuJournal({ activite: "ft", type: "reglement_document", entiteType: "document_facturation", entiteId: documentId, decision: `${document.numero} ${paye ? "marqué réglé" : "démarqué"}`, auteur: "gerant" });

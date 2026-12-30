@@ -14,7 +14,8 @@ type LogementRow = {
   adresse: string;
   capacite: number | null;
   statut: string;
-  proprietaire: { id: string; nom: string } | { id: string; nom: string }[] | null;
+  proprietaire: { id: string; nom: string; jeton_acces: string } | { id: string; nom: string; jeton_acces: string }[] | null;
+  jeton_guide: string;
   heure_arrivee: string | null;
   heure_depart: string | null;
   duree_menage_minutes: number | null;
@@ -39,7 +40,7 @@ export default async function AdminLogementPage({ params }: PageProps<"/admin/fi
     supabase
       .from("logement")
       .select(
-        "id, nom, adresse, capacite, statut, proprietaire:proprietaire_id(id, nom), heure_arrivee, heure_depart, duree_menage_minutes, sejour_minimum, prix_nuit_base, prix_nuit_haute_saison, frais_menage, caution, annonce_airbnb_url, annonce_booking_url",
+        "id, nom, adresse, capacite, statut, jeton_guide, proprietaire:proprietaire_id(id, nom, jeton_acces), heure_arrivee, heure_depart, duree_menage_minutes, sejour_minimum, prix_nuit_base, prix_nuit_haute_saison, frais_menage, caution, annonce_airbnb_url, annonce_booking_url",
       )
       .eq("id", id)
       .maybeSingle<LogementRow>(),
@@ -75,8 +76,9 @@ export default async function AdminLogementPage({ params }: PageProps<"/admin/fi
           adresse: logement.adresse,
           capacite: logement.capacite,
           statut: logement.statut,
+          jetonGuide: logement.jeton_guide,
         },
-        proprietaire: proprietaire ?? null,
+        proprietaire: proprietaire ? { id: proprietaire.id, nom: proprietaire.nom, jetonAcces: proprietaire.jeton_acces } : null,
         sections: Object.fromEntries(parSection),
         completude,
         gestion: {

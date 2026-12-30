@@ -147,6 +147,8 @@ export async function changerStatutMission(missionId: string, statut: StatutMiss
       statut,
       termine_le: statut === "termine" ? maintenant : null,
       ...(statut === "planifie" ? { confirme_le: null } : {}),
+      // Décision du Gérant : le site ne rétablira pas tout seul une mission qu'il a annulée lui-même.
+      annulation_auto: false,
       updated_at: maintenant,
     })
     .eq("id", missionId);

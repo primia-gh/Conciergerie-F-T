@@ -35,12 +35,26 @@ describe("montantMission", () => {
 });
 
 describe("planifierMenages", () => {
+  it("rétablit un ménage annulé par le site quand son séjour revient, jamais un ménage annulé par le Gérant", () => {
+    const sejour = [resa("r1", "2026-06-12", "2026-06-16")];
+    const parLeSite = planifierMenages(sejour, [{ id: "m1", reservationId: "r1", date: "2026-06-15", statut: "annule", annulationAuto: true }], LOGEMENTS, PRESTATAIRES, AUJOURDHUI);
+    // La mission reprend la date de départ actuelle du séjour, et aucune seconde mission n'est créée.
+    expect(parLeSite).toEqual({ aCreer: [], aDeplacer: [], aAnnuler: [], aRetablir: [{ id: "m1", date: "2026-06-16" }] });
+
+    const parLeGerant = planifierMenages(sejour, [{ id: "m1", reservationId: "r1", date: "2026-06-15", statut: "annule", annulationAuto: false }], LOGEMENTS, PRESTATAIRES, AUJOURDHUI);
+    expect(parLeGerant).toEqual({ aCreer: [], aDeplacer: [], aAnnuler: [], aRetablir: [] });
+
+    const sejourToujoursAnnule = planifierMenages([resa("r1", "2026-06-12", "2026-06-16", { statut: "annulee" })], [{ id: "m1", reservationId: "r1", date: "2026-06-15", statut: "annule", annulationAuto: true }], LOGEMENTS, PRESTATAIRES, AUJOURDHUI);
+    expect(sejourToujoursAnnule.aRetablir).toEqual([]);
+  });
+
   it("crée un ménage le jour du départ, attribué au prestataire attitré", () => {
     const plan = planifierMenages([resa("r1", "2026-06-12", "2026-06-15")], [], LOGEMENTS, PRESTATAIRES, AUJOURDHUI);
     expect(plan).toEqual({
       aCreer: [{ reservationId: "r1", logementId: "L1", date: "2026-06-15", prestataireId: "P1", montant: 45 }],
       aDeplacer: [],
       aAnnuler: [],
+      aRetablir: [],
     });
   });
 
@@ -86,7 +100,7 @@ describe("planifierMenages", () => {
       PRESTATAIRES,
       AUJOURDHUI,
     );
-    expect(plan).toEqual({ aCreer: [], aDeplacer: [{ id: "m2", date: "2026-06-20" }], aAnnuler: ["m3"] });
+    expect(plan).toEqual({ aCreer: [], aDeplacer: [{ id: "m2", date: "2026-06-20" }], aAnnuler: ["m3"], aRetablir: [] });
   });
 
   it("ne touche jamais un ménage terminé ou déjà annulé", () => {
@@ -101,7 +115,7 @@ describe("planifierMenages", () => {
       PRESTATAIRES,
       AUJOURDHUI,
     );
-    expect(plan).toEqual({ aCreer: [], aDeplacer: [], aAnnuler: [] });
+    expect(plan).toEqual({ aCreer: [], aDeplacer: [], aAnnuler: [], aRetablir: [] });
   });
 });
 

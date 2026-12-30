@@ -356,7 +356,7 @@ export function BoutonRetirerSource({ id }: { id: string }) {
   return (
     <BoutonConfirme
       libelle="Retirer"
-      confirmation="Oui, retirer ce lien"
+      confirmation="Oui, retirer (ses séjours à venir seront annulés)"
       action={() => retirerSource(id)}
     />
   );

@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { assertRole } from "@/server/auth/guards";
 import { ecrireAuJournal } from "@/lib/agent/journal";
 import { plateformeDuLien } from "@/lib/adapters/pms/ical";
-import { nombreDeNuits } from "@/lib/calendrier";
+import { nombreDeNuits, aujourdhuiParis } from "@/lib/calendrier";
 import { mettreAJourMenages } from "./plan-menages";
 import { synchroniserCalendriers } from "./synchronisation";
 
@@ -54,7 +54,7 @@ export async function ajouterSource(_avant: EtatFormulaire, donnees: FormData): 
     : { error: null, success: "Lien enregistré et calendrier lu." };
 }
 
-/** Retire un lien : ses séjours déjà lus restent visibles, mais ne sont plus mis à jour. */
+/** Retire un lien : ses séjours à venir sont annulés (avec leurs ménages) ; ceux en cours ou passés restent. */
 export async function retirerSource(sourceId: string): Promise<void> {
   await assertRole("admin");
   if (!UUID.test(sourceId)) return;
@@ -67,7 +67,18 @@ export async function retirerSource(sourceId: string): Promise<void> {
     .maybeSingle<{ logement_id: string; plateforme: string }>();
   if (!source) return;
 
+  // Les séjours de ce lien qui n'ont pas commencé ne seront plus jamais mis à jour :
+  // on les annule (avec leurs ménages) plutôt que de les laisser bloquer le calendrier.
+  // Les séjours en cours et passés sont gardés tels quels.
+  const maintenant = new Date().toISOString();
+  await supabase
+    .from("reservation")
+    .update({ statut: "annulee", updated_at: maintenant })
+    .eq("source_id", sourceId)
+    .neq("statut", "annulee")
+    .gt("date_arrivee", aujourdhuiParis());
   await supabase.from("calendrier_source").delete().eq("id", sourceId);
+  await mettreAJourMenages(supabase);
   await ecrireAuJournal({
     activite: "ft",
     type: "retrait_lien_calendrier",
@@ -77,6 +88,7 @@ export async function retirerSource(sourceId: string): Promise<void> {
     auteur: "gerant",
   });
   revalidatePath(PAGE);
+  revalidatePath("/admin/menages");
 }
 
 /** Relit tout de suite tous les liens de calendrier (bouton « Synchroniser », et ouverture de la page). */

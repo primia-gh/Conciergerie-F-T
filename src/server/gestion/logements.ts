@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { assertRole } from "@/server/auth/guards";
@@ -115,4 +116,30 @@ export async function supprimerPhoto(photoId: string, revalider: string): Promis
   if (!UUID.test(photoId)) return;
   await supprimerPhotoDuDepot(photoId);
   if (revalider.startsWith("/admin/")) revalidatePath(revalider);
+}
+
+/**
+ * Renouvelle la clé d'un lien envoyé : le guide d'un logement, ou la page d'un
+ * propriétaire. L'ancien lien cesse aussitôt de fonctionner.
+ */
+export async function renouvelerLien(cible: "guide" | "proprietaire", id: string): Promise<void> {
+  await assertRole("admin");
+  if (!/^[0-9a-f-]{36}$/i.test(id) || (cible !== "guide" && cible !== "proprietaire")) return;
+  const supabase = await createClient();
+  const jeton = randomBytes(32).toString("hex");
+  const maintenant = new Date().toISOString();
+  const { error } =
+    cible === "guide"
+      ? await supabase.from("logement").update({ jeton_guide: jeton, updated_at: maintenant }).eq("id", id)
+      : await supabase.from("proprietaire").update({ jeton_acces: jeton, updated_at: maintenant }).eq("id", id);
+  if (error) return;
+  await ecrireAuJournal({
+    activite: "ft",
+    type: "lien_renouvele",
+    entiteType: cible === "guide" ? "logement" : "proprietaire",
+    entiteId: id,
+    decision: cible === "guide" ? "Lien du guide voyageur renouvelé" : "Lien de la page du propriétaire renouvelé",
+    auteur: "gerant",
+  });
+  revalidatePath("/admin/fiches", "layout");
 }

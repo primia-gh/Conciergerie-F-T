@@ -14,10 +14,12 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded
 
 import { demanderEstimation } from "./estimation";
 
-function fausseBase() {
+/** `recentes` : demandes déjà reçues dans l'heure, tous visiteurs confondus (plafond commun). */
+function fausseBase(recentes = 0) {
   let compteur = 0;
   return {
     from: (table: string) => ({
+      select: () => ({ eq: () => ({ gte: async () => ({ count: recentes, error: null }) }) }),
       insert: (ligne: Record<string, unknown>) => {
         insertions.push({ table, ligne });
         return { select: () => ({ single: async () => ({ data: { id: `id-${table}-${++compteur}` }, error: null }) }) };
@@ -73,6 +75,13 @@ describe("demanderEstimation", () => {
     expect(r.erreur).toMatch(/téléphone/);
     expect(r.champs?.nom).toBe("Camille Martin");
     expect(createServiceClient).not.toHaveBeenCalled();
+  });
+
+  it("refuse au-delà du plafond horaire commun, sans rien enregistrer", async () => {
+    createServiceClient.mockReturnValue(fausseBase(20));
+    const etat = await demanderEstimation(initial, formulaire({}));
+    expect(etat).toMatchObject({ statut: "erreur", erreur: expect.stringContaining("trop de demandes") });
+    expect(insertions).toEqual([]);
   });
 
   it("refuse un formulaire sans consentement", async () => {

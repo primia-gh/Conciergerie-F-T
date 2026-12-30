@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Clock, MapPin } from "lucide-react";
-import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase/service";
 import { SECTIONS_LOGEMENT, dernieresVersions, masquerCodes } from "@/lib/agent/fiches-modele";
+import { JETON } from "@/lib/menages";
 import { lirePhotos } from "@/server/gestion/photos";
 
 type LogementRow = { id: string; nom: string; adresse: string; statut: string; heure_arrivee: string | null; heure_depart: string | null };
@@ -12,7 +12,7 @@ type FicheRow = { section: string; contenu: string; version: number };
 
 /**
  * Livret d'accueil du voyageur. Page publique, sans connexion : un lien à lui
- * envoyer, accessible uniquement par son identifiant (UUID, non devinable),
+ * envoyer, accessible uniquement par une clé aléatoire et renouvelable,
  * jamais listée ni indexée.
  *
  * Utilise la clé de service (RLS réservée à l'admin, voir DECISIONS.md) parce
@@ -20,21 +20,21 @@ type FicheRow = { section: string; contenu: string; version: number };
  * masquage des codes tiennent lieu de contrôle d'accès applicatif. Les photos
  * ne sont lues qu'après ce contrôle.
  */
-async function lireLogementActif(id: string) {
-  if (!z.string().uuid().safeParse(id).success) return null;
+async function lireLogementActif(jeton: string) {
+  // L'adresse porte une clé aléatoire et renouvelable (`logement.jeton_guide`),
+  // jamais l'identifiant du logement, qui apparaît ailleurs et ne se change pas.
+  if (!JETON.test(jeton)) return null;
 
   const supabase = createServiceClient();
-  const [{ data: logement }, { data: fiches }] = await Promise.all([
-    supabase
-      .from("logement")
-      .select("id, nom, adresse, statut, heure_arrivee, heure_depart")
-      .eq("id", id)
-      .eq("statut", "actif")
-      .maybeSingle<LogementRow>(),
-    supabase.from("fiche_connaissance").select("section, contenu, version").eq("logement_id", id).returns<FicheRow[]>(),
-  ]);
+  const { data: logement } = await supabase
+    .from("logement")
+    .select("id, nom, adresse, statut, heure_arrivee, heure_depart")
+    .eq("jeton_guide", jeton)
+    .eq("statut", "actif")
+    .maybeSingle<LogementRow>();
   if (!logement) return null;
 
+  const { data: fiches } = await supabase.from("fiche_connaissance").select("section, contenu, version").eq("logement_id", logement.id).returns<FicheRow[]>();
   const parSection = new Map(dernieresVersions(fiches ?? []).map((f) => [f.section, f.contenu]));
   return { logement, parSection };
 }

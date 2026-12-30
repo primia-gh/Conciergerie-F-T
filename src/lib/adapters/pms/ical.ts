@@ -83,7 +83,8 @@ export function lireCalendrier(texte: string, plateforme: Plateforme): Reservati
 }
 
 const HOTES: Record<Plateforme, RegExp> = {
-  airbnb: /(^|\.)airbnb\.[a-z]{2,3}(\.[a-z]{2})?$/,
+  // Liste fermée des domaines d'Airbnb : « airbnb.xyz » n'en est pas un.
+  airbnb: /(^|\.)airbnb\.(com|fr|be|ch|ca|de|es|it|nl|pt|ie|at|lu|co\.uk|com\.au|com\.br|co\.nz|mx|se|dk|no|fi|pl|gr|cz)$/,
   booking: /(^|\.)booking\.com$/,
 };
 

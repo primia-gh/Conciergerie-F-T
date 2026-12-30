@@ -9,11 +9,12 @@ import { dateCourte } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { ActivationBoutons } from "../../../_components/activation-boutons";
 import { CopierLien } from "../../../_components/copier-lien";
+import { BoutonRenouvelerLien } from "../../../_components/gestion-logement";
 import { FormulaireLogement, FormulairePhotosLogement, type GestionLogement } from "../../../_components/gestion-logement";
 
 export type DonneesLogement = {
-  logement: { id: string; nom: string; adresse: string; capacite: number | null; statut: string };
-  proprietaire: { id: string; nom: string } | null;
+  logement: { id: string; nom: string; adresse: string; capacite: number | null; statut: string; jetonGuide: string };
+  proprietaire: { id: string; nom: string; jetonAcces: string } | null;
   sections: Record<string, { contenu: string; version: number; created_at: string } | undefined>;
   completude: CompletudeLogement;
   gestion: GestionLogement;
@@ -178,7 +179,12 @@ export function VueLogement({ d }: { d: DonneesLogement }) {
                 ? "Une page simple avec les informations du logement, sans les codes d'accès, à envoyer au voyageur."
                 : "Le lien sera disponible une fois ce logement activé."}
             </p>
-            {actif && <CopierLien chemin={`/guide/${logement.id}`} label="Copier le lien du guide" />}
+            {actif && (
+              <div className="flex flex-wrap items-center gap-2">
+                <CopierLien chemin={`/guide/${logement.jetonGuide}`} label="Copier le lien du guide" />
+                <BoutonRenouvelerLien cible="guide" id={logement.id} />
+              </div>
+            )}
           </section>
 
           {proprietaire && (
@@ -190,7 +196,10 @@ export function VueLogement({ d }: { d: DonneesLogement }) {
                 Sa page : ses logements et leur statut, sans vos notes internes ni données de réservation (pas encore
                 disponibles).
               </p>
-              <CopierLien chemin={`/proprietaire/${proprietaire.id}`} label="Copier le lien du portail" />
+              <div className="flex flex-wrap items-center gap-2">
+                <CopierLien chemin={`/proprietaire/${proprietaire.jetonAcces}`} label="Copier le lien du portail" />
+                <BoutonRenouvelerLien cible="proprietaire" id={proprietaire.id} />
+              </div>
             </section>
           )}
 

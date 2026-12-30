@@ -90,11 +90,11 @@ export async function facturationDuMois(supabase: SupabaseClient, mois: string):
       .returns<{ logement_id: string; canal: string | null; date_arrivee: string; date_depart: string; montant: string | null }[]>(),
     supabase
       .from("menage")
-      .select("logement_id, prestataire_id, date, type, montant")
+      .select("id, logement_id, prestataire_id, date, type, montant")
       .eq("statut", "termine")
       .gte("date", debut)
       .lt("date", fin)
-      .returns<{ logement_id: string; prestataire_id: string | null; date: string; type: string; montant: string | null }[]>(),
+      .returns<{ id: string; logement_id: string; prestataire_id: string | null; date: string; type: string; montant: string | null }[]>(),
     emetteur.refacturerIncidents
       ? supabase
           .from("incident")
@@ -147,7 +147,7 @@ export async function facturationDuMois(supabase: SupabaseClient, mois: string):
       releve: relevePrestataire(
         (missions ?? [])
           .filter((m) => m.prestataire_id === p.id)
-          .map((m) => ({ logementNom: logement.get(m.logement_id)?.nom ?? "Logement", date: m.date, type: m.type, montant: nombre(m.montant) })),
+          .map((m) => ({ id: m.id, logementNom: logement.get(m.logement_id)?.nom ?? "Logement", date: m.date, type: m.type, montant: nombre(m.montant) })),
         mois,
       ),
     }))

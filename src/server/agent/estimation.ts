@@ -16,6 +16,8 @@ export type EstimationState = {
 };
 
 /** Délai minimum entre l'affichage du formulaire et l'envoi : en dessous, c'est un robot. */
+/** Demandes d'estimation acceptées par heure, tous visiteurs confondus. */
+const PLAFOND_HORAIRE = 20;
 const DELAI_MINIMUM_MS = 3000;
 
 const TYPES = ["Appartement", "Maison", "Studio", "Autre"] as const;
@@ -83,6 +85,19 @@ export async function demanderEstimation(prev: EstimationState, formData: FormDa
   }
 
   const supabase = createServiceClient();
+
+  // Plafond commun à tout le site, compté dans la base : le compteur par adresse
+  // ci-dessus vit dans la mémoire d'un seul serveur, et Vercel en lance plusieurs.
+  // Au-delà, on refuse plutôt que de laisser remplir la liste des prospects.
+  const { count: recentes } = await supabase
+    .from("proprietaire")
+    .select("id", { count: "exact", head: true })
+    .eq("source", "formulaire_estimation")
+    .gte("created_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+  if ((recentes ?? 0) >= PLAFOND_HORAIRE) {
+    return { statut: "erreur", erreur: "Le formulaire reçoit trop de demandes en ce moment. Réessayez dans une heure.", champs: brut, tentative };
+  }
+
   const { data: proprietaire, error: errProprietaire } = await supabase
     .from("proprietaire")
     .insert({
