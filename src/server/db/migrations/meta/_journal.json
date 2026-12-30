@@ -197,6 +197,13 @@
       "when": 1798656868516,
       "tag": "0044_gestion_menage_renforce",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798661374044,
+      "tag": "0046_gestion_taches_recurrentes",
+      "breakpoints": true
     }
   ]
 }

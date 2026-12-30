@@ -737,6 +737,32 @@ export const prestataire = pgTable("prestataire", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// Tâches récurrentes (2026-12-30) : une inspection ou un entretien à refaire à
+// intervalle régulier dans un logement. Le site en tire des missions de type
+// « intervention », créées trente jours à l'avance (src/lib/recurrence.ts).
+export const tacheRecurrente = pgTable(
+  "tache_recurrente",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logementId: uuid("logement_id")
+      .notNull()
+      .references(() => logement.id, { onDelete: "cascade" }),
+    prestataireId: uuid("prestataire_id").references(() => prestataire.id, { onDelete: "set null" }),
+    nom: text("nom").notNull(),
+    /** Tous les `intervalle` jours, semaines ou mois. */
+    intervalle: integer("intervalle").notNull(),
+    unite: text("unite").notNull(),
+    /** Date de la prochaine mission à créer. */
+    prochaineDate: date("prochaine_date").notNull(),
+    montant: numeric("montant", { precision: 10, scale: 2 }),
+    consignes: text("consignes"),
+    actif: boolean("actif").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("tache_recurrente_logement_idx").on(table.logementId)],
+);
+
 // Missions de ménage et d'intervention (lot 2 de l'outil de gestion, 2026-12-30).
 // `type` : menage ou intervention. `statut` : planifie, confirme (par le
 // prestataire), termine, annule. Un ménage est créé d'office à chaque départ
@@ -767,12 +793,16 @@ export const menage = pgTable(
     noteQualite: integer("note_qualite"),
     /** Vrai si la mission a été annulée par le site parce que son séjour l'était : elle est rétablie si le séjour revient. Faux si le Gérant l'a annulée lui-même. */
     annulationAuto: boolean("annulation_auto").notNull().default(false),
+    /** Tâche récurrente dont la mission est issue (vide pour un ménage ou une intervention ponctuelle). */
+    tacheRecurrenteId: uuid("tache_recurrente_id").references(() => tacheRecurrente.id, { onDelete: "set null" }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("menage_reservation_idx").on(table.reservationId),
     index("menage_date_idx").on(table.date),
+    // Une seule mission par tâche récurrente et par date : deux passages qui se croisent ne doublent rien.
+    uniqueIndex("menage_tache_date_idx").on(table.tacheRecurrenteId, table.date),
   ],
 );
 

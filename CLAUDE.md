@@ -274,6 +274,18 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > et `proto.js` restent écrits à la main. Les trois textes de messages de la démonstration sont des
 > exemples, pas ceux du Gérant. Aucune modification de la base. En ligne, vérifié seulement que la page de la démonstration
 > liste bien les 19 écrans.
+> **Tâches récurrentes (2026-12-30, écrites et essayées sur le banc local, PAS en ligne)** :
+> `/admin/menages/recurrentes` (bouton sur l'écran Ménages) : par logement, une inspection ou un
+> entretien à refaire tous les N jours, semaines ou mois (table `tache_recurrente` ; nom,
+> fréquence, prochaine date, prestataire, montant et consignes facultatifs, pause). Le site crée
+> les missions trente jours avant leur date, comme des interventions dans « Ménages »
+> (`menage.tache_recurrente_id`, une seule par tâche et par date) : à l'enregistrement de la
+> tâche, puis chaque jour par `/api/cron/calendriers` (`genererMissionsRecurrentes`). Règles dans
+> `src/lib/recurrence.ts` : une échéance passée n'est jamais rattrapée ; « tous les mois le 31 »
+> retombe sur le dernier jour d'un mois plus court, et y reste. Mettre en pause ou supprimer une
+> tâche arrête les créations sans toucher aux missions déjà créées ; modifier une tâche ne
+> modifie pas ces missions. **Migrations `0046` et `0047` à appliquer en production avant de
+> publier** : avec l'accord du Gérant.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

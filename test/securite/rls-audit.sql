@@ -15,7 +15,7 @@ with attendu(nom) as (
     ('proprietaire'), ('bien_prospect'), ('logement'), ('secret_logement'),
     ('reservation'), ('voyageur'), ('message_agent'), ('action'), ('regle'),
     ('incident'), ('prestataire'), ('menage'), ('fiche_connaissance'),
-    ('rendez_vous'), ('lien_acces'), ('demande'), ('calendrier_source'), ('photo_gestion'), ('avis'), ('stock_article'), ('modele_message'), ('message_envoye'),
+    ('rendez_vous'), ('lien_acces'), ('demande'), ('calendrier_source'), ('photo_gestion'), ('avis'), ('stock_article'), ('modele_message'), ('message_envoye'), ('tache_recurrente'),
     ('parametre_facturation'), ('compteur_facturation'), ('document_facturation')
 ),
 etat as (

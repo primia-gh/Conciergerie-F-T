@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Home, ListChecks, Sparkles, Users, Wrench } from "lucide-react";
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Home, ListChecks, Repeat, Sparkles, Users, Wrench } from "lucide-react";
 import { EnTetePage, PAGE, TitreSection } from "@/components/espace/en-tete";
 import { EtatVide } from "@/components/espace/etat-vide";
 import { Galerie, type PhotoGalerie } from "@/components/gestion/galerie";
@@ -70,13 +70,22 @@ export function VueMenages({
         surtitre="Ménages et équipes"
         titre="Ménages"
         actions={
-          <Link
-            href="/admin/menages/equipe"
-            className="inline-flex h-11 items-center gap-2 rounded-sm border border-border bg-surface px-5 text-sm font-medium text-fg transition-colors hover:bg-bg-subtle"
-          >
-            <Users aria-hidden="true" className="h-4 w-4" />
-            Équipe et paiements
-          </Link>
+          <>
+            <Link
+              href="/admin/menages/recurrentes"
+              className="inline-flex h-11 items-center gap-2 rounded-sm border border-border bg-surface px-5 text-sm font-medium text-fg transition-colors hover:bg-bg-subtle"
+            >
+              <Repeat aria-hidden="true" className="h-4 w-4" />
+              Tâches récurrentes
+            </Link>
+            <Link
+              href="/admin/menages/equipe"
+              className="inline-flex h-11 items-center gap-2 rounded-sm border border-border bg-surface px-5 text-sm font-medium text-fg transition-colors hover:bg-bg-subtle"
+            >
+              <Users aria-hidden="true" className="h-4 w-4" />
+              Équipe et paiements
+            </Link>
+          </>
         }
       >
         Un ménage est créé d&apos;office à chaque départ de voyageurs, et attribué au prestataire attitré du logement.

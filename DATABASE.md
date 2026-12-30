@@ -193,7 +193,7 @@ Index : `(user_id, read_at)`.
 ## 2 bis. Agent IA (F&T et assistant du Gérant) — tables ajoutées
 
 Ajoutées **à côté** des tables de Conciergerie Premium ci-dessus, jamais à leur place. 16 tables,
-migrations `0015` à `0045`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
+migrations `0015` à `0047`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
 Contexte et décisions : `docs/cahier-des-charges-v2.md`, `DECISIONS.md`.
 
 **Nommage.** Noms en français, comme dans le cahier des charges. Seule exception : `message` du
@@ -265,6 +265,8 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0043` | Écrite à la main : règles d'accès des deux tables (Gérant seul), bornes, et cinq modèles créés vides. **En production depuis le 2026-12-30.** |
 | `0044` | Ménage renforcé : `logement` gagne `prestataire_remplacant_id`, `checklist_menage` et `photos_menage_min`. **En production depuis le 2026-12-30.** |
 | `0045` | Écrite à la main : clé étrangère du remplaçant, bornes des photos exigées (0 à 8) et de la longueur de la check-list. **En production depuis le 2026-12-30.** |
+| `0046` | Tâches récurrentes : table `tache_recurrente` (logement, nom, fréquence, prochaine date, prestataire, montant, consignes, actif) ; `menage` gagne `tache_recurrente_id` et une unicité par tâche et par date. **Pas encore appliquée en production au 2026-12-30.** |
+| `0047` | Écrite à la main : règles d'accès de `tache_recurrente` (Gérant seul) et bornes (unité, intervalle de 1 à 365, longueurs, montant positif). **Pas encore appliquée en production au 2026-12-30.** |
 
 `0015` à `0026` appliquées sur la dev et, depuis le 2026-09-24, sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.
