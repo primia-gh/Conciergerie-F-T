@@ -90,7 +90,9 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > `globals.css`). L'accueil est fait dans ce style : grande photo, calendrier d'exemple animé,
 > chiffres, services, « Au quotidien », déroulé, questions, formulaire d'estimation. Tout son contenu
 > vient de la fiche offre validée ; photos d'ambiance libres de droits (`components/ft/photos.ts`).
-> **Reste** : `/proprietaires`, connexion, 404 et espace du Gérant au nouveau style ; contact et
+> `/proprietaires`, la connexion et les pages d'erreur sont aussi dans ce style (`.theme-ft` porte
+> désormais « Encre & cuivre » ; « Nuit en forêt », Karla et Fraunces sont retirés).
+> **Reste** : espace du Gérant au nouveau style (encore « Marine & or ») ; contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit
 > l'état d'avant ce changement.

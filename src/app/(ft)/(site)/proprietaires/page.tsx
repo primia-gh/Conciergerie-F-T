@@ -113,13 +113,13 @@ export default function ProprietairesPage() {
       <section className="grain relative overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(58,74,63,0.7),transparent_60%)]"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(185,79,24,0.3),transparent_60%)]"
         />
         <div className="relative mx-auto flex max-w-6xl flex-col gap-14 px-4 py-16 sm:px-6 lg:flex-row lg:items-center lg:gap-16 lg:py-24">
           <div className="flex max-w-2xl flex-col gap-7">
             <p className={surtitre}>Propriétaires · Grand Est</p>
-            <h1 className="font-display text-4xl leading-[1.05] font-light tracking-tight text-balance sm:text-6xl">
-              Votre bien géré de bout en bout, <em className="text-accent">sans y passer vos soirées.</em>
+            <h1 className="font-display text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-balance sm:text-6xl">
+              Votre bien géré de bout en bout, <em className="cu-serif text-accent">sans y passer vos soirées.</em>
             </h1>
             <p className="max-w-xl text-lg leading-relaxed text-fg-muted">
               Annonce, prix, voyageurs, ménage, suivi des revenus : nous nous occupons de tout, vous suivez vos
@@ -128,7 +128,7 @@ export default function ProprietairesPage() {
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <a
                 href="#estimation"
-                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-8 font-bold text-brand-fg transition-colors hover:bg-[#e6dccb] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+                className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-brand px-8 font-bold text-brand-fg transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
               >
                 Estimer mes revenus
                 <ArrowRight aria-hidden="true" className="h-5 w-5 transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
@@ -157,17 +157,17 @@ export default function ProprietairesPage() {
       </section>
 
       {/* Services inclus */}
-      <section className="bg-bg-subtle py-20 sm:py-24">
+      <section className="theme-cuivre-clair bg-bg-subtle py-20 sm:py-24">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 sm:px-6">
           <div className="apparition flex max-w-2xl flex-col gap-4">
             <p className={surtitre}>Ce qui est inclus</p>
-            <h2 className="font-display text-3xl font-light sm:text-5xl">
-              Une gestion complète, <em className="text-accent">du premier clic au relevé mensuel.</em>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+              Une gestion complète, <em className="cu-serif text-accent">du premier clic au relevé mensuel.</em>
             </h2>
           </div>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {SERVICES.map((service) => (
-              <li key={service.titre} className="apparition flex gap-4 rounded-xl bg-bg p-6 ring-1 ring-border">
+              <li key={service.titre} className="apparition flex gap-4 rounded-2xl bg-surface p-6 ring-1 ring-border">
                 <service.icon aria-hidden="true" strokeWidth={1.5} className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
                 <div className="flex flex-col gap-1.5">
                   <h3 className="font-display text-xl">{service.titre}</h3>
@@ -191,18 +191,18 @@ export default function ProprietairesPage() {
       </section>
 
       {/* Déroulé */}
-      <section id="deroule" className="scroll-mt-8 py-20 sm:py-24">
+      <section id="deroule" className="theme-cuivre-clair scroll-mt-8 py-20 sm:py-24">
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 sm:px-6">
           <div className="apparition flex max-w-2xl flex-col gap-4">
             <p className={surtitre}>Comment ça se passe</p>
-            <h2 className="font-display text-3xl font-light sm:text-5xl">
-              Cinq étapes, <em className="text-accent">de la visite au premier relevé.</em>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+              Cinq étapes, <em className="cu-serif text-accent">de la visite au premier relevé.</em>
             </h2>
           </div>
           <ol className="grid gap-8 md:grid-cols-5 md:gap-6">
             {ETAPES.map((etape, i) => (
               <li key={etape.titre} className="apparition relative flex flex-col gap-3 md:pt-2">
-                <span className="font-display text-5xl font-light text-accent italic" aria-hidden="true">
+                <span className="cu-serif text-6xl leading-none text-accent" aria-hidden="true">
                   {i + 1}
                 </span>
                 <h3 className="font-display text-xl">
@@ -217,9 +217,9 @@ export default function ProprietairesPage() {
       </section>
 
       {/* Biens acceptés / ce que F&T ne fait pas */}
-      <section className="bg-bg-subtle py-20 sm:py-24">
+      <section className="theme-cuivre-clair bg-bg-subtle py-20 sm:py-24">
         <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:px-6 md:grid-cols-2">
-          <div className="apparition flex flex-col gap-5 rounded-xl bg-bg p-7 ring-1 ring-border">
+          <div className="apparition flex flex-col gap-5 rounded-2xl bg-surface p-7 ring-1 ring-border">
             <h2 className="font-display text-2xl">Les logements que nous gérons</h2>
             <ul className="flex flex-col gap-3 text-fg-muted">
               {[
@@ -235,7 +235,7 @@ export default function ProprietairesPage() {
               ))}
             </ul>
           </div>
-          <div className="apparition flex flex-col gap-5 rounded-xl bg-bg p-7 ring-1 ring-border">
+          <div className="apparition flex flex-col gap-5 rounded-2xl bg-surface p-7 ring-1 ring-border">
             <h2 className="font-display text-2xl">Ce que nous ne faisons pas</h2>
             <ul className="flex flex-col gap-3 text-fg-muted">
               {NE_FAIT_PAS.map((texte) => (
@@ -250,12 +250,12 @@ export default function ProprietairesPage() {
       </section>
 
       {/* Questions fréquentes */}
-      <section className="py-20 sm:py-24">
+      <section className="theme-cuivre-clair py-20 sm:py-24">
         <div className="mx-auto flex max-w-6xl flex-col gap-10 px-4 sm:px-6 lg:flex-row lg:gap-20">
           <div className="apparition flex flex-col gap-4 lg:w-80 lg:shrink-0">
             <p className={surtitre}>Questions fréquentes</p>
-            <h2 className="font-display text-3xl font-light sm:text-5xl">
-              Vos questions, <em className="text-accent">nos réponses.</em>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+              Vos questions, <em className="cu-serif text-accent">nos réponses.</em>
             </h2>
           </div>
           <Accordion type="single" collapsible className="apparition flex-1">
@@ -276,8 +276,8 @@ export default function ProprietairesPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-12 px-4 sm:px-6 lg:flex-row lg:gap-16">
           <div className="flex flex-col gap-5 lg:w-96 lg:shrink-0">
             <p className={surtitre}>Estimer mes revenus</p>
-            <h2 className="font-display text-3xl font-light sm:text-5xl">
-              Parlons de <em className="text-accent">votre logement.</em>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em] sm:text-5xl">
+              Parlons de <em className="cu-serif text-accent">votre logement.</em>
             </h2>
             <p className="text-lg leading-relaxed text-fg-muted">
               Laissez-nous vos coordonnées : nous vous rappelons sous 24 h pour en parler et convenir d&apos;une
@@ -303,7 +303,7 @@ export default function ProprietairesPage() {
       {chatProspectionActif() && (
         <section className="py-20">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-6 px-4 text-center sm:px-6">
-            <h2 className="font-display text-3xl font-light">Une question avant de nous appeler ?</h2>
+            <h2 className="font-display text-3xl font-semibold tracking-[-0.03em]">Une question avant de nous appeler ?</h2>
             <p className="text-fg-muted">Notre assistant répond à partir de notre offre, et nous transmet le reste.</p>
             <ChatWidget />
           </div>

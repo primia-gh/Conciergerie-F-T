@@ -7,8 +7,7 @@ import { Bodoni_Moda } from "next/font/google";
 // .next/server/next-font-manifest.json : F&T 4 fichiers, Premium et espaces
 // connectés 3, page de choix 6).
 // - fonts.ts : « Marine & or » (Bodoni ; Jost, commune, est dans app/layout.tsx) ;
-// - fonts-ft.ts : Conciergerie F&T (Karla, Fraunces) ;
-// - fonts-erreurs.ts : pages d'erreur racine, sans préchargement.
+// - fonts-ft.ts : Conciergerie F&T (Inter, Inter Tight, Instrument Serif) ;
 // Chaque `.variable` se pose sur l'enveloppe qui porte la classe de thème
 // (voir globals.css).
 

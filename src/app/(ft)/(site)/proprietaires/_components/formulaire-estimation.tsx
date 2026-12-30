@@ -25,13 +25,13 @@ export function FormulaireEstimation() {
     return (
       <div role="status" className="flex flex-col items-start gap-5 rounded-2xl bg-surface p-8 ring-1 ring-filet">
         <CheckCircle2 aria-hidden="true" strokeWidth={1.25} className="h-12 w-12 text-accent" />
-        <h3 className="font-display text-3xl font-light">Merci, c&apos;est bien reçu.</h3>
+        <h3 className="font-display text-3xl font-semibold tracking-tight">Merci, c&apos;est bien reçu.</h3>
         <p className="text-lg leading-relaxed text-fg-muted">
           Nous vous rappelons sous 24 h au numéro indiqué, pour parler de votre logement et convenir
           d&apos;une visite.
         </p>
         <Link href="/" className="border-b border-accent pb-1 text-fg transition-colors hover:text-accent">
-          Retour à l&apos;accueil F&amp;T
+          Retour à l&apos;accueil
         </Link>
       </div>
     );
@@ -171,7 +171,7 @@ export function FormulaireEstimation() {
         type="submit"
         disabled={enCours}
         aria-busy={enCours}
-        className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-8 text-base font-bold text-brand-fg transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-70"
+        className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-xl bg-brand px-8 text-base font-bold text-brand-fg transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-70"
       >
         {enCours ? "Envoi…" : "Recevoir mon estimation"}
         {!enCours && (

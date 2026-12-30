@@ -1,8 +1,8 @@
 import type { Viewport } from "next";
-import { fraunces, instrument, inter, interTight, karla } from "@/app/fonts-ft";
+import { policesFt } from "@/app/fonts-ft";
 
 export const viewport: Viewport = {
-  themeColor: "#1b241e",
+  themeColor: "#0d1411",
 };
 
 /**
@@ -11,5 +11,5 @@ export const viewport: Viewport = {
  * propriétaire (portail), qui n'ont ni en-tête ni sélecteur.
  */
 export default function FtLayout({ children }: { children: React.ReactNode }) {
-  return <div className={`${karla.variable} ${fraunces.variable} ${inter.variable} ${interTight.variable} ${instrument.variable} theme-ft flex flex-1 flex-col`}>{children}</div>;
+  return <div className={`${policesFt} theme-ft flex flex-1 flex-col`}>{children}</div>;
 }

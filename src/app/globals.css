@@ -8,8 +8,8 @@
  *   2026-09-25) — pages publiques de Conciergerie Premium, connexion et tous
  *   les espaces connectés (client, concierge, partenaire, Gérant). `:root`
  *   sert aussi aux menus déroulants et fenêtres, affichés hors de l'enveloppe.
- * - `.theme-ft` : pages publiques de Conciergerie F&T, « Nuit en forêt »
- *   (choix du Gérant, 2026-09-25) — vert nuit, crème, terre cuite claire.
+ * - `.theme-ft` : pages publiques de Conciergerie F&T, « Encre & cuivre »
+ *   (choix du Gérant, 2026-12-30) — défini plus bas dans ce fichier.
  * - `.theme-premium-clair` : sections ivoire de Premium.
  * Un thème s'applique en posant sa classe sur l'enveloppe de la page (voir
  * les layout.tsx de `(ft)` et `(premium)`, et components/espace). Contrastes
@@ -60,42 +60,6 @@
   --font-heading: var(--font-bodoni, var(--font-jost));
 
   /* Calendriers, horloges et barres de défilement natifs en sombre. */
-  color-scheme: dark;
-}
-
-/* Conciergerie F&T, « Nuit en forêt » — polices Fraunces (titres) et Karla (texte). */
-.theme-ft {
-  --color-bg: #1b241e;
-  --color-bg-subtle: #243029;
-  --color-surface: #243029;
-  --color-surface-raised: #2c3a31;
-  --color-fg: #f3ede2;
-  --color-fg-muted: #b9b2a3;
-  --color-fg-faint: #a39c8e;
-  --color-border: #353c36;
-  --color-filet: rgb(227 160 122 / 0.35);
-
-  /* Terre cuite claire : mots mis en valeur, liens, actions secondaires. */
-  --color-accent: #e3a07a;
-  --color-accent-hover: #edb896;
-  --color-accent-fg: #1b241e;
-
-  /* Crème : action principale (« Je suis propriétaire »). */
-  --color-brand: #f3ede2;
-  --color-brand-fg: #1b241e;
-  --color-inverse-bg: #f3ede2;
-  --color-inverse-fg: #1b241e;
-
-  --color-danger: #f0877a;
-  --color-danger-fg: #1b241e;
-  --color-success: #7ccba2;
-  --color-success-fg: #1b241e;
-  --color-warning: #e8b96a;
-  --color-warning-fg: #1b241e;
-
-  --font-body: var(--font-karla);
-  --font-heading: var(--font-fraunces);
-
   color-scheme: dark;
 }
 
@@ -170,7 +134,7 @@ body {
 
 /* Le fond visible au-delà de la page (défilement élastique) suit l'activité affichée. */
 body:has(.theme-ft) {
-  background: #1b241e;
+  background: #0d1411;
 }
 body:has(.theme-premium) {
   background: #0e1a31;
@@ -452,14 +416,14 @@ body:has(.theme-premium) {
  * Accueil unique : encre presque noire, cuivre comme seule couleur forte,
  * sections claires couleur pierre. Polices Inter Tight (titres), Inter (texte),
  * Instrument Serif italique (mots mis en valeur, classe `.cu-serif`).
- * `.theme-ft:has(.accueil-cuivre)` : l'en-tête et le pied de page communs
- * (layout `(site)`) prennent ce thème dès que la page affichée est l'accueil ;
- * les autres pages F&T gardent « Nuit en forêt » en attendant leur refonte.
+ * `.theme-ft` porte ce thème pour tout le site public, la connexion et les
+ * pages d'erreur ; `.theme-cuivre-clair` se pose sur les sections claires.
+ * (« Nuit en forêt », l'ancien thème F&T, a été retiré le 2026-12-30.)
  * Contrastes du texte vérifiés ≥ 4,5 (cuivre #ec8248 sur encre, #a8450f sur pierre,
  * blanc sur bouton #b94f18).
  */
 .theme-cuivre,
-.theme-ft:has(.accueil-cuivre) {
+.theme-ft {
   --color-bg: #0d1411;
   --color-bg-subtle: #121b17;
   --color-surface: #17221d;
@@ -498,13 +462,6 @@ body:has(.theme-premium) {
   background: var(--color-bg);
   color: var(--color-fg);
   color-scheme: light;
-}
-.theme-ft:has(.accueil-cuivre) {
-  background: var(--color-bg);
-  color: var(--color-fg);
-}
-body:has(.accueil-cuivre) {
-  background: #0d1411;
 }
 .cu-serif {
   font-family: var(--font-instrument), serif;

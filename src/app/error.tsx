@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { RotateCcw } from "lucide-react";
-import { bodoniErreurs } from "@/app/fonts-erreurs";
+import { policesFt } from "@/app/fonts-ft";
 
 /**
  * Erreur inattendue dans une page : message clair, bouton pour réessayer,
@@ -18,10 +18,10 @@ export default function ErreurPage({ error, retry }: { error: Error & { digest?:
   return (
     <main
       id="contenu"
-      className={`${bodoniErreurs.variable} theme-premium grain flex min-h-dvh flex-1 flex-col items-center justify-center gap-8 px-6 py-16 text-center`}
+      className={`${policesFt} theme-ft grain flex min-h-dvh flex-1 flex-col items-center justify-center gap-8 px-6 py-16 text-center`}
     >
       <div className="flex flex-col items-center gap-4">
-        <h1 className="font-display text-4xl sm:text-5xl">Un imprévu est survenu.</h1>
+        <h1 className="font-display text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">Un imprévu est survenu.</h1>
         <p className="max-w-md text-lg leading-relaxed text-fg-muted">
           La page n&apos;a pas pu s&apos;afficher. Réessayez dans un instant ; si le problème continue,
           revenez à l&apos;accueil.
@@ -32,7 +32,7 @@ export default function ErreurPage({ error, retry }: { error: Error & { digest?:
         <button
           type="button"
           onClick={() => retry()}
-          className="inline-flex min-h-12 items-center gap-2 bg-accent px-7 font-medium tracking-wide text-accent-fg transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
+          className="cu-bouton inline-flex min-h-12 items-center gap-2 rounded-xl px-7 font-display font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-fg"
         >
           <RotateCcw aria-hidden="true" className="h-4 w-4" />
           Réessayer
