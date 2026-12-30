@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { redirect } from "next/navigation";
 import {
   ArrowRight,
   Camera,
@@ -21,6 +22,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { DONNEES_FT, DonneesStructurees } from "@/components/site/donnees-structurees";
 import { Compteur, Projecteur } from "@/components/ft/animations";
 import { PHOTOS_FT } from "@/components/ft/photos";
+import { RecuperationSession } from "@/components/site/recuperation-session";
+import { getCurrentProfile } from "@/server/auth/session";
+import { dashboardPathForRole } from "@/server/auth/guards";
 
 const description =
   "Conciergerie F&T : nous gérons votre logement en location courte durée de A à Z, et nous accueillons chaque voyageur comme un invité.";
@@ -29,11 +33,12 @@ export const metadata: Metadata = {
   title: { absolute: "Conciergerie F&T — Location courte durée" },
   description,
   openGraph: { title: "Conciergerie F&T", description, type: "website" },
-  alternates: { canonical: "/location" },
+  alternates: { canonical: "/" },
 };
 
 /*
- * Accueil du site public F&T — page pilote de la refonte « mouvement et
+ * Accueil unique du site (« / ») depuis le retrait de Conciergerie Premium des
+ * pages publiques (décision du Gérant, 2026-12-30) — page pilote de la refonte « mouvement et
  * profondeur » (2026-12-30). Structure habituelle d'un site de conciergerie
  * (accroche, chiffres, services, déroulé, questions, appel à l'action), mais
  * TOUT le contenu vient de la fiche offre F&T validée par le Gérant (voir
@@ -112,10 +117,25 @@ function ListeBandeau({ cachee = false }: { cachee?: boolean }) {
   );
 }
 
-export default function LocationPage() {
+export default async function AccueilPage({ searchParams }: PageProps<"/">) {
+  // Un utilisateur connecté qui arrive sur "/" (ex. raccourci PWA, voir
+  // manifest.ts) va directement à son espace. Exception : ?from=app montre la
+  // page malgré tout.
+  const params = await searchParams;
+  // Filet de sécurité : si Supabase renvoie un lien e-mail vers l'adresse du site
+  // (adresse de retour non autorisée dans ses réglages), on le transmet quand même.
+  if (typeof params.code === "string") {
+    redirect(`/auth/callback?code=${encodeURIComponent(params.code)}`);
+  }
+  const profile = await getCurrentProfile();
+  if (profile && params.from !== "app") {
+    redirect(dashboardPathForRole(profile.role));
+  }
+
   return (
     <>
       <DonneesStructurees donnees={DONNEES_FT} />
+      <RecuperationSession />
 
       {/* ── Ouverture : texte à gauche, composition en plusieurs plans à droite ── */}
       <section className="grain relative overflow-clip">

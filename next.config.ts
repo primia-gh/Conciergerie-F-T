@@ -64,6 +64,17 @@ const nextConfig: NextConfig = {
   experimental: {
     cssChunking: "graph",
   },
+  // Conciergerie Premium retirée des pages publiques (décision du Gérant,
+  // 2026-12-30) : ses pages et l'ancienne adresse /location mènent à l'accueil
+  // unique. Redirections temporaires et code conservé dans app/(premium) :
+  // supprimer ce bloc suffit à revenir en arrière.
+  async redirects() {
+    return [
+      { source: "/location", destination: "/", permanent: false },
+      { source: "/premium", destination: "/", permanent: false },
+      { source: "/premium/:chemin*", destination: "/", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

@@ -1,21 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Apparitions } from "@/components/site/apparitions";
-import { SelecteurActivite } from "@/components/site/selecteur-activite";
 
 /**
- * Habillage du site public F&T (maquette « Piste 1 — Lin & forêt ») : sélecteur,
- * en-tête et pied de page. Seuls les liens vers des pages qui existent sont
- * affichés ; logements et contact arriveront avec leurs pages.
+ * Habillage du site public F&T (maquette « Piste 1 — Lin & forêt ») : en-tête
+ * et pied de page. Seuls les liens vers des pages qui existent sont affichés ; logements et contact arriveront avec leurs pages.
  */
 export default function FtSiteLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <SelecteurActivite actif="ft" />
       <header className="border-b border-border">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <Link
-            href="/location"
+            href="/"
             className="flex items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
           >
             <Image src="/brand/cle-ft-clair.svg" alt="" width={40} height={44} className="h-11 w-auto" unoptimized priority />
@@ -32,6 +29,12 @@ export default function FtSiteLayout({ children }: { children: React.ReactNode }
               className="hidden min-h-11 items-center text-[0.95rem] font-medium text-fg underline-offset-4 hover:underline sm:flex"
             >
               Propriétaires
+            </Link>
+            <Link
+              href="/login"
+              className="flex min-h-11 items-center text-[0.95rem] font-medium text-fg underline-offset-4 hover:underline"
+            >
+              Se connecter
             </Link>
             <Link
               href="/proprietaires#estimation"

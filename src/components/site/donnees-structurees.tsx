@@ -41,7 +41,7 @@ export const DONNEES_FT = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
   name: "Conciergerie F&T",
-  url: `${ADRESSE_SITE}/location`,
+  url: ADRESSE_SITE,
   logo: `${ADRESSE_SITE}/brand/cle-ft.svg`,
   description:
     "Conciergerie de location courte durée : gestion complète de votre logement sur Airbnb et Booking, de l'annonce à l'accueil des voyageurs.",

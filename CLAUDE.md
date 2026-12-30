@@ -74,6 +74,18 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 
 ## Où on en est
 
+> **Changement de cap (2026-12-30, décisions du Gérant), sur la branche `claude/focused-gauss-geixqt`,
+> pas encore en ligne.** Activité unique : gestion de locations Airbnb et Booking pour des
+> propriétaires **et pour les logements du Gérant**, avec automatisations ; à venir : calendrier et
+> ménage. Un seul site, une seule page d'accueil (`/`, fichier `src/app/(ft)/(site)/page.tsx`).
+> **Conciergerie Premium est retirée des pages publiques** : `/premium…` et `/location` redirigent
+> vers `/` (`next.config.ts`, redirections temporaires) ; le code Premium et les espaces connectés
+> sont conservés (retirer le bloc `redirects` suffit à revenir en arrière). Non tranché : sort de
+> `/signup`, des espaces client/concierge/partenaire et des écrans Premium de l'admin. Les pages
+> publiques sont à refaire entièrement (le Gérant veut un rendu « plus pro », animé, aux couleurs
+> plus prononcées) ; le style n'est pas encore choisi. Le reste de cette section décrit l'état
+> d'avant ce changement.
+
 Mis à jour le 2026-09-26 (lots A, B, C1, C2 et D). Branche `v2-assistant-gerant` **fusionnée dans `master` et en ligne**
 (étapes 1 et 2 de `docs/instructions-claude-code-2026-09.md`). On travaille désormais sur `master`.
 
