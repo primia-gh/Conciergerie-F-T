@@ -221,3 +221,228 @@ body:has(.theme-premium) {
     transition: none;
   }
 }
+
+/*
+ * ─── Conciergerie F&T : mouvement et profondeur (page pilote /location) ───
+ * Tout ce qui bouge est décoratif : sans prise en charge du navigateur, ou si
+ * le visiteur a demandé moins d'animations, la page reste complète et fixe.
+ * Seuls `transform`, `translate`, `scale` et `opacity` sont animés.
+ */
+
+/* Halos colorés derrière les sections sombres. */
+.ft-halo {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+}
+
+/* Carte « verre » posée au-dessus d'une photo. */
+.ft-verre {
+  background: rgb(27 36 30 / 0.62);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow:
+    inset 0 1px 0 rgb(243 237 226 / 0.14),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 24px 48px -12px rgb(0 0 0 / 0.55);
+  border: 1px solid rgb(243 237 226 / 0.12);
+}
+
+/* Ombre portée profonde des photos et des grandes cartes. */
+.ft-relief {
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.25),
+    0 40px 80px -24px rgb(0 0 0 / 0.7);
+}
+
+/* Bouton principal : halo qui s'élargit au survol. */
+.ft-bouton {
+  box-shadow: 0 0 0 0 rgb(227 160 122 / 0), 0 12px 30px -10px rgb(243 237 226 / 0.35);
+  transition:
+    box-shadow 0.35s ease,
+    translate 0.35s cubic-bezier(0.2, 0.7, 0.2, 1),
+    background-color 0.2s ease;
+}
+.ft-bouton:hover {
+  box-shadow: 0 0 0 6px rgb(227 160 122 / 0.22), 0 18px 40px -10px rgb(243 237 226 / 0.45);
+  translate: 0 -2px;
+}
+
+/* Carte de service : se soulève, et s'éclaire sous le pointeur (Projecteur). */
+.ft-carte {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(160deg, #2a382f 0%, #1e2822 100%);
+  border: 1px solid rgb(243 237 226 / 0.08);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 18px 36px -18px rgb(0 0 0 / 0.6);
+  transition:
+    translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+}
+.ft-carte::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(320px circle at var(--px, 50%) var(--py, 0%), rgb(227 160 122 / 0.2), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.ft-carte:hover {
+  translate: 0 -6px;
+  border-color: rgb(227 160 122 / 0.4);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 32px 56px -20px rgb(0 0 0 / 0.75);
+}
+.ft-carte:hover::before {
+  opacity: 1;
+}
+.ft-carte .ft-pastille {
+  transition:
+    scale 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    rotate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.ft-carte:hover .ft-pastille {
+  scale: 1.1;
+  rotate: -6deg;
+}
+
+/* Bandeau défilant : la liste est écrite deux fois, la seconde est masquée aux lecteurs d'écran. */
+.ft-bandeau {
+  display: flex;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+.ft-bandeau > * {
+  display: flex;
+  flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Entrée de l'ouverture, au chargement. */
+  .ft-monte {
+    animation: ft-monte 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes ft-monte {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+  }
+  .ft-devoile {
+    animation: ft-devoile 1.3s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes ft-devoile {
+    from {
+      opacity: 0;
+      transform: translateY(40px) scale(0.94);
+    }
+  }
+
+  /* Flottement lent des cartes et dérive des halos. */
+  .ft-flotte {
+    animation: ft-flotte 6s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes ft-flotte {
+    from {
+      transform: translateY(-6px);
+    }
+    to {
+      transform: translateY(8px);
+    }
+  }
+  .ft-halo {
+    animation: ft-derive 16s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes ft-derive {
+    to {
+      transform: translate(6%, -8%) scale(1.15);
+    }
+  }
+
+  .ft-bandeau > * {
+    animation: ft-defile 38s linear infinite;
+  }
+  .ft-bandeau:hover > * {
+    animation-play-state: paused;
+  }
+  @keyframes ft-defile {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+
+  /* Effets liés au défilement : amélioration progressive, sans solution de repli. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    /* Plans de l'ouverture : chacun se déplace d'une distance différente (--pl). */
+    .ft-plan {
+      animation: ft-plan linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+    @keyframes ft-plan {
+      to {
+        translate: 0 var(--pl, -60px);
+      }
+    }
+
+    /* Photo qui glisse dans son cadre pendant qu'elle traverse l'écran. */
+    .ft-glisse {
+      scale: 1.18;
+      animation: ft-glisse linear both;
+      animation-timeline: view();
+      animation-range: cover 0% cover 100%;
+    }
+    @keyframes ft-glisse {
+      from {
+        translate: 0 -7%;
+      }
+      to {
+        translate: 0 7%;
+      }
+    }
+
+    /* Trait du déroulé qui se trace au fil des étapes. */
+    .ft-etapes {
+      view-timeline: --ft-etapes;
+    }
+    .ft-trait {
+      transform-origin: top;
+      animation: ft-trait linear both;
+      animation-timeline: --ft-etapes;
+      animation-range: cover 15% cover 65%;
+    }
+    @keyframes ft-trait {
+      from {
+        transform: scaleY(0);
+      }
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ft-bandeau {
+    mask-image: none;
+  }
+  .ft-bandeau > * {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: center;
+  }
+  .ft-bandeau > [aria-hidden="true"] {
+    display: none;
+  }
+  .ft-bouton,
+  .ft-carte,
+  .ft-carte .ft-pastille {
+    transition: none;
+  }
+  .ft-bouton:hover,
+  .ft-carte:hover {
+    translate: none;
+  }
+}
