@@ -48,3 +48,6 @@ next-env.d.ts
 
 # captures d'écran d'aperçu, jetables
 /apercu/
+
+# prototype cliquable publié en artefact : fichiers générés, jetables
+/prototype/
