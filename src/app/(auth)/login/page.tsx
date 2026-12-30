@@ -4,7 +4,7 @@ import { TitreAuth } from "../_components/elements";
 import { FormulaireConnexion } from "./formulaire";
 
 export const metadata: Metadata = {
-  title: { absolute: "Connexion — Espace membres" },
+  title: { absolute: "Connexion — Conciergerie F&T" },
   robots: { index: false },
 };
 

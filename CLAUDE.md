@@ -185,6 +185,15 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > Vérifié sur le banc local : elle s'applique avec les migrations de gestion, audits OK. La
 > production contient deux comptes (un admin, un client du 2026-09-09), une demande Premium jamais
 > traitée, aucun abonnement, aucune connexion depuis le 2026-09-24.
+> **EN LIGNE depuis le 2026-12-30 (choix du Gérant : « Remplacer le site actuel »)** : `master` a
+> été avancée sur cette branche, [conciergerie-f-t.vercel.app](https://conciergerie-f-t.vercel.app)
+> sert le nouveau site F&T. Migrations `0027` à `0037` (gestion) appliquées à `concierge-app-prod`
+> ce jour : 41 tables, toutes avec règles d'accès, dépôt `gestion` privé. La décision du 2026-09-27
+> (F&T à part, Premium conservé en ligne) est donc remplacée ; la branche `gestion-locative` et son
+> plan G1 à G8 ne sont pas repris. Vérifié en ligne sans compte : accueil, connexion, `/premium`
+> redirigé, `/admin/…` renvoie à la connexion. **Pas encore vérifié avec le compte du Gérant.**
+> `gestion-regles.sql` et `droits-utilisateurs.sql` n'ont pas été rejoués en production.
+> Retour arrière : Vercel → déploiement du 2026-09-26 (`fbc0cc4`) → « Promote ».
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

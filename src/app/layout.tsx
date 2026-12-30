@@ -22,11 +22,11 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: {
-    default: "Conciergerie Premium",
-    template: "%s — Conciergerie Premium",
+    default: "Conciergerie F&T",
+    template: "%s — Conciergerie F&T",
   },
   description:
-    "Conciergerie privée : décrivez votre besoin, un concierge dédié recherche et vous propose des solutions prêtes à valider.",
+    "Gestion de locations Airbnb et Booking : annonce, voyageurs, ménage et suivi des revenus.",
   appleWebApp: {
     title: "Conciergerie",
     statusBarStyle: "default",

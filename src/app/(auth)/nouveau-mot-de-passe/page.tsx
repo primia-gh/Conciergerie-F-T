@@ -6,7 +6,7 @@ import { TitreAuth } from "../_components/elements";
 import { FormulaireNouveauMotDePasse } from "./formulaire";
 
 export const metadata: Metadata = {
-  title: { absolute: "Nouveau mot de passe — Espace membres" },
+  title: { absolute: "Nouveau mot de passe — Conciergerie F&T" },
   robots: { index: false },
 };
 
@@ -23,7 +23,7 @@ export default async function NouveauMotDePassePage() {
   return (
     <div className="flex flex-col gap-8">
       <TitreAuth
-        surtitre="Espace membres"
+        surtitre="Espace du Gérant"
         titre="Nouveau mot de passe"
         texte={user ? "Choisissez votre nouveau mot de passe. Vous serez connecté juste après." : undefined}
       />

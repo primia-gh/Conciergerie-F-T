@@ -16,7 +16,7 @@ export default function MotDePasseOubliePage() {
   return (
     <div className="flex flex-col gap-8">
       <TitreAuth
-        surtitre="Espace membres"
+        surtitre="Espace du Gérant"
         titre="Mot de passe oublié"
         texte="Indiquez l'adresse e-mail de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe."
       />
