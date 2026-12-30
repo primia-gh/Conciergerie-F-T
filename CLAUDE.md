@@ -288,6 +288,19 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > 2026-12-30** (contrôlé : la table, la colonne, une politique, quatre bornes, l'unicité, aucune table
 > sans règles d'accès). Pas essayé en ligne avec le compte du Gérant ; la démonstration `/demo` ne
 > montre pas cet écran.
+> **Import d'un relevé (2026-12-30, écrit et essayé sur le banc local, PAS en ligne)** :
+> `/admin/calendrier/import` (bouton « Importer un relevé » sur le Calendrier) : le Gérant dépose
+> le fichier CSV des réservations téléchargé depuis Airbnb ou Booking ; le site complète le nom du
+> voyageur, le nombre de personnes et le montant des séjours déjà connus (même logement, mêmes
+> dates). **Le format des fichiers n'est pas supposé** (aucun fichier réel n'a été fourni) : les
+> colonnes sont devinées à leur titre, français ou anglais, et le Gérant les confirme avant
+> l'aperçu. Le fichier est lu dans le navigateur, jamais envoyé ni gardé ; seul l'aperçu validé
+> part au serveur, qui recontrôle chaque valeur (`appliquerImport`, `src/server/gestion/import-releve.ts`).
+> Règles dans `src/lib/import-releve.ts` : rien n'est créé, une ligne sans séjour correspondant
+> est signalée ; un nom, un nombre ou un montant déjà saisi n'est jamais effacé ; un montant
+> différent n'est remplacé que si le Gérant coche la case ; date ambiguë (jour ou mois en premier)
+> signalée. Excel et PDF refusés avec une explication. Aucune modification de la base.
+> **Jamais essayé avec un vrai fichier Airbnb ou Booking.**
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

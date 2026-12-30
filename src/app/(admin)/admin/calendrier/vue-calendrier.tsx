@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Home, Link2, Share2, X } from "lucide-react";
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, FileUp, Home, Link2, Share2, X } from "lucide-react";
 import { EnTetePage, PAGE, TitreSection } from "@/components/espace/en-tete";
 import { EtatVide } from "@/components/espace/etat-vide";
 import { LIBELLE_CANAL, type Canal } from "@/lib/adapters/pms/types";
@@ -109,7 +109,18 @@ export function VueCalendrier({
       <EnTetePage
         surtitre="Réservations"
         titre="Calendrier"
-        actions={sources.length > 0 ? <BoutonSynchroniser derniereLecture={plusAncienne} /> : undefined}
+        actions={
+          <>
+            <Link
+              href="/admin/calendrier/import"
+              className="inline-flex h-11 items-center gap-2 rounded-sm border border-border bg-surface px-5 text-sm font-medium text-fg transition-colors hover:bg-bg-subtle"
+            >
+              <FileUp aria-hidden="true" className="h-4 w-4" />
+              Importer un relevé
+            </Link>
+            {sources.length > 0 && <BoutonSynchroniser derniereLecture={plusAncienne} />}
+          </>
+        }
       >
         Tous vos séjours Airbnb, Booking et directs sur une seule vue.
         {plusAncienne !== null && plusAncienne > 0 && <> Dernière lecture des plateformes : {ilYa(new Date(plusAncienne).toISOString())}.</>}
