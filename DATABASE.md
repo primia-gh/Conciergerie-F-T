@@ -193,7 +193,7 @@ Index : `(user_id, read_at)`.
 ## 2 bis. Agent IA (F&T et assistant du Gérant) — tables ajoutées
 
 Ajoutées **à côté** des tables de Conciergerie Premium ci-dessus, jamais à leur place. 16 tables,
-migrations `0015` à `0039`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
+migrations `0015` à `0041`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
 Contexte et décisions : `docs/cahier-des-charges-v2.md`, `DECISIONS.md`.
 
 **Nommage.** Noms en français, comme dans le cahier des charges. Seule exception : `message` du
@@ -259,6 +259,8 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0037` | `logement.jeton_calendrier` : clé du lien de calendrier publié par le site pour ce logement. **En production depuis le 2026-12-30.** |
 | `0038` | `logement.jeton_guide` et `proprietaire.jeton_acces` (clés aléatoires et renouvelables des liens `/guide/…` et `/proprietaire/…`, remplies d'office) ; `menage.annulation_auto` (mission annulée par le site et non par le Gérant). **En production depuis le 2026-12-30.** |
 | `0039` | Écrite à la main : fonction `emettre_document_facturation` (numéro et document dans la même transaction) ; chemin de recherche fixé sur `document_facturation_fige`. **En production depuis le 2026-12-30.** |
+| `0040` | Page de séjour : `reservation` gagne `jeton_sejour` (clé du lien, remplie d'office), `caution_statut`, et les réponses du voyageur (`arrivee_prevue`, `personnes_annoncees`, `message_voyageur`, `precheckin_le`). **Pas encore appliquée en production au 2026-12-30.** |
+| `0041` | Écrite à la main : bornes de ces colonnes (états de la caution, format de l'heure, 1 à 50 personnes, message de 600 caractères au plus). **Pas encore appliquée en production au 2026-12-30.** |
 
 `0015` à `0026` appliquées sur la dev et, depuis le 2026-09-24, sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.

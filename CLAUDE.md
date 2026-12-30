@@ -219,6 +219,19 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > dépasse plus de l'écran ; les petits boutons font 44 px de haut sur écran tactile (`button.tsx`,
 > taille `sm`). Mesuré sur un téléphone simulé, banc local : aucun débordement sur neuf écrans du
 > Gérant. Aucune modification de la base. Non vu en ligne sur un vrai téléphone.
+> **Page de séjour du voyageur (2026-12-30, écrite et essayée sur le banc local, PAS en ligne)** :
+> `/sejour/<jeton>`, un lien par réservation (`reservation.jeton_sejour`, renouvelable), sans
+> connexion. Elle s'ouvre trois jours avant l'arrivée (décision du Gérant) et se ferme le lendemain
+> du départ ; avant, seulement le logement, les dates et le formulaire d'arrivée (heure prévue,
+> personnes, un mot : `arrivee_prevue`, `personnes_annoncees`, `message_voyageur`,
+> `precheckin_le`). Adresse, livret et photos n'apparaissent qu'à l'ouverture, et seulement après
+> la caution notée « Reçue » quand le logement en prévoit une (`reservation.caution_statut`, noté à
+> la main dans le détail du séjour). Règles dans `src/lib/sejour.ts`, action publique
+> `src/server/gestion/sejour-public.ts`. Aucun code d'accès n'y figure (fiches masquées). Le
+> livret permanent `/guide/<jeton>` reste en place. **Migrations `0040` et `0041` à appliquer en
+> production avant de publier** : avec l'accord du Gérant. Suite prévue, dans l'ordre : messages
+> prêts à envoyer (il manque le texte des modèles du Gérant), puis import des relevés Airbnb et
+> Booking (il manque un fichier d'exemple de chaque).
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

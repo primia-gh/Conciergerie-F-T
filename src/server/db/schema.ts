@@ -592,6 +592,15 @@ export const reservation = pgTable(
     nomVoyageur: text("nom_voyageur"),
     note: text("note"),
     sourceId: uuid("source_id").references(() => calendrierSource.id, { onDelete: "set null" }),
+    /** Clé du lien de la page de séjour (/sejour/<jeton>) envoyée au voyageur : aléatoire, renouvelable. */
+    jetonSejour: text("jeton_sejour").notNull().unique().default(sql`replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')`),
+    /** Suivi de la caution, noté à la main par le Gérant : demandee, recue, rendue, retenue (vide : pas de caution suivie). */
+    cautionStatut: text("caution_statut"),
+    // Réponses du voyageur au formulaire d'arrivée de sa page de séjour.
+    arriveePrevue: text("arrivee_prevue"),
+    personnesAnnoncees: integer("personnes_annoncees"),
+    messageVoyageur: text("message_voyageur"),
+    precheckinLe: timestamp("precheckin_le", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

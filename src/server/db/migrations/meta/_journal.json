@@ -176,6 +176,13 @@
       "when": 1798635200149,
       "tag": "0038_gestion_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798647481697,
+      "tag": "0040_gestion_page_sejour",
+      "breakpoints": true
     }
   ]
 }

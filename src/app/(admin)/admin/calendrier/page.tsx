@@ -34,7 +34,7 @@ export default async function CalendrierPage({ searchParams }: PageProps<"/admin
       .returns<{ id: string; nom: string; statut: string; jeton_calendrier: string | null }[]>(),
     supabase
       .from("reservation")
-      .select("id, logement_id, canal, type, statut, date_arrivee, date_depart, nom_voyageur, nombre_personnes, montant, note")
+      .select("id, logement_id, canal, type, statut, date_arrivee, date_depart, nom_voyageur, nombre_personnes, montant, note, jeton_sejour, caution_statut, arrivee_prevue, personnes_annoncees, message_voyageur, precheckin_le")
       .neq("statut", "annulee")
       .not("date_arrivee", "is", null)
       .not("date_depart", "is", null)
@@ -50,6 +50,12 @@ export default async function CalendrierPage({ searchParams }: PageProps<"/admin
           statut: string;
           date_arrivee: string;
           date_depart: string;
+          jeton_sejour: string;
+          caution_statut: string | null;
+          arrivee_prevue: string | null;
+          personnes_annoncees: number | null;
+          message_voyageur: string | null;
+          precheckin_le: string | null;
           nom_voyageur: string | null;
           nombre_personnes: number | null;
           montant: string | null;
@@ -77,6 +83,12 @@ export default async function CalendrierPage({ searchParams }: PageProps<"/admin
     nombrePersonnes: r.nombre_personnes,
     montant: r.montant === null ? null : Number(r.montant),
     note: r.note,
+    jetonSejour: r.jeton_sejour,
+    cautionStatut: r.caution_statut,
+    arriveePrevue: r.arrivee_prevue,
+    personnesAnnoncees: r.personnes_annoncees,
+    messageVoyageur: r.message_voyageur,
+    precheckinLe: r.precheckin_le,
   })) satisfies Sejour[];
 
   return (

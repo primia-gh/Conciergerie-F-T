@@ -7,6 +7,7 @@ import { assertRole } from "@/server/auth/guards";
 import { ecrireAuJournal } from "@/lib/agent/journal";
 import { plateformeDuLien } from "@/lib/adapters/pms/ical";
 import { nombreDeNuits, aujourdhuiParis } from "@/lib/calendrier";
+import { LIBELLE_CAUTION, estStatutCaution } from "@/lib/sejour";
 import { mettreAJourMenages } from "./plan-menages";
 import { synchroniserCalendriers } from "./synchronisation";
 
@@ -253,5 +254,45 @@ export async function creerLienPublie(logementId: string): Promise<void> {
     .update({ jeton_calendrier: randomBytes(32).toString("hex"), updated_at: new Date().toISOString() })
     .eq("id", logementId);
   await ecrireAuJournal({ activite: "ft", type: "lien_calendrier_publie", entiteType: "logement", entiteId: logementId, decision: "Lien de calendrier publié créé ou renouvelé", auteur: "gerant" });
+  revalidatePath(PAGE);
+}
+
+/**
+ * Note où en est la caution d'un séjour (ou efface le suivi). C'est ce qui
+ * débloque, sur la page de séjour du voyageur, l'adresse et le livret quand le
+ * logement prévoit une caution.
+ */
+export async function noterCaution(reservationId: string, statut: string): Promise<void> {
+  await assertRole("admin");
+  if (!UUID.test(reservationId) || (statut !== "" && !estStatutCaution(statut))) return;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("reservation")
+    .update({ caution_statut: statut === "" ? null : statut, updated_at: new Date().toISOString() })
+    .eq("id", reservationId)
+    .eq("type", "reservation");
+  if (error) return;
+  await ecrireAuJournal({
+    activite: "ft",
+    type: "caution_sejour",
+    entiteType: "reservation",
+    entiteId: reservationId,
+    decision: estStatutCaution(statut) ? `Caution notée : ${LIBELLE_CAUTION[statut].toLowerCase()}` : "Suivi de la caution effacé",
+    auteur: "gerant",
+  });
+  revalidatePath(PAGE);
+}
+
+/** Renouvelle la clé de la page de séjour : le lien déjà envoyé au voyageur cesse aussitôt de fonctionner. */
+export async function renouvelerLienSejour(reservationId: string): Promise<void> {
+  await assertRole("admin");
+  if (!UUID.test(reservationId)) return;
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("reservation")
+    .update({ jeton_sejour: randomBytes(32).toString("hex"), updated_at: new Date().toISOString() })
+    .eq("id", reservationId);
+  if (error) return;
+  await ecrireAuJournal({ activite: "ft", type: "lien_renouvele", entiteType: "reservation", entiteId: reservationId, decision: "Lien de la page de séjour renouvelé", auteur: "gerant" });
   revalidatePath(PAGE);
 }

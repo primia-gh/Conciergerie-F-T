@@ -35,6 +35,7 @@ const PUBLIC_PATH_PREFIXES = [
   "/guide/",
   "/proprietaire/",
   "/demo", // démonstration : captures figées à données fictives (public/demo), sans base ni compte
+  "/sejour/", // page de séjour d'un voyageur (clé longue et aléatoire, contrôlée dans la page)
   "/equipe/", // lien personnel d'un prestataire (jeton long et aléatoire, contrôlé dans la page)
 ];
 

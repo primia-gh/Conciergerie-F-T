@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useCleFormulaire } from "@/hooks/cle-formulaire";
+import { LIBELLE_CAUTION, STATUTS_CAUTION } from "@/lib/sejour";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import {
   ajouterSource,
@@ -23,6 +24,8 @@ import {
   retirerSource,
   synchroniserMaintenant,
   type EtatFormulaire,
+  noterCaution,
+  renouvelerLienSejour,
 } from "@/server/gestion/calendrier";
 
 const initial: EtatFormulaire = { error: null };
@@ -515,5 +518,60 @@ export function BoutonLienPublie({
     >
       Renouveler
     </Button>
+  );
+}
+
+/** Suivi de la caution d'un séjour, noté à la main : enregistré dès qu'on change la liste. */
+export function ChoixCaution({ id, statut }: { id: string; statut: string | null }) {
+  const [enCours, demarrer] = useTransition();
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={`caution-${id}`}>Caution</Label>
+      <NativeSelect id={`caution-${id}`} defaultValue={statut ?? ""} disabled={enCours} onChange={(e) => demarrer(() => noterCaution(id, e.target.value))}>
+        <option value="">Pas de suivi</option>
+        {STATUTS_CAUTION.map((s) => (
+          <option key={s} value={s}>
+            {LIBELLE_CAUTION[s]}
+          </option>
+        ))}
+      </NativeSelect>
+      <p className="text-xs text-fg-muted">
+        Si le logement prévoit une caution, le voyageur ne voit l&apos;adresse et le livret qu&apos;une fois la caution notée « Reçue ».
+      </p>
+    </div>
+  );
+}
+
+/** Renouvelle le lien de la page de séjour, en deux clics : l'ancien lien cesse aussitôt de fonctionner. */
+export function BoutonRenouvelerSejour({ id }: { id: string }) {
+  const [enCours, demarrer] = useTransition();
+  const [demande, setDemande] = useState(false);
+  if (!demande) {
+    return (
+      <Button type="button" variant="ghost" size="sm" onClick={() => setDemande(true)}>
+        Renouveler le lien
+      </Button>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        disabled={enCours}
+        onClick={() =>
+          demarrer(async () => {
+            await renouvelerLienSejour(id);
+            setDemande(false);
+          })
+        }
+      >
+        {enCours ? "Renouvellement…" : "Oui, couper l'ancien lien"}
+      </Button>
+      <Button type="button" variant="ghost" size="sm" disabled={enCours} onClick={() => setDemande(false)}>
+        Annuler
+      </Button>
+    </span>
   );
 }

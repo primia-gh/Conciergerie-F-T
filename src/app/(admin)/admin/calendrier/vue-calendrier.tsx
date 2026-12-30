@@ -18,7 +18,7 @@ import {
 import { dateLongue, ilYa } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { CopierLien } from "../fiches/_components/copier-lien";
-import { BoutonAnnulerSejour, BoutonLienPublie, BoutonRetirerSource, BoutonSynchroniser, FormulaireReservation, FormulaireSejour, FormulaireSource } from "./actions-calendrier";
+import { BoutonAnnulerSejour, BoutonLienPublie, BoutonRenouvelerSejour, BoutonRetirerSource, ChoixCaution, BoutonSynchroniser, FormulaireReservation, FormulaireSejour, FormulaireSource } from "./actions-calendrier";
 
 export type LogementCalendrier = { id: string; nom: string; statut: string; /** Clé du lien de calendrier publié par le site, s'il existe. */ jetonCalendrier: string | null };
 export type SejourCalendrier = Sejour & {
@@ -26,6 +26,14 @@ export type SejourCalendrier = Sejour & {
   nombrePersonnes: number | null;
   montant: number | null;
   note: string | null;
+  /** Clé du lien de la page de séjour envoyée au voyageur. */
+  jetonSejour: string;
+  cautionStatut: string | null;
+  // Réponses du voyageur sur sa page de séjour.
+  arriveePrevue: string | null;
+  personnesAnnoncees: number | null;
+  messageVoyageur: string | null;
+  precheckinLe: string | null;
 };
 export type SourceCalendrier = {
   id: string;
@@ -325,6 +333,47 @@ export function VueCalendrier({
                   <h3 className="text-sm font-medium text-fg">{ouvert.montant === null ? "Compléter ce séjour" : "Voyageur et montant"}</h3>
                   <p className="mt-1 mb-4 text-xs text-fg-muted">Le montant sert aux revenus du pilotage et à la facturation. Une prochaine lecture des calendriers ne l&apos;efface pas.</p>
                   <FormulaireSejour key={ouvert.id} id={ouvert.id} nomVoyageur={ouvert.nomVoyageur} nombrePersonnes={ouvert.nombrePersonnes} montant={ouvert.montant} note={ouvert.note} />
+                </div>
+              )}
+              {ouvert.type === "reservation" && (
+                <div className="mt-5 border-t border-border pt-5">
+                  <h3 className="text-sm font-medium text-fg">Page de séjour du voyageur</h3>
+                  <p className="mt-1 mb-4 text-xs text-fg-muted">
+                    Un lien propre à ce séjour, à envoyer au voyageur. Il s&apos;ouvre trois jours avant l&apos;arrivée (adresse, livret, photos) et se ferme après le
+                    départ. Aucun code d&apos;accès n&apos;y figure.
+                  </p>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <CopierLien chemin={`/sejour/${ouvert.jetonSejour}`} label="Copier le lien du séjour" />
+                    <BoutonRenouvelerSejour id={ouvert.id} />
+                  </div>
+                  <div className="mt-5 grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <p className="text-sm text-fg-muted">Réponse du voyageur</p>
+                      {ouvert.precheckinLe ? (
+                        <dl className="mt-2 flex flex-col gap-1 text-sm text-fg">
+                          <div>
+                            <dt className="inline text-fg-muted">Arrivée prévue : </dt>
+                            <dd className="inline">{ouvert.arriveePrevue?.replace(":", " h ")}</dd>
+                          </div>
+                          <div>
+                            <dt className="inline text-fg-muted">Personnes annoncées : </dt>
+                            <dd className="inline">{ouvert.personnesAnnoncees}</dd>
+                          </div>
+                          {ouvert.messageVoyageur && (
+                            <div>
+                              <dt className="text-fg-muted">Son message :</dt>
+                              {/* Texte écrit par le voyageur : affiché tel quel, jamais interprété. */}
+                              <dd className="mt-1 whitespace-pre-wrap">{ouvert.messageVoyageur}</dd>
+                            </div>
+                          )}
+                          <div className="text-xs text-fg-muted">Reçu le {dateLongue(ouvert.precheckinLe)}</div>
+                        </dl>
+                      ) : (
+                        <p className="mt-2 text-sm text-fg">Pas encore de réponse.</p>
+                      )}
+                    </div>
+                    <ChoixCaution key={`${ouvert.id}-${ouvert.cautionStatut ?? ""}`} id={ouvert.id} statut={ouvert.cautionStatut} />
+                  </div>
                 </div>
               )}
               <div className="mt-5">
