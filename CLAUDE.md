@@ -215,6 +215,10 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > comptées comme des réservations (Booking ne les distingue pas). Reste de l'audit : protection des
 > mots de passe compromis à activer dans Supabase, débordement de la liste des logements sur
 > téléphone, boutons de 36 px, pages légales, puis les manques du cahier de septembre.
+> **Téléphone (2026-12-30, sur la branche de travail, PAS en ligne)** : la liste des logements ne
+> dépasse plus de l'écran ; les petits boutons font 44 px de haut sur écran tactile (`button.tsx`,
+> taille `sm`). Mesuré sur un téléphone simulé, banc local : aucun débordement sur neuf écrans du
+> Gérant. À publier sur `master` avec l'accord du Gérant (aucune modification de la base).
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

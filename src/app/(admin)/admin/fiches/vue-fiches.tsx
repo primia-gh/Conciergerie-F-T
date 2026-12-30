@@ -113,7 +113,7 @@ export function VueFiches({
               const actif = l.statut === "actif";
               const proprietaire = Array.isArray(l.proprietaire) ? l.proprietaire[0] : l.proprietaire;
               return (
-                <li key={l.id}>
+                <li key={l.id} className="min-w-0">
                   <Link href={`/admin/fiches/ft/logements/${l.id}`} className={cn(carteLien, "h-full")}>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-x-3 gap-y-1">

@@ -23,7 +23,7 @@ export function FormulaireConnexion({ suite }: { suite: string }) {
       <ChampMotDePasse id="password" name="password" label="Mot de passe" autoComplete="current-password" />
       <Link
         href="/mot-de-passe-oublie"
-        className="-mt-2 self-end text-sm text-fg-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
+        className="-my-2 flex min-h-11 items-center self-end text-sm text-fg-muted underline-offset-4 transition-colors hover:text-fg hover:underline"
       >
         Mot de passe oublié ?
       </Link>

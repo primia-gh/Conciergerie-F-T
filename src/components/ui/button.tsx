@@ -14,7 +14,8 @@ const buttonVariants = cva(
         danger: "bg-danger text-danger-fg hover:opacity-90",
       },
       size: {
-        sm: "h-9 px-3.5 text-sm",
+        // Compact à la souris ; 44 px de haut sur un écran tactile, pour le doigt.
+        sm: "h-9 px-3.5 text-sm [@media(pointer:coarse)]:h-11",
         md: "h-11 px-5 text-sm",
         lg: "h-12 px-6 text-base",
       },
