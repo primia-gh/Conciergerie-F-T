@@ -286,9 +286,8 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > tâche arrête les créations sans toucher aux missions déjà créées ; modifier une tâche ne
 > modifie pas ces missions. **Migrations `0046` et `0047` appliquées à `concierge-app-prod` le
 > 2026-12-30** (contrôlé : la table, la colonne, une politique, quatre bornes, l'unicité, aucune table
-> sans règles d'accès). Pas essayé en ligne avec le compte du Gérant ; la démonstration `/demo` ne
-> montre pas cet écran.
-> **Import d'un relevé (2026-12-30, écrit et essayé sur le banc local, PAS en ligne)** :
+> sans règles d'accès). Pas essayé en ligne avec le compte du Gérant.
+> **Import d'un relevé (2026-12-30, essayé sur le banc local, puis publié avec l'accord du Gérant)** :
 > `/admin/calendrier/import` (bouton « Importer un relevé » sur le Calendrier) : le Gérant dépose
 > le fichier CSV des réservations téléchargé depuis Airbnb ou Booking ; le site complète le nom du
 > voyageur, le nombre de personnes et le montant des séjours déjà connus (même logement, mêmes
@@ -301,8 +300,9 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > différent n'est remplacé que si le Gérant coche la case ; date ambiguë (jour ou mois en premier)
 > signalée. Excel et PDF refusés avec une explication. Aucune modification de la base.
 > **Jamais essayé avec un vrai fichier Airbnb ou Booking.**
-> **Démonstration refaite (2026-12-30, PAS en ligne)** : 21 écrans, avec les tâches récurrentes et
-> l'import d'un relevé (`donnees-demo.sql` crée trois tâches d'exemple).
+> **Démonstration refaite (2026-12-30, publiée le jour même avec l'accord du Gérant)** : 21 écrans, avec les tâches récurrentes et
+> l'import d'un relevé (`donnees-demo.sql` crée trois tâches d'exemple). En ligne, vérifié seulement
+> que la page de la démonstration liste les 21 écrans ; l'import n'a pas été essayé avec le compte du Gérant.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit
