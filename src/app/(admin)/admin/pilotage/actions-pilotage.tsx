@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useCleFormulaire } from "@/hooks/cle-formulaire";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import { SOURCES_AVIS } from "@/lib/pilotage";
 import { ajouterAvis, supprimerAvis, type EtatFormulaire } from "@/server/gestion/pilotage";
@@ -15,8 +16,9 @@ const initial: EtatFormulaire = { error: null };
 /** Saisie d'un avis de voyageur. */
 export function FormulaireAvis({ logements, aujourdhui }: { logements: { id: string; nom: string }[]; aujourdhui: string }) {
   const [etat, action, enCours] = useActionState(ajouterAvis, initial);
+  const cleFormulaire = useCleFormulaire(etat);
   return (
-    <form key={etat.success ?? "saisie"} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="avis-logement">Logement</Label>

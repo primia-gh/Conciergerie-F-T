@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ChampPhotos } from "@/components/gestion/champ-photos";
+import { useCleFormulaire } from "@/hooks/cle-formulaire";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import { GRAVITES, TYPES_INCIDENT, type StatutIncident } from "@/lib/incidents";
 import { changerStatutIncident, declarerIncident, planifierIntervention, suivreIncident, type EtatFormulaire } from "@/server/gestion/incidents";
@@ -46,8 +47,9 @@ function ChoixGravite({ id, valeur, disabled }: { id: string; valeur?: string | 
 /** Déclaration d'un incident, avec photos. */
 export function FormulaireIncident({ logements }: { logements: Choix[] }) {
   const [etat, action, enCours] = useActionState(declarerIncident, initial);
+  const cleFormulaire = useCleFormulaire(etat);
   return (
-    <form key={etat.success ?? "saisie"} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-3">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="incident-logement">Logement</Label>
@@ -123,8 +125,9 @@ export function BoutonsStatut({ id, statut }: { id: string; statut: string }) {
 /** Gravité, coûts et photos supplémentaires. */
 export function FormulaireSuivi({ id, gravite, coutEstime, coutReel }: { id: string; gravite: string | null; coutEstime: number | null; coutReel: number | null }) {
   const [etat, action, enCours] = useActionState(suivreIncident.bind(null, id), initial);
+  const cleFormulaire = useCleFormulaire(etat);
   return (
-    <form key={etat.success ?? "saisie"} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-3">
         <ChoixGravite id={`gravite-${id}`} valeur={gravite} disabled={enCours} />
         <div className="flex flex-col gap-1.5">
@@ -148,8 +151,9 @@ export function FormulaireSuivi({ id, gravite, coutEstime, coutReel }: { id: str
 /** Envoie un prestataire : crée une intervention dans les missions. */
 export function FormulaireIntervention({ id, prestataires }: { id: string; prestataires: Choix[] }) {
   const [etat, action, enCours] = useActionState(planifierIntervention.bind(null, id), initial);
+  const cleFormulaire = useCleFormulaire(etat);
   return (
-    <form key={etat.success ?? "saisie"} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`date-${id}`}>Date de l&apos;intervention</Label>

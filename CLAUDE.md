@@ -151,7 +151,19 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > mentions obligatoires et conditions de paiement, adresse des propriétaires sur les factures
 > (seule la ville est connue), absence d'avoir, statut du relevé de missions (ce n'est pas une
 > facture du prestataire). **Migrations `0035` et `0036` à appliquer**, après `0027` à `0034`.
-> Les cinq lots de l'outil de gestion sont écrits ; aucun n'a tourné avec une base.
+> **Les cinq lots ont été essayés le 2026-12-30 sur un banc d'essai local** (`test/essai-local/`,
+> lire son README) : Postgres ordinaire, les 37 migrations appliquées dans l'ordre sans erreur,
+> audits rejoués (`rls-audit.sql` : 23 tables OK ; `journal-immuable.sql` ; nouveau
+> `gestion-regles.sql` : 15 règles OK), puis le site piloté dans un navigateur de bout en bout :
+> logement, tarifs, photo, prestataire, réservations, refus de chevauchement, calendrier, ménage
+> créé seul, page du prestataire sur téléphone (confirmer, terminer avec photo et signalement),
+> incident ouvert seul, pilotage, avis, stocks, relevés et facture numérotés. Trois défauts trouvés
+> et corrigés (formulaire non vidé au deuxième envoi, retard de plus de sept jours invisible,
+> confirmation masquée après la saisie d'un montant). **Non couvert par ce banc** : la vraie
+> connexion Supabase, le vrai dépôt de photos, la lecture d'un vrai lien Airbnb ou Booking, et
+> l'application des migrations sur la production (toujours à faire avec le Gérant). La base de dev
+> Supabase ne peut pas être réactivée : deux projets gratuits sont déjà actifs
+> (`concierge-app-prod` et `najarena`).
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

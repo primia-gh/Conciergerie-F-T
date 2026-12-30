@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Banc d'essai local : petits scripts Node autonomes, hors du site.
+    "test/essai-local/**",
   ]),
 ]);
 

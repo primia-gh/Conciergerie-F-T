@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useCleFormulaire } from "@/hooks/cle-formulaire";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import { CATEGORIES_STOCK } from "@/lib/pilotage";
 import { ajouterArticle, ajusterStock, changerSeuil, supprimerArticle, type EtatFormulaire } from "@/server/gestion/pilotage";
@@ -71,8 +72,9 @@ export function ReglageArticle({ id, nom, quantite, seuil }: { id: string; nom: 
 /** Ajout d'un article. */
 export function FormulaireArticle({ logements }: { logements: { id: string; nom: string }[] }) {
   const [etat, action, enCours] = useActionState(ajouterArticle, initial);
+  const cleFormulaire = useCleFormulaire(etat);
   return (
-    <form key={etat.success ?? "saisie"} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="article-nom">Article</Label>

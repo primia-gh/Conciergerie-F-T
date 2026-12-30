@@ -19,12 +19,18 @@ export type BilanSynchronisation = { sources: number; lues: number; enErreur: nu
  */
 async function telecharger(url: string): Promise<string> {
   if (!plateformeDuLien(url)) throw new Error("Lien refusé : seuls les liens https d'Airbnb et de Booking sont acceptés.");
-  const reponse = await fetch(url, {
-    redirect: "error",
-    cache: "no-store",
-    signal: AbortSignal.timeout(DELAI_MS),
-    headers: { accept: "text/calendar, text/plain;q=0.8" },
-  });
+  let reponse: Response;
+  try {
+    reponse = await fetch(url, {
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(DELAI_MS),
+      headers: { accept: "text/calendar, text/plain;q=0.8" },
+    });
+  } catch {
+    // Panne de réseau, délai dépassé ou redirection refusée : le détail technique n'aide pas le Gérant.
+    throw new Error("La plateforme n'a pas répondu. Vérifiez le lien, ou réessayez plus tard.");
+  }
   if (!reponse.ok) throw new Error(`La plateforme a répondu ${reponse.status}.`);
   const texte = await reponse.text();
   if (texte.length > TAILLE_MAX) throw new Error("Calendrier trop volumineux.");

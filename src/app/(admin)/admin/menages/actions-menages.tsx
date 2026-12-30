@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useCleFormulaire } from "@/hooks/cle-formulaire";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import type { StatutMission } from "@/lib/menages";
 import {
@@ -157,8 +158,9 @@ export function FormulaireMission({ id, montant, note }: { id: string; montant: 
 /** Ajout d'un ménage hors séjour ou d'une intervention. */
 export function FormulaireNouvelleMission({ logements, prestataires }: { logements: Choix[]; prestataires: Choix[] }) {
   const [etat, action, enCours] = useActionState(creerMission, initial);
+  const cleFormulaire = useCleFormulaire(etat);
   return (
-    <form key={etat.success ?? "saisie"} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="mission-type">Nature</Label>
@@ -217,10 +219,11 @@ export function FormulaireNouvelleMission({ logements, prestataires }: { logemen
 /** Ajout ou modification d'un prestataire. */
 export function FormulairePrestataire({ prestataire }: { prestataire?: PrestataireMenage }) {
   const [etat, action, enCours] = useActionState(enregistrerPrestataire, initial);
+  const cleFormulaire = useCleFormulaire(etat);
   const p = prestataire;
   const cle = p?.id ?? "nouveau";
   return (
-    <form key={p ? cle : (etat.success ?? "saisie")} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form key={p ? cle : cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       {p && <input type="hidden" name="id" value={p.id} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">

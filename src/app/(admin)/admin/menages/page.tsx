@@ -17,7 +17,14 @@ export default async function MenagesPage() {
   const [{ data: logements }, { data: prestataires }, { data: missions }, { data: reservations }] = await Promise.all([
     supabase.from("logement").select("id, nom, prestataire_menage_id").order("nom").returns<{ id: string; nom: string; prestataire_menage_id: string | null }[]>(),
     supabase.from("prestataire").select(COLONNES_PRESTATAIRE).order("nom").returns<LignePrestataire[]>(),
-    supabase.from("menage").select(COLONNES_MISSION).gte("date", depuis).lte("date", jusqua).order("date").returns<LigneMission[]>(),
+    // Les missions de la période, plus toute mission plus ancienne restée ouverte :
+    // un retard ne doit jamais disparaître de l'écran.
+    supabase
+      .from("menage")
+      .select(COLONNES_MISSION)
+      .or(`and(date.gte.${depuis},date.lte.${jusqua}),and(date.lt.${depuis},statut.in.(planifie,confirme))`)
+      .order("date")
+      .returns<LigneMission[]>(),
     // Séjours qui arrivent ou partent dans la période : rotations du jour et « arrivée le même jour ».
     supabase
       .from("reservation")

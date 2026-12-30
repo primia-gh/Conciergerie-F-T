@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ChampPhotos } from "@/components/gestion/champ-photos";
+import { useCleFormulaire } from "@/hooks/cle-formulaire";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import { ajouterPhotosLogement, modifierLogement, type EtatFormulaire } from "@/server/gestion/logements";
 
@@ -104,8 +105,9 @@ export function FormulaireLogement({
 /** Ajout de photos au logement. */
 export function FormulairePhotosLogement({ logementId }: { logementId: string }) {
   const [etat, action, enCours] = useActionState(ajouterPhotosLogement.bind(null, logementId), initial);
+  const cleFormulaire = useCleFormulaire(etat);
   return (
-    <form key={etat.success ?? "saisie"} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
+    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-5">
       <ChampPhotos id={`photos-${logementId}`} libelle="Ajouter des photos" aide="JPEG, PNG ou WebP. Elles sont réduites avant l'envoi." disabled={enCours} />
       <Message etat={etat} />
       <Button type="submit" variant="secondary" disabled={enCours} className="self-start">

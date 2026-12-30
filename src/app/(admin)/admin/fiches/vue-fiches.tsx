@@ -76,9 +76,6 @@ export function VueFiches({
         <a href="#logements" className="inline-flex min-h-11 items-center text-accent hover:underline">
           Logements
         </a>
-        <a href="#fiches-premium" className="inline-flex min-h-11 items-center text-accent hover:underline">
-          Premium
-        </a>
       </nav>
 
       <section id="fiches-ft" aria-labelledby="titre-ft" className="mt-8 scroll-mt-24">
