@@ -171,7 +171,7 @@ export function FormulaireEstimation() {
         type="submit"
         disabled={enCours}
         aria-busy={enCours}
-        className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-8 text-base font-bold text-brand-fg transition-colors hover:bg-[#e6dccb] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-70"
+        className="group inline-flex min-h-14 items-center justify-center gap-3 rounded-full bg-brand px-8 text-base font-bold text-brand-fg transition-colors hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand disabled:cursor-wait disabled:opacity-70"
       >
         {enCours ? "Envoi…" : "Recevoir mon estimation"}
         {!enCours && (

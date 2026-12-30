@@ -446,3 +446,206 @@ body:has(.theme-premium) {
     translate: none;
   }
 }
+
+/*
+ * ─── « Encre & cuivre » (piste D, choix du Gérant du 2026-12-30) ───
+ * Accueil unique : encre presque noire, cuivre comme seule couleur forte,
+ * sections claires couleur pierre. Polices Inter Tight (titres), Inter (texte),
+ * Instrument Serif italique (mots mis en valeur, classe `.cu-serif`).
+ * `.theme-ft:has(.accueil-cuivre)` : l'en-tête et le pied de page communs
+ * (layout `(site)`) prennent ce thème dès que la page affichée est l'accueil ;
+ * les autres pages F&T gardent « Nuit en forêt » en attendant leur refonte.
+ * Contrastes du texte vérifiés ≥ 4,5 (cuivre #ec8248 sur encre, #a8450f sur pierre,
+ * blanc sur bouton #b94f18).
+ */
+.theme-cuivre,
+.theme-ft:has(.accueil-cuivre) {
+  --color-bg: #0d1411;
+  --color-bg-subtle: #121b17;
+  --color-surface: #17221d;
+  --color-surface-raised: #1e2b25;
+  --color-fg: #f6f3ee;
+  --color-fg-muted: #b4bbb5;
+  --color-fg-faint: #8f9891;
+  --color-border: #26332c;
+  --color-filet: rgb(236 130 72 / 0.4);
+  --color-accent: #ec8248;
+  --color-accent-hover: #f39a68;
+  --color-accent-fg: #0d1411;
+  --color-brand: #b94f18;
+  --color-brand-fg: #ffffff;
+  --color-inverse-bg: #f6f3ee;
+  --color-inverse-fg: #101613;
+  --font-body: var(--font-inter);
+  --font-heading: var(--font-inter-tight);
+  color-scheme: dark;
+}
+.theme-cuivre-clair {
+  --color-bg: #f6f3ee;
+  --color-bg-subtle: #efeae1;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-fg: #101613;
+  --color-fg-muted: #505853;
+  --color-fg-faint: #606863;
+  --color-border: #e3dcd0;
+  --color-filet: rgb(168 69 15 / 0.35);
+  --color-accent: #a8450f;
+  --color-accent-hover: #8c390c;
+  --color-accent-fg: #ffffff;
+  --color-inverse-bg: #0d1411;
+  --color-inverse-fg: #f6f3ee;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  color-scheme: light;
+}
+.theme-ft:has(.accueil-cuivre) {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+body:has(.accueil-cuivre) {
+  background: #0d1411;
+}
+.cu-serif {
+  font-family: var(--font-instrument), serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* En-tête posé sur la photo d'ouverture. */
+.theme-ft:has(.accueil-cuivre) .ft-entete {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 30;
+  border-color: transparent;
+}
+
+/* Boutons. */
+.cu-bouton {
+  background: var(--color-brand);
+  color: var(--color-brand-fg);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 14px 30px -12px rgb(185 79 24 / 0.8);
+  transition:
+    translate 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s ease,
+    background-color 0.2s ease;
+}
+.cu-bouton:hover {
+  background: #a74511;
+  translate: 0 -2px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 22px 40px -14px rgb(185 79 24 / 0.9);
+}
+.cu-bouton-verre {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.22);
+  backdrop-filter: blur(10px);
+  transition: background-color 0.2s ease;
+}
+.cu-bouton-verre:hover {
+  background: rgb(255 255 255 / 0.16);
+}
+
+/* Cartes : relief discret, se soulèvent et s'éclairent sous le pointeur (Projecteur). */
+.cu-carte {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow:
+    0 1px 2px rgb(16 22 19 / 0.05),
+    0 20px 40px -28px rgb(16 22 19 / 0.35);
+  transition:
+    translate 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s ease,
+    border-color 0.4s ease;
+}
+.cu-carte::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(340px circle at var(--px, 50%) var(--py, 0%), rgb(194 85 28 / 0.14), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.cu-carte:hover {
+  translate: 0 -6px;
+  border-color: var(--color-filet);
+  box-shadow:
+    0 1px 2px rgb(16 22 19 / 0.05),
+    0 36px 60px -30px rgb(16 22 19 / 0.5);
+}
+.cu-carte:hover::before {
+  opacity: 1;
+}
+
+/* Tableau « calendrier » : barres de séjour et pastilles de ménage. */
+.cu-tableau {
+  box-shadow:
+    0 2px 4px rgb(16 22 19 / 0.04),
+    0 50px 90px -40px rgb(16 22 19 / 0.5);
+}
+.cu-sejour {
+  transform-origin: left center;
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.35);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.accueil-cuivre) {
+    scroll-behavior: smooth;
+  }
+  /* Les séjours se dessinent de gauche à droite, puis les ménages apparaissent. */
+  .apparition-active .cu-tableau .cu-sejour {
+    transform: scaleX(0);
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition-delay: var(--d, 0s);
+  }
+  .apparition-active .cu-tableau .cu-menage {
+    scale: 0;
+    transition: scale 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+    transition-delay: calc(var(--d, 0s) + 0.7s);
+  }
+  .apparition-active .cu-tableau.est-visible .cu-sejour {
+    transform: none;
+  }
+  .apparition-active .cu-tableau.est-visible .cu-menage {
+    scale: 1;
+  }
+  /* Photo d'ouverture : léger zoom arrière au chargement. */
+  .cu-photo {
+    animation: cu-photo 2.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  @keyframes cu-photo {
+    from {
+      transform: scale(1.12);
+    }
+  }
+  /* Barres des petits graphiques qui « respirent ». */
+  .cu-barre {
+    transform-origin: bottom;
+    animation: cu-barre 3.2s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+  @keyframes cu-barre {
+    to {
+      transform: scaleY(0.72);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cu-bouton,
+  .cu-carte {
+    transition: none;
+  }
+  .cu-bouton:hover,
+  .cu-carte:hover {
+    translate: none;
+  }
+}

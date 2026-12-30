@@ -80,14 +80,20 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > ménage. Un seul site, une seule page d'accueil (`/`, fichier `src/app/(ft)/(site)/page.tsx`).
 > **Conciergerie Premium est retirée des pages publiques** : `/premium…` et `/location` redirigent
 > vers `/` (`next.config.ts`, redirections temporaires) ; le code Premium et les espaces connectés
-> sont conservés (retirer le bloc `redirects` suffit à revenir en arrière). Non tranché : sort de
-> `/signup`, des espaces client/concierge/partenaire et des écrans Premium de l'admin. Les pages
-> publiques sont à refaire entièrement (le Gérant veut un rendu « plus pro », animé, aux couleurs
-> plus prononcées) ; le style n'est pas encore choisi. Le reste de cette section décrit l'état
-> d'avant ce changement.
-
-Mis à jour le 2026-09-26 (lots A, B, C1, C2 et D). Branche `v2-assistant-gerant` **fusionnée dans `master` et en ligne**
-(étapes 1 et 2 de `docs/instructions-claude-code-2026-09.md`). On travaille désormais sur `master`.
+> sont conservés (retirer le bloc `redirects` suffit à revenir en arrière). **Le reste de Premium est
+> fermé de la même façon** : `/signup` → `/login` ; `/client`, `/concierge`, `/partner` → `/account`
+> (`dashboardPathForRole` aussi) ; `/admin/requests`, `/admin/partners`, `/admin/forfaits` →
+> tableau de bord ; menu, tableau de bord et fiches du Gérant sans Premium. Non fait : la boîte de
+> réception et les règles gardent l'activité `premium` en base, et la connexion reste en « Marine & or ».
+> **Style choisi : piste D « Encre & cuivre »** (encre #0d1411, cuivre #b94f18, pierre #f6f3ee ; Inter
+> Tight, Inter, Instrument Serif italique ; thèmes `.theme-cuivre` et `.theme-cuivre-clair` dans
+> `globals.css`). L'accueil est fait dans ce style : grande photo, calendrier d'exemple animé,
+> chiffres, services, « Au quotidien », déroulé, questions, formulaire d'estimation. Tout son contenu
+> vient de la fiche offre validée ; photos d'ambiance libres de droits (`components/ft/photos.ts`).
+> **Reste** : `/proprietaires`, connexion, 404 et espace du Gérant au nouveau style ; contact et
+> mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
+> Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit
+> l'état d'avant ce changement.
 
 - **Étape 3a et refonte visuelle faites (2026-09-25)** : `/` = page de choix, `/premium` = accueil
   Premium en « Marine & or » avec photos libres de droits, `/location` = première page F&T en « Nuit
