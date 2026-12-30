@@ -1,6 +1,12 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, useTransition } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { RefreshCw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +18,7 @@ import {
   ajouterSource,
   annulerReservationDirecte,
   completerSejour,
+  creerLienPublie,
   creerReservationDirecte,
   retirerSource,
   synchroniserMaintenant,
@@ -24,14 +31,20 @@ type Logement = { id: string; nom: string };
 function Message({ etat }: { etat: EtatFormulaire }) {
   if (etat.error) {
     return (
-      <p role="alert" className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">
+      <p
+        role="alert"
+        className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger"
+      >
         {etat.error}
       </p>
     );
   }
   if (etat.success) {
     return (
-      <p role="status" className="rounded-md border border-success/40 bg-success/10 px-3 py-2 text-sm text-success">
+      <p
+        role="status"
+        className="rounded-md border border-success/40 bg-success/10 px-3 py-2 text-sm text-success"
+      >
         {etat.success}
       </p>
     );
@@ -46,15 +59,21 @@ function Message({ etat }: { etat: EtatFormulaire }) {
  */
 const DEMI_HEURE_MS = 30 * 60 * 1000;
 
-export function BoutonSynchroniser({ derniereLecture }: { derniereLecture: number | null }) {
+export function BoutonSynchroniser({
+  derniereLecture,
+}: {
+  derniereLecture: number | null;
+}) {
   const [etat, setEtat] = useState<EtatFormulaire>(initial);
   const [enCours, demarrer] = useTransition();
   const dejaLance = useRef(false);
 
-  const lancer = () => demarrer(async () => setEtat(await synchroniserMaintenant()));
+  const lancer = () =>
+    demarrer(async () => setEtat(await synchroniserMaintenant()));
 
   useEffect(() => {
-    const perime = derniereLecture !== null && Date.now() - derniereLecture > DEMI_HEURE_MS;
+    const perime =
+      derniereLecture !== null && Date.now() - derniereLecture > DEMI_HEURE_MS;
     if (perime && !dejaLance.current) {
       dejaLance.current = true;
       demarrer(async () => setEtat(await synchroniserMaintenant()));
@@ -63,8 +82,17 @@ export function BoutonSynchroniser({ derniereLecture }: { derniereLecture: numbe
 
   return (
     <div className="flex flex-col items-start gap-2 sm:items-end">
-      <Button type="button" variant="secondary" onClick={lancer} disabled={enCours} aria-busy={enCours}>
-        <RefreshCw aria-hidden="true" className={`h-4 w-4 ${enCours ? "animate-spin motion-reduce:animate-none" : ""}`} />
+      <Button
+        type="button"
+        variant="secondary"
+        onClick={lancer}
+        disabled={enCours}
+        aria-busy={enCours}
+      >
+        <RefreshCw
+          aria-hidden="true"
+          className={`h-4 w-4 ${enCours ? "animate-spin motion-reduce:animate-none" : ""}`}
+        />
         {enCours ? "Lecture en cours…" : "Synchroniser"}
       </Button>
       <Message etat={etat} />
@@ -73,13 +101,26 @@ export function BoutonSynchroniser({ derniereLecture }: { derniereLecture: numbe
 }
 
 /** Saisie d'une réservation directe ou de dates fermées. */
-export function FormulaireReservation({ logements, aujourdhui }: { logements: Logement[]; aujourdhui: string }) {
-  const [etat, action, enCours] = useActionState(creerReservationDirecte, initial);
+export function FormulaireReservation({
+  logements,
+  aujourdhui,
+}: {
+  logements: Logement[];
+  aujourdhui: string;
+}) {
+  const [etat, action, enCours] = useActionState(
+    creerReservationDirecte,
+    initial,
+  );
   const cleFormulaire = useCleFormulaire(etat);
   const [type, setType] = useState<"reservation" | "blocage">("reservation");
 
   return (
-    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form
+      key={cleFormulaire}
+      onSubmit={envoyerSansVider(action)}
+      className="flex flex-col gap-4"
+    >
       <fieldset className="flex flex-wrap gap-2" disabled={enCours}>
         <legend className="sr-only">Nature</legend>
         {(
@@ -92,14 +133,27 @@ export function FormulaireReservation({ logements, aujourdhui }: { logements: Lo
             key={valeur}
             className="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-border px-4 text-sm has-checked:border-accent has-checked:bg-accent/10"
           >
-            <input type="radio" name="type" value={valeur} checked={type === valeur} onChange={() => setType(valeur)} className="accent-[var(--color-accent)]" />
+            <input
+              type="radio"
+              name="type"
+              value={valeur}
+              checked={type === valeur}
+              onChange={() => setType(valeur)}
+              className="accent-[var(--color-accent)]"
+            />
             {libelle}
           </label>
         ))}
       </fieldset>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="resa-logement">Logement</Label>
-        <NativeSelect id="resa-logement" name="logementId" required defaultValue="" disabled={enCours}>
+        <NativeSelect
+          id="resa-logement"
+          name="logementId"
+          required
+          defaultValue=""
+          disabled={enCours}
+        >
           <option value="" disabled>
             Choisir…
           </option>
@@ -112,28 +166,69 @@ export function FormulaireReservation({ logements, aujourdhui }: { logements: Lo
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="resa-arrivee">{type === "blocage" ? "Du" : "Arrivée"}</Label>
-          <Input id="resa-arrivee" name="dateArrivee" type="date" required min={aujourdhui.slice(0, 4) + "-01-01"} disabled={enCours} />
+          <Label htmlFor="resa-arrivee">
+            {type === "blocage" ? "Du" : "Arrivée"}
+          </Label>
+          <Input
+            id="resa-arrivee"
+            name="dateArrivee"
+            type="date"
+            required
+            min={aujourdhui.slice(0, 4) + "-01-01"}
+            disabled={enCours}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="resa-depart">{type === "blocage" ? "Au (jour de réouverture)" : "Départ"}</Label>
-          <Input id="resa-depart" name="dateDepart" type="date" required disabled={enCours} />
+          <Label htmlFor="resa-depart">
+            {type === "blocage" ? "Au (jour de réouverture)" : "Départ"}
+          </Label>
+          <Input
+            id="resa-depart"
+            name="dateDepart"
+            type="date"
+            required
+            disabled={enCours}
+          />
         </div>
       </div>
       {type === "reservation" && (
         <>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="resa-nom">Nom du voyageur</Label>
-            <Input id="resa-nom" name="nomVoyageur" required maxLength={120} autoComplete="off" disabled={enCours} />
+            <Input
+              id="resa-nom"
+              name="nomVoyageur"
+              required
+              maxLength={120}
+              autoComplete="off"
+              disabled={enCours}
+            />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="resa-personnes">Nombre de personnes (facultatif)</Label>
-              <Input id="resa-personnes" name="nombrePersonnes" type="number" min={1} max={50} disabled={enCours} />
+              <Label htmlFor="resa-personnes">
+                Nombre de personnes (facultatif)
+              </Label>
+              <Input
+                id="resa-personnes"
+                name="nombrePersonnes"
+                type="number"
+                min={1}
+                max={50}
+                disabled={enCours}
+              />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="resa-montant">Montant du séjour, en € (facultatif)</Label>
-              <Input id="resa-montant" name="montant" inputMode="decimal" pattern="[0-9]+([.,][0-9]{1,2})?" disabled={enCours} />
+              <Label htmlFor="resa-montant">
+                Montant du séjour, en € (facultatif)
+              </Label>
+              <Input
+                id="resa-montant"
+                name="montant"
+                inputMode="decimal"
+                pattern="[0-9]+([.,][0-9]{1,2})?"
+                disabled={enCours}
+              />
             </div>
           </div>
         </>
@@ -144,7 +239,11 @@ export function FormulaireReservation({ logements, aujourdhui }: { logements: Lo
       </div>
       <Message etat={etat} />
       <Button type="submit" disabled={enCours} className="self-start">
-        {enCours ? "Enregistrement…" : type === "blocage" ? "Fermer ces dates" : "Enregistrer le séjour"}
+        {enCours
+          ? "Enregistrement…"
+          : type === "blocage"
+            ? "Fermer ces dates"
+            : "Enregistrer le séjour"}
       </Button>
     </form>
   );
@@ -156,10 +255,20 @@ export function FormulaireSource({ logements }: { logements: Logement[] }) {
   const cleFormulaire = useCleFormulaire(etat);
 
   return (
-    <form key={cleFormulaire} onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+    <form
+      key={cleFormulaire}
+      onSubmit={envoyerSansVider(action)}
+      className="flex flex-col gap-4"
+    >
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="source-logement">Logement</Label>
-        <NativeSelect id="source-logement" name="logementId" required defaultValue="" disabled={enCours}>
+        <NativeSelect
+          id="source-logement"
+          name="logementId"
+          required
+          defaultValue=""
+          disabled={enCours}
+        >
           <option value="" disabled>
             Choisir…
           </option>
@@ -171,8 +280,19 @@ export function FormulaireSource({ logements }: { logements: Logement[] }) {
         </NativeSelect>
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="source-url">Lien d&apos;export du calendrier (Airbnb ou Booking)</Label>
-        <Input id="source-url" name="url" type="url" required maxLength={2000} placeholder="https://www.airbnb.fr/calendar/ical/…" autoComplete="off" disabled={enCours} />
+        <Label htmlFor="source-url">
+          Lien d&apos;export du calendrier (Airbnb ou Booking)
+        </Label>
+        <Input
+          id="source-url"
+          name="url"
+          type="url"
+          required
+          maxLength={2000}
+          placeholder="https://www.airbnb.fr/calendar/ical/…"
+          autoComplete="off"
+          disabled={enCours}
+        />
       </div>
       <Message etat={etat} />
       <Button type="submit" disabled={enCours} className="self-start">
@@ -183,13 +303,26 @@ export function FormulaireSource({ logements }: { logements: Logement[] }) {
 }
 
 /** Action à confirmer en deux clics (retirer un lien, annuler un séjour direct). */
-function BoutonConfirme({ libelle, confirmation, action }: { libelle: string; confirmation: string; action: () => Promise<void> }) {
+function BoutonConfirme({
+  libelle,
+  confirmation,
+  action,
+}: {
+  libelle: string;
+  confirmation: string;
+  action: () => Promise<void>;
+}) {
   const [demande, setDemande] = useState(false);
   const [enCours, demarrer] = useTransition();
 
   if (!demande) {
     return (
-      <Button type="button" variant="ghost" size="sm" onClick={() => setDemande(true)}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        onClick={() => setDemande(true)}
+      >
         <Trash2 aria-hidden="true" className="h-4 w-4" />
         {libelle}
       </Button>
@@ -197,10 +330,22 @@ function BoutonConfirme({ libelle, confirmation, action }: { libelle: string; co
   }
   return (
     <span className="flex flex-wrap items-center gap-2">
-      <Button type="button" variant="danger" size="sm" disabled={enCours} onClick={() => demarrer(action)}>
+      <Button
+        type="button"
+        variant="danger"
+        size="sm"
+        disabled={enCours}
+        onClick={() => demarrer(action)}
+      >
         {enCours ? "…" : confirmation}
       </Button>
-      <Button type="button" variant="ghost" size="sm" disabled={enCours} onClick={() => setDemande(false)}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={enCours}
+        onClick={() => setDemande(false)}
+      >
         Non
       </Button>
     </span>
@@ -208,10 +353,22 @@ function BoutonConfirme({ libelle, confirmation, action }: { libelle: string; co
 }
 
 export function BoutonRetirerSource({ id }: { id: string }) {
-  return <BoutonConfirme libelle="Retirer" confirmation="Oui, retirer ce lien" action={() => retirerSource(id)} />;
+  return (
+    <BoutonConfirme
+      libelle="Retirer"
+      confirmation="Oui, retirer ce lien"
+      action={() => retirerSource(id)}
+    />
+  );
 }
 
-export function BoutonAnnulerSejour({ id, blocage }: { id: string; blocage: boolean }) {
+export function BoutonAnnulerSejour({
+  id,
+  blocage,
+}: {
+  id: string;
+  blocage: boolean;
+}) {
   return (
     <BoutonConfirme
       libelle={blocage ? "Rouvrir ces dates" : "Annuler ce séjour"}
@@ -235,31 +392,128 @@ export function FormulaireSejour({
   montant: number | null;
   note: string | null;
 }) {
-  const [etat, action, enCours] = useActionState(completerSejour.bind(null, id), initial);
+  const [etat, action, enCours] = useActionState(
+    completerSejour.bind(null, id),
+    initial,
+  );
   return (
     <form onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="flex flex-col gap-1.5 lg:col-span-2">
           <Label htmlFor="sejour-nom">Nom du voyageur</Label>
-          <Input id="sejour-nom" name="nomVoyageur" maxLength={120} autoComplete="off" defaultValue={nomVoyageur ?? ""} disabled={enCours} />
+          <Input
+            id="sejour-nom"
+            name="nomVoyageur"
+            maxLength={120}
+            autoComplete="off"
+            defaultValue={nomVoyageur ?? ""}
+            disabled={enCours}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="sejour-personnes">Personnes</Label>
-          <Input id="sejour-personnes" name="nombrePersonnes" type="number" min={1} max={50} defaultValue={nombrePersonnes ?? ""} disabled={enCours} />
+          <Input
+            id="sejour-personnes"
+            name="nombrePersonnes"
+            type="number"
+            min={1}
+            max={50}
+            defaultValue={nombrePersonnes ?? ""}
+            disabled={enCours}
+          />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="sejour-montant">Montant du séjour, en €</Label>
-          <Input id="sejour-montant" name="montant" inputMode="decimal" defaultValue={montant ?? ""} disabled={enCours} />
+          <Input
+            id="sejour-montant"
+            name="montant"
+            inputMode="decimal"
+            defaultValue={montant ?? ""}
+            disabled={enCours}
+          />
         </div>
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor="sejour-note">Note</Label>
-        <Input id="sejour-note" name="note" maxLength={500} defaultValue={note ?? ""} disabled={enCours} />
+        <Input
+          id="sejour-note"
+          name="note"
+          maxLength={500}
+          defaultValue={note ?? ""}
+          disabled={enCours}
+        />
       </div>
       <Message etat={etat} />
-      <Button type="submit" variant="secondary" size="sm" disabled={enCours} className="self-start">
+      <Button
+        type="submit"
+        variant="secondary"
+        size="sm"
+        disabled={enCours}
+        className="self-start"
+      >
         {enCours ? "Enregistrement…" : "Enregistrer"}
       </Button>
     </form>
+  );
+}
+
+/** Crée le lien publié d'un logement, ou le remplace (deux clics : l'ancien lien cesse de fonctionner). */
+export function BoutonLienPublie({
+  logementId,
+  existe,
+}: {
+  logementId: string;
+  existe: boolean;
+}) {
+  const [enCours, demarrer] = useTransition();
+  const [demande, setDemande] = useState(false);
+  if (!existe) {
+    return (
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        disabled={enCours}
+        onClick={() => demarrer(() => creerLienPublie(logementId))}
+      >
+        {enCours ? "Création…" : "Créer le lien"}
+      </Button>
+    );
+  }
+  return demande ? (
+    <span className="flex flex-wrap items-center gap-2">
+      <Button
+        type="button"
+        variant="danger"
+        size="sm"
+        disabled={enCours}
+        onClick={() =>
+          demarrer(async () => {
+            await creerLienPublie(logementId);
+            setDemande(false);
+          })
+        }
+      >
+        {enCours ? "…" : "Oui, remplacer le lien"}
+      </Button>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        disabled={enCours}
+        onClick={() => setDemande(false)}
+      >
+        Non
+      </Button>
+    </span>
+  ) : (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={() => setDemande(true)}
+    >
+      Renouveler
+    </Button>
   );
 }

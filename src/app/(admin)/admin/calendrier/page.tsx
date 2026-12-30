@@ -27,7 +27,11 @@ export default async function CalendrierPage({ searchParams }: PageProps<"/admin
 
   const supabase = await createClient();
   const [{ data: logements }, { data: reservations }, { data: sources }] = await Promise.all([
-    supabase.from("logement").select("id, nom, statut").order("nom").returns<{ id: string; nom: string; statut: string }[]>(),
+    supabase
+      .from("logement")
+      .select("id, nom, statut, jeton_calendrier")
+      .order("nom")
+      .returns<{ id: string; nom: string; statut: string; jeton_calendrier: string | null }[]>(),
     supabase
       .from("reservation")
       .select("id, logement_id, canal, type, statut, date_arrivee, date_depart, nom_voyageur, nombre_personnes, montant, note")
@@ -79,7 +83,7 @@ export default async function CalendrierPage({ searchParams }: PageProps<"/admin
     <VueCalendrier
       mois={mois}
       aujourdhui={aujourdhui}
-      logements={(logements ?? []) as LogementCalendrier[]}
+      logements={(logements ?? []).map((l): LogementCalendrier => ({ id: l.id, nom: l.nom, statut: l.statut, jetonCalendrier: l.jeton_calendrier }))}
       sejours={sejours}
       sources={(sources ?? []).map(
         (s): SourceCalendrier => ({

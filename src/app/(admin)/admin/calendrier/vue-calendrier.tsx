@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Home, Link2, X } from "lucide-react";
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, Home, Link2, Share2, X } from "lucide-react";
 import { EnTetePage, PAGE, TitreSection } from "@/components/espace/en-tete";
 import { EtatVide } from "@/components/espace/etat-vide";
 import { LIBELLE_CANAL, type Canal } from "@/lib/adapters/pms/types";
@@ -17,9 +17,10 @@ import {
 } from "@/lib/calendrier";
 import { dateLongue, ilYa } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { BoutonAnnulerSejour, BoutonRetirerSource, BoutonSynchroniser, FormulaireReservation, FormulaireSejour, FormulaireSource } from "./actions-calendrier";
+import { CopierLien } from "../fiches/_components/copier-lien";
+import { BoutonAnnulerSejour, BoutonLienPublie, BoutonRetirerSource, BoutonSynchroniser, FormulaireReservation, FormulaireSejour, FormulaireSource } from "./actions-calendrier";
 
-export type LogementCalendrier = { id: string; nom: string; statut: string };
+export type LogementCalendrier = { id: string; nom: string; statut: string; /** Clé du lien de calendrier publié par le site, s'il existe. */ jetonCalendrier: string | null };
 export type SejourCalendrier = Sejour & {
   nomVoyageur: string | null;
   nombrePersonnes: number | null;
@@ -420,6 +421,31 @@ export function VueCalendrier({
               </div>
             </section>
           </div>
+
+          {/* ── Dans l'autre sens : le calendrier que le site publie ── */}
+          <section aria-labelledby="titre-publies" className="mt-8 rounded-xl border border-border bg-surface p-6">
+            <h2 id="titre-publies" className="flex items-center gap-3 font-display text-xl font-semibold tracking-tight">
+              <Share2 aria-hidden="true" className="h-5 w-5 text-accent" strokeWidth={1.5} />
+              Fermer les dates sur Airbnb et Booking
+            </h2>
+            <p className="mt-2 max-w-3xl text-sm leading-relaxed text-fg-muted">
+              Pour qu&apos;une réservation directe ou des dates fermées ici bloquent aussi les plateformes, donnez-leur le lien
+              ci-dessous : sur Airbnb et sur Booking, dans « Synchroniser les calendriers », choisissez « Importer un
+              calendrier » et collez-le. Elles le relisent toutes les quelques heures : entre-temps, les dates restent
+              ouvertes chez elles. Le lien ne contient que des dates, jamais un nom ni un montant.
+            </p>
+            <ul className="mt-5 divide-y divide-border border-y border-border">
+              {logements.map((l) => (
+                <li key={l.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                  <span className="text-sm font-medium text-fg">{l.nom}</span>
+                  <span className="flex flex-wrap items-start gap-2">
+                    {l.jetonCalendrier && <CopierLien chemin={`/api/calendrier/${l.jetonCalendrier}.ics`} label="Copier le lien à donner" />}
+                    <BoutonLienPublie logementId={l.id} existe={Boolean(l.jetonCalendrier)} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </section>
         </>
       )}
     </div>

@@ -193,7 +193,7 @@ Index : `(user_id, read_at)`.
 ## 2 bis. Agent IA (F&T et assistant du Gérant) — tables ajoutées
 
 Ajoutées **à côté** des tables de Conciergerie Premium ci-dessus, jamais à leur place. 16 tables,
-migrations `0015` à `0036`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
+migrations `0015` à `0037`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
 Contexte et décisions : `docs/cahier-des-charges-v2.md`, `DECISIONS.md`.
 
 **Nommage.** Noms en français, comme dans le cahier des charges. Seule exception : `message` du
@@ -255,6 +255,7 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0034` | Écrite à la main : règles d'accès de `avis` et `stock_article`, bornes des notes et des quantités. **Appliquée nulle part au 2026-12-30.** |
 | `0035` | Facturation : tables `parametre_facturation` (une seule ligne : mentions de l'émetteur, TVA, options), `compteur_facturation` (dernier numéro par type et par année), `document_facturation` (documents émis, contenu figé). **Appliquée nulle part au 2026-12-30.** |
 | `0036` | Écrite à la main : règles d'accès des trois tables, contraintes, fonction `numero_facturation_suivant` (numérotation sans trou) et déclencheur qui interdit de modifier ou supprimer un document émis. **Appliquée nulle part au 2026-12-30.** |
+| `0037` | `logement.jeton_calendrier` : clé du lien de calendrier publié par le site pour ce logement. **Appliquée nulle part au 2026-12-30.** |
 
 Appliquées sur la base de **dev** (`concierge-app-dev`) ; **pas** sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.

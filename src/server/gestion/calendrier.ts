@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { assertRole } from "@/server/auth/guards";
@@ -225,4 +226,20 @@ export async function annulerReservationDirecte(reservationId: string): Promise<
   await mettreAJourMenages(supabase);
   revalidatePath(PAGE);
   revalidatePath("/admin/menages");
+}
+
+/**
+ * Crée (ou remplace) le lien de calendrier publié d'un logement. Remplacer le
+ * lien coupe aussitôt l'ancien : il faut alors le recoller sur Airbnb et Booking.
+ */
+export async function creerLienPublie(logementId: string): Promise<void> {
+  await assertRole("admin");
+  if (!UUID.test(logementId)) return;
+  const supabase = await createClient();
+  await supabase
+    .from("logement")
+    .update({ jeton_calendrier: randomBytes(32).toString("hex"), updated_at: new Date().toISOString() })
+    .eq("id", logementId);
+  await ecrireAuJournal({ activite: "ft", type: "lien_calendrier_publie", entiteType: "logement", entiteId: logementId, decision: "Lien de calendrier publié créé ou renouvelé", auteur: "gerant" });
+  revalidatePath(PAGE);
 }

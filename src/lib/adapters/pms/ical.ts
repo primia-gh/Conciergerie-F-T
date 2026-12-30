@@ -105,3 +105,38 @@ export function plateformeDuLien(lien: string): Plateforme | null {
   if (HOTES.booking.test(hote)) return "booking";
   return null;
 }
+
+/** Texte iCal : les caractères spéciaux sont échappés, les retours à la ligne aussi. */
+const echapper = (texte: string) => texte.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+const compact = (jour: string) => jour.replace(/-/g, "");
+
+export type SejourPublie = { id: string; dateArrivee: string; dateDepart: string; type: string };
+
+/**
+ * Calendrier que le site PUBLIE pour un logement, relu par Airbnb et Booking
+ * pour fermer les dates. Il ne contient que des dates : aucun nom de voyageur,
+ * aucun montant, aucune note. `maintenant` : date d'émission (`AAAAMMJJTHHMMSSZ`).
+ */
+export function ecrireCalendrier(sejours: SejourPublie[], nomLogement: string, maintenant: string): string {
+  const lignes = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Conciergerie F&T//Calendrier des logements//FR",
+    "CALSCALE:GREGORIAN",
+    `X-WR-CALNAME:${echapper(nomLogement)}`,
+  ];
+  for (const s of sejours) {
+    lignes.push(
+      "BEGIN:VEVENT",
+      `UID:${s.id}@conciergerie-ft`,
+      `DTSTAMP:${maintenant}`,
+      `DTSTART;VALUE=DATE:${compact(s.dateArrivee)}`,
+      // Le jour de départ est libre : c'est aussi la convention d'Airbnb et de Booking.
+      `DTEND;VALUE=DATE:${compact(s.dateDepart)}`,
+      `SUMMARY:${s.type === "blocage" ? "Fermé" : "Réservé"} (Conciergerie F&T)`,
+      "END:VEVENT",
+    );
+  }
+  lignes.push("END:VCALENDAR");
+  return lignes.join("\r\n") + "\r\n";
+}

@@ -164,6 +164,16 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > l'application des migrations sur la production (toujours à faire avec le Gérant). La base de dev
 > Supabase ne peut pas être réactivée : deux projets gratuits sont déjà actifs
 > (`concierge-app-prod` et `najarena`).
+> **Suite du 2026-12-30, essayée sur le banc local** : accueil du Gérant « Aujourd'hui »
+> (`/admin/dashboard` : à traiter, mouvements et missions d'aujourd'hui et de demain, rappel de
+> facturation, guide de mise en route) ; menu regroupé en cinq entrées (`entreesDuMenu`,
+> `navigation.ts`) ; **calendrier publié par le site** : `/api/calendrier/<jeton>.ics`, un lien par
+> logement (colonne `logement.jeton_calendrier`, **migration `0037` à appliquer**), à importer dans
+> Airbnb et Booking pour que les réservations directes et les dates fermées bloquent les
+> plateformes. Il ne publie que les séjours du canal `direct`, et que des dates.
+> **Non commencé, en attente du Gérant** : e-mails automatiques (résumé du matin, missions des
+> prestataires, alertes ; il faut une clé Resend et un nom de domaine) et activation de
+> l'assistant avec le vrai modèle (il faut une clé Anthropic).
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

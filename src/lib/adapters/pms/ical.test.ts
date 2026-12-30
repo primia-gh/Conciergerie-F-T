@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lireCalendrier, lireEvenements, plateformeDuLien } from "./ical";
+import { ecrireCalendrier, lireCalendrier, lireEvenements, plateformeDuLien } from "./ical";
 
 const AIRBNB = [
   "BEGIN:VCALENDAR",
@@ -96,5 +96,37 @@ describe("plateformeDuLien", () => {
     ]) {
       expect(plateformeDuLien(lien), lien).toBeNull();
     }
+  });
+});
+
+describe("ecrireCalendrier", () => {
+  const texte = ecrireCalendrier(
+    [
+      { id: "a1", dateArrivee: "2026-06-01", dateDepart: "2026-06-05", type: "reservation" },
+      { id: "b2", dateArrivee: "2026-06-10", dateDepart: "2026-06-12", type: "blocage" },
+    ],
+    "Studio; rue, Exemple",
+    "20260530T080000Z",
+  );
+
+  it("publie des dates seulement, au format attendu par les plateformes", () => {
+    expect(texte.startsWith("BEGIN:VCALENDAR\r\nVERSION:2.0\r\n")).toBe(true);
+    expect(texte.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(texte).toContain("UID:a1@conciergerie-ft");
+    expect(texte).toContain("DTSTART;VALUE=DATE:20260601");
+    expect(texte).toContain("DTEND;VALUE=DATE:20260605");
+    expect(texte).toContain("SUMMARY:Fermé (Conciergerie F&T)");
+    expect(texte).toContain("X-WR-CALNAME:Studio\\; rue\\, Exemple");
+  });
+
+  it("se relit par notre propre lecteur, avec les mêmes dates", () => {
+    expect(lireEvenements(texte).map((e) => [e.debut, e.fin])).toEqual([
+      ["2026-06-01", "2026-06-05"],
+      ["2026-06-10", "2026-06-12"],
+    ]);
+  });
+
+  it("reste un calendrier valide sans aucun séjour", () => {
+    expect(lireEvenements(ecrireCalendrier([], "Vide", "20260530T080000Z"))).toEqual([]);
   });
 });

@@ -517,6 +517,9 @@ export const logement = pgTable("logement", {
   // Adresses des annonces, pour les ouvrir d'un clic.
   annonceAirbnbUrl: text("annonce_airbnb_url"),
   annonceBookingUrl: text("annonce_booking_url"),
+  // Clé du lien de calendrier que le site PUBLIE pour ce logement (/api/calendrier/<jeton>.ics) :
+  // Airbnb et Booking le relisent et ferment les dates des réservations directes.
+  jetonCalendrier: text("jeton_calendrier").unique(),
   // "activé pour l'agent seulement si sa fiche est complète" (§ Base de connaissances).
   statut: text("statut").notNull().default("inactif"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

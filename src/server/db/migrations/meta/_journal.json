@@ -162,6 +162,13 @@
       "when": 1798623544697,
       "tag": "0035_gestion_facturation",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798627003611,
+      "tag": "0037_gestion_export_calendrier",
+      "breakpoints": true
     }
   ]
 }
