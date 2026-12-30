@@ -249,6 +249,20 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > `concierge-app-prod` le 2026-12-30** (contrôlé : cinq modèles vides, deux politiques, aucune table sans
 > règles d'accès). Pas essayé en ligne avec le compte du Gérant. Reste du plan : import des relevés
 > Airbnb et Booking (il manque un fichier d'exemple de chaque).
+> **Ménage renforcé et alertes (2026-12-30, écrits et essayés sur le banc local, PAS en ligne)** :
+> par logement, une check-list de fin de ménage (`logement.checklist_menage`, une ligne par point)
+> et un nombre de photos exigées (`photos_menage_min`, 0 à 8), saisis dans la fiche du logement ;
+> la page du prestataire les affiche et le serveur les revérifie (`erreurFinMenage`), pour les
+> ménages seulement, pas les interventions ; les points cochés sont gardés sur la mission
+> (`menage.checklist`). Un remplaçant par logement (`prestataire_remplacant_id`, écran Équipe) :
+> quand une mission attribuée n'est pas confirmée à deux jours ou moins (`missionsNonConfirmees`),
+> l'écran Ménages le signale et propose « Confier au remplaçant » en deux clics. **Le site ne
+> bascule jamais tout seul** (choix fait pour le Gérant : le prestataire écarté n'en serait pas
+> prévenu, aucun message ne part encore). Sur « Aujourd'hui » : cartes « Missions non confirmées »,
+> « Départ et arrivée le même jour » (7 jours) et « Nuits isolées » (30 jours) ; sur le Calendrier,
+> rubrique « À surveiller » (enchaînements à 14 jours, nuits isolées d'une ou deux nuits à 60 jours :
+> `enchainements`, `nuitsIsolees` dans `src/lib/calendrier.ts`). **Migrations `0044` et `0045` à
+> appliquer en production avant de publier** : avec l'accord du Gérant.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

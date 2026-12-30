@@ -2,12 +2,15 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowDownLeft,
+  ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
+  CalendarX2,
   Check,
   CircleAlert,
   FileEdit,
   FileText,
+  Hourglass,
   Inbox,
   Package,
   Sparkles,
@@ -38,6 +41,9 @@ export type DonneesGerant = {
     conflits: number;
     sansPrestataire: number;
     enRetard: number;
+    nonConfirmees: number;
+    nuitsIsolees: number;
+    enchainements: number;
     incidents: number;
     incidentsGraves: number;
     stocks: number;
@@ -110,7 +116,7 @@ const ETAPES: { cle: keyof DonneesGerant["demarrage"]; libelle: string; href: st
 /** « Aujourd'hui » : l'accueil du Gérant (présentation seule). */
 export function VueGerant({ d }: { d: DonneesGerant }) {
   const t = d.aTraiter;
-  const total = t.conflits + t.sansPrestataire + t.enRetard + t.incidents + t.stocks + t.escalades + t.brouillons + t.prospects;
+  const total = t.conflits + t.sansPrestataire + t.enRetard + t.nonConfirmees + t.incidents + t.stocks + t.escalades + t.brouillons + t.prospects;
   const restantes = ETAPES.filter((e) => !d.demarrage[e.cle]);
 
   return (
@@ -210,6 +216,7 @@ export function VueGerant({ d }: { d: DonneesGerant }) {
           <CarteATraiter href="/admin/calendrier" icone={CircleAlert} valeur={t.conflits} libelle="Séjours en conflit" detail="Double réservation à vérifier" urgent={t.conflits > 0} />
           <CarteATraiter href="/admin/menages" icone={UserX} valeur={t.sansPrestataire} libelle="Missions sans prestataire" detail="Trois prochaines semaines" urgent={t.sansPrestataire > 0} />
           <CarteATraiter href="/admin/menages" icone={Sparkles} valeur={t.enRetard} libelle="Missions en retard" detail="Date passée, non terminées" urgent={t.enRetard > 0} />
+          <CarteATraiter href="/admin/menages" icone={Hourglass} valeur={t.nonConfirmees} libelle="Missions non confirmées" detail="À deux jours ou moins" urgent={t.nonConfirmees > 0} />
           <CarteATraiter
             href="/admin/incidents"
             icone={Wrench}
@@ -229,6 +236,8 @@ export function VueGerant({ d }: { d: DonneesGerant }) {
           />
           <CarteATraiter href="/admin/boite" icone={FileEdit} valeur={t.brouillons} libelle="Brouillons à relire" detail="Boîte de réception" />
           <CarteATraiter href="/admin/ft?statut=prospect" icone={UserPlus} valeur={t.prospects} libelle="Propriétaires à contacter" detail="Nouveaux prospects" />
+          <CarteATraiter href="/admin/calendrier#a-surveiller" icone={ArrowLeftRight} valeur={t.enchainements} libelle="Départ et arrivée le même jour" detail="Sept prochains jours" />
+          <CarteATraiter href="/admin/calendrier#a-surveiller" icone={CalendarX2} valeur={t.nuitsIsolees} libelle="Nuits isolées" detail="Une ou deux nuits libres entre deux séjours" />
         </div>
       </section>
 

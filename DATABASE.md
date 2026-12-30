@@ -193,7 +193,7 @@ Index : `(user_id, read_at)`.
 ## 2 bis. Agent IA (F&T et assistant du Gérant) — tables ajoutées
 
 Ajoutées **à côté** des tables de Conciergerie Premium ci-dessus, jamais à leur place. 16 tables,
-migrations `0015` à `0043`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
+migrations `0015` à `0045`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
 Contexte et décisions : `docs/cahier-des-charges-v2.md`, `DECISIONS.md`.
 
 **Nommage.** Noms en français, comme dans le cahier des charges. Seule exception : `message` du
@@ -263,6 +263,8 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0041` | Écrite à la main : bornes de ces colonnes (états de la caution, format de l'heure, 1 à 50 personnes, message de 600 caractères au plus). **En production depuis le 2026-12-30.** |
 | `0042` | Messages aux voyageurs : tables `modele_message` (nom, texte, moment d'envoi, actif) et `message_envoye` (un message marqué envoyé pour un séjour). **En production depuis le 2026-12-30.** |
 | `0043` | Écrite à la main : règles d'accès des deux tables (Gérant seul), bornes, et cinq modèles créés vides. **En production depuis le 2026-12-30.** |
+| `0044` | Ménage renforcé : `logement` gagne `prestataire_remplacant_id`, `checklist_menage` et `photos_menage_min`. **Pas encore appliquée en production au 2026-12-30.** |
+| `0045` | Écrite à la main : clé étrangère du remplaçant, bornes des photos exigées (0 à 8) et de la longueur de la check-list. **Pas encore appliquée en production au 2026-12-30.** |
 
 `0015` à `0026` appliquées sur la dev et, depuis le 2026-09-24, sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.

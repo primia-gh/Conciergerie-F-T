@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { ChampPhotos } from "@/components/gestion/champ-photos";
 import { useCleFormulaire } from "@/hooks/cle-formulaire";
 import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
@@ -20,6 +21,9 @@ export type GestionLogement = {
   caution: number | null;
   annonceAirbnbUrl: string | null;
   annonceBookingUrl: string | null;
+  /** Check-list de fin de ménage, une ligne par point. */
+  checklistMenage: string | null;
+  photosMenageMin: number;
 };
 
 const initial: EtatFormulaire = { error: null };
@@ -86,6 +90,16 @@ export function FormulaireLogement({
         <Champ id="prixNuitHauteSaison" libelle="Nuit, haute saison" inputMode="decimal" defaultValue={v(g.prixNuitHauteSaison)} />
         <Champ id="fraisMenage" libelle="Frais de ménage facturés au voyageur" inputMode="decimal" defaultValue={v(g.fraisMenage)} />
         <Champ id="caution" libelle="Caution" inputMode="decimal" defaultValue={v(g.caution)} />
+      </fieldset>
+
+      <fieldset className="grid gap-4" disabled={enCours}>
+        <legend className="mb-3 text-xs font-medium tracking-[0.2em] text-fg-muted uppercase">Fin de ménage</legend>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="checklistMenage">Check-list, un point par ligne</Label>
+          <Textarea id="checklistMenage" name="checklistMenage" rows={6} maxLength={3000} defaultValue={g.checklistMenage ?? ""} placeholder={"Draps changés\nPoubelles sorties\nFenêtres fermées"} />
+          <p className="text-xs text-fg-muted">Le prestataire doit cocher chaque point pour terminer un ménage dans ce logement. Laissez vide pour ne rien exiger.</p>
+        </div>
+        <Champ id="photosMenageMin" libelle="Photos exigées en fin de ménage (0 à 8)" type="number" min={0} max={8} defaultValue={String(g.photosMenageMin)} />
       </fieldset>
 
       <fieldset className="grid gap-4" disabled={enCours}>

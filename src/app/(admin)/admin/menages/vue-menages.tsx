@@ -6,9 +6,9 @@ import { Galerie, type PhotoGalerie } from "@/components/gestion/galerie";
 import { Badge } from "@/components/ui/badge";
 import { ajouterJours } from "@/lib/calendrier";
 import { dateLongue } from "@/lib/dates";
-import { LIBELLE_STATUT, LIBELLE_TYPE, rotationsDuJour, type ReservationPourMenage, type StatutMission } from "@/lib/menages";
+import { LIBELLE_STATUT, LIBELLE_TYPE, missionsNonConfirmees, rotationsDuJour, type ReservationPourMenage, type StatutMission } from "@/lib/menages";
 import { cn } from "@/lib/utils";
-import { BoutonAction, ChoixPrestataire, FormulaireMission, FormulaireNouvelleMission, NoteMenage } from "./actions-menages";
+import { BoutonAction, BoutonRemplacant, ChoixPrestataire, FormulaireMission, FormulaireNouvelleMission, NoteMenage } from "./actions-menages";
 import { euros, type LogementMenage, type Mission, type PrestataireMenage } from "./donnees";
 
 const VARIANTE_STATUT: Record<string, "neutral" | "accent" | "success" | "warning" | "danger"> = {
@@ -46,6 +46,14 @@ export function VueMenages({
   const nomLogement = new Map(logements.map((l) => [l.id, l.nom]));
   const nomPrestataire = new Map(prestataires.map((p) => [p.id, p.nom]));
   const actifs = prestataires.filter((p) => p.actif).map((p) => ({ id: p.id, nom: p.nom }));
+  // Missions attribuées mais pas confirmées à deux jours ou moins : à relancer, ou à confier au remplaçant.
+  const nonConfirmees = new Set(missionsNonConfirmees(missions, aujourdhui).map((m) => m.id));
+  const remplacantDe = new Map(
+    logements.flatMap((l) => {
+      const p = actifs.find((x) => x.id === l.prestataireRemplacantId);
+      return p ? [[l.id, p] as const] : [];
+    }),
+  );
   const ouvertes = missions.filter((m) => m.statut === "planifie" || m.statut === "confirme");
   const aAttribuer = ouvertes.filter((m) => !m.prestataireId && m.date >= aujourdhui);
   const enRetard = ouvertes.filter((m) => m.date < aujourdhui);
@@ -213,6 +221,15 @@ export function VueMenages({
                                 {arrivees.has(`${mission.logementId}|${mission.date}`) && <span className="text-accent"> · Arrivée de voyageurs le même jour</span>}
                                 {mission.note && <> · {mission.note}</>}
                               </p>
+                              {nonConfirmees.has(mission.id) && (
+                                <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-warning">
+                                  Pas encore confirmée par {nomPrestataire.get(mission.prestataireId ?? "") ?? "le prestataire"}.
+                                  {(() => {
+                                    const remplacant = remplacantDe.get(mission.logementId);
+                                    return remplacant && remplacant.id !== mission.prestataireId ? <BoutonRemplacant missionId={mission.id} nom={remplacant.nom} /> : null;
+                                  })()}
+                                </p>
+                              )}
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <ChoixPrestataire

@@ -22,11 +22,31 @@ export function BoutonConfirmer({ jeton, missionId }: { jeton: string; missionId
 }
 
 /** « Mission terminée », avec des photos et un problème à signaler si besoin. */
-export function FormulaireTerminer({ jeton, missionId }: { jeton: string; missionId: string }) {
+export function FormulaireTerminer({ jeton, missionId, checklist, photosDemandees }: { jeton: string; missionId: string; checklist: string[]; photosDemandees: number }) {
   const [etat, action, enCours] = useActionState(terminerMission.bind(null, jeton, missionId), initial);
   return (
     <form onSubmit={envoyerSansVider(action)} className="flex flex-col gap-3">
-      <ChampPhotos id={`photos-${missionId}`} libelle="Photos du logement, une fois terminé (facultatif)" disabled={enCours} />
+      {checklist.length > 0 && (
+        <fieldset className="flex flex-col gap-1 rounded-xl border border-border p-4">
+          <legend className="px-1 text-sm font-medium text-fg">À cocher avant de terminer</legend>
+          {checklist.map((point, i) => (
+            <label key={point} className="flex min-h-11 items-center gap-3 text-base text-fg">
+              {/* `required` : le téléphone refuse l'envoi tant qu'un point manque ; le serveur revérifie de son côté. */}
+              <input type="checkbox" name="fait" value={i} required disabled={enCours} className="h-6 w-6 shrink-0 accent-[var(--color-accent)]" />
+              {point}
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <ChampPhotos
+        id={`photos-${missionId}`}
+        libelle={
+          photosDemandees > 0
+            ? `Photos du logement, une fois terminé (${photosDemandees} au moins)`
+            : "Photos du logement, une fois terminé (facultatif)"
+        }
+        disabled={enCours}
+      />
       <label htmlFor={`anomalie-${missionId}`} className="text-sm font-medium text-fg">
         Un problème à signaler ? <span className="font-normal text-fg-muted">(facultatif)</span>
       </label>

@@ -1,5 +1,5 @@
 /** Formes des données partagées par les écrans « Ménages » et « Équipe » (lues dans les page.tsx). */
-export type LogementMenage = { id: string; nom: string; prestataireMenageId: string | null };
+export type LogementMenage = { id: string; nom: string; prestataireMenageId: string | null; /** Remplaçant proposé quand l'attitré ne confirme pas. */ prestataireRemplacantId: string | null };
 export type PrestataireMenage = {
   id: string;
   nom: string;

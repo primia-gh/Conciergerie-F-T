@@ -509,6 +509,12 @@ export const logement = pgTable("logement", {
   // (Sans contrainte de clé étrangère ici pour éviter une référence circulaire dans
   // ce fichier ; elle est posée par la migration 0030, écrite à la main.)
   prestataireMenageId: uuid("prestataire_menage_id"),
+  /** Prestataire remplaçant : proposé au Gérant quand l'attitré ne confirme pas à temps. Clé étrangère écrite à la main (0045). */
+  prestataireRemplacantId: uuid("prestataire_remplacant_id"),
+  /** Check-list de fin de ménage, une ligne par point : le prestataire doit tout cocher pour terminer. */
+  checklistMenage: text("checklist_menage"),
+  /** Nombre de photos exigées en fin de ménage (0 : aucune). */
+  photosMenageMin: integer("photos_menage_min").notNull().default(0),
   // Tarifs de référence (lot 3) : repères du Gérant. Les prix réellement affichés
   // se règlent sur Airbnb et Booking, que le site ne peut pas modifier.
   prixNuitBase: numeric("prix_nuit_base", { precision: 10, scale: 2 }),

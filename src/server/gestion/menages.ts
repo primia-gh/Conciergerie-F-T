@@ -92,6 +92,16 @@ export async function choisirPrestataireAttitre(logementId: string, donnees: For
   rafraichir();
 }
 
+/** Choisit le remplaçant d'un logement (ou aucun) : il est proposé quand l'attitré n'a pas confirmé à temps. */
+export async function choisirPrestataireRemplacant(logementId: string, donnees: FormData): Promise<void> {
+  await assertRole("admin");
+  const prestataireId = texte(donnees, "prestataireId", 40);
+  if (!UUID.test(logementId) || (prestataireId && !UUID.test(prestataireId))) return;
+  const supabase = await createClient();
+  await supabase.from("logement").update({ prestataire_remplacant_id: prestataireId || null, updated_at: new Date().toISOString() }).eq("id", logementId);
+  rafraichir();
+}
+
 // ───────────────────────── Missions ─────────────────────────
 
 type MissionLue = { id: string; statut: string; prestataire_id: string | null; logement_id: string; date: string };
@@ -210,4 +220,30 @@ export async function creerMission(_avant: EtatFormulaire, donnees: FormData): P
   await ecrireAuJournal({ activite: "ft", type: "creation_mission", entiteType: "menage", entiteId: creee.id, decision: `${type === "intervention" ? "Intervention" : "Ménage"} ajouté pour le ${date}`, auteur: "gerant" });
   rafraichir();
   return { error: null, success: "Mission ajoutée." };
+}
+
+/**
+ * Confie une mission non confirmée au remplaçant du logement. C'est le Gérant
+ * qui le décide, en un clic : le site ne bascule jamais tout seul, car le
+ * prestataire écarté n'en serait pas prévenu.
+ */
+export async function confierAuRemplacant(missionId: string): Promise<void> {
+  await assertRole("admin");
+  if (!UUID.test(missionId)) return;
+  const supabase = await createClient();
+  const mission = await lireMission(supabase, missionId);
+  if (!mission || mission.statut !== "planifie") return;
+  const { data: logement } = await supabase
+    .from("logement")
+    .select("prestataire_remplacant_id")
+    .eq("id", mission.logement_id)
+    .maybeSingle<{ prestataire_remplacant_id: string | null }>();
+  const remplacant = logement?.prestataire_remplacant_id;
+  if (!remplacant || remplacant === mission.prestataire_id) return;
+  const { data: actif } = await supabase.from("prestataire").select("id").eq("id", remplacant).eq("actif", true).maybeSingle<{ id: string }>();
+  if (!actif) return;
+  // Même chemin qu'une attribution à la main : montant recalculé, mission remise à confirmer, journal.
+  const donnees = new FormData();
+  donnees.set("prestataireId", remplacant);
+  await attribuerMission(missionId, donnees);
 }

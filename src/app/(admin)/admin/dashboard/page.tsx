@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getCurrentProfile } from "@/server/auth/session";
 import { createClient } from "@/lib/supabase/server";
-import { ajouterJours, aujourdhuiParis, decalerMois, joursDuMois, libelleMois, trouverConflits, type Sejour } from "@/lib/calendrier";
+import { ajouterJours, aujourdhuiParis, decalerMois, enchainements, joursDuMois, libelleMois, nuitsIsolees, trouverConflits, type Sejour } from "@/lib/calendrier";
+import { missionsNonConfirmees } from "@/lib/menages";
 import { mentionsManquantes } from "@/lib/facturation";
 import { enAlerte } from "@/lib/pilotage";
 import { lireEmetteur } from "@/server/gestion/facturation-donnees";
@@ -113,6 +114,14 @@ export default async function AdminDashboardPage() {
           conflits: trouverConflits(sejours).size,
           sansPrestataire: (missions ?? []).filter((m) => !m.prestataire_id && m.date >= aujourdhui).length,
           enRetard: (missions ?? []).filter((m) => m.date < aujourdhui).length,
+          // Attribuées mais pas confirmées à deux jours ou moins (les retards ont déjà leur carte).
+          nonConfirmees: missionsNonConfirmees(
+            (missions ?? []).filter((m) => m.date >= aujourdhui).map((m) => ({ id: m.id, statut: m.statut, date: m.date, prestataireId: m.prestataire_id })),
+            aujourdhui,
+          ).length,
+          // Calendrier : petits trous entre deux séjours, et départ et arrivée le même jour.
+          nuitsIsolees: nuitsIsolees(sejours, aujourdhui, ajouterJours(aujourdhui, 30)).length,
+          enchainements: enchainements(sejours, aujourdhui, ajouterJours(aujourdhui, 7)).length,
           incidents: incidents?.length ?? 0,
           incidentsGraves: (incidents ?? []).filter((i) => i.gravite === "haute").length,
           stocks: (articles ?? []).filter((a) => enAlerte({ quantite: a.quantite, seuilAlerte: a.seuil_alerte })).length,

@@ -15,7 +15,7 @@ export default async function MenagesPage() {
 
   const supabase = await createClient();
   const [{ data: logements }, { data: prestataires }, { data: missions }, { data: reservations }] = await Promise.all([
-    supabase.from("logement").select("id, nom, prestataire_menage_id").order("nom").returns<{ id: string; nom: string; prestataire_menage_id: string | null }[]>(),
+    supabase.from("logement").select("id, nom, prestataire_menage_id, prestataire_remplacant_id").order("nom").returns<{ id: string; nom: string; prestataire_menage_id: string | null; prestataire_remplacant_id: string | null }[]>(),
     supabase.from("prestataire").select(COLONNES_PRESTATAIRE).order("nom").returns<LignePrestataire[]>(),
     // Les missions de la période, plus toute mission plus ancienne restée ouverte :
     // un retard ne doit jamais disparaître de l'écran.
@@ -46,7 +46,7 @@ export default async function MenagesPage() {
     <VueMenages
       photos={Object.fromEntries(photos)}
       aujourdhui={aujourdhui}
-      logements={(logements ?? []).map((l) => ({ id: l.id, nom: l.nom, prestataireMenageId: l.prestataire_menage_id }))}
+      logements={(logements ?? []).map((l) => ({ id: l.id, nom: l.nom, prestataireMenageId: l.prestataire_menage_id, prestataireRemplacantId: l.prestataire_remplacant_id }))}
       prestataires={(prestataires ?? []).map(versPrestataire)}
       missions={(missions ?? []).map(versMission)}
       reservations={(reservations ?? []).map(

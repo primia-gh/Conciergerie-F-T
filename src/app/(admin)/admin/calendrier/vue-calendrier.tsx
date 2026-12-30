@@ -14,6 +14,7 @@ import {
   tauxOccupation,
   trouverConflits,
   type Sejour,
+  type NuitsIsolees,
 } from "@/lib/calendrier";
 import { dateLongue, ilYa } from "@/lib/dates";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,7 @@ export function VueCalendrier({
   sources,
   sejourOuvert,
   messagesDuSejour,
+  aSurveiller,
 }: {
   mois: string;
   aujourdhui: string;
@@ -86,6 +88,8 @@ export function VueCalendrier({
   sejourOuvert?: string;
   /** Messages remplis pour le séjour ouvert. */
   messagesDuSejour: MessagePret[];
+  /** Repères sur les prochaines semaines : petits trous entre deux séjours, départ et arrivée le même jour. */
+  aSurveiller: { nuits: NuitsIsolees[]; memeJour: { logementId: string; jour: string }[] };
 }) {
   const jours = joursDuMois(mois);
   const n = jours.length;
@@ -411,6 +415,49 @@ export function VueCalendrier({
                     changement arrive ici à la lecture suivante.
                   </p>
                 )}
+              </div>
+            </section>
+          )}
+
+          {/* ── À surveiller : enchaînements et nuits isolées ── */}
+          {(aSurveiller.memeJour.length > 0 || aSurveiller.nuits.length > 0) && (
+            <section id="a-surveiller" aria-labelledby="titre-a-surveiller" className="mt-12 scroll-mt-24">
+              <TitreSection id="titre-a-surveiller" compte={aSurveiller.memeJour.length + aSurveiller.nuits.length}>
+                À surveiller
+              </TitreSection>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                <div className="rounded-lg border border-border bg-surface p-5">
+                  <h3 className="text-sm font-medium text-fg">Départ et arrivée le même jour</h3>
+                  <p className="mt-1 text-xs text-fg-muted">Quatorze prochains jours. Le ménage doit tenir entre les deux.</p>
+                  {aSurveiller.memeJour.length === 0 ? (
+                    <p className="mt-3 text-sm text-fg-muted">Aucun.</p>
+                  ) : (
+                    <ul className="mt-3 flex flex-col gap-2 text-sm text-fg">
+                      {aSurveiller.memeJour.map((e) => (
+                        <li key={`${e.logementId}-${e.jour}`}>
+                          {dateLongue(e.jour)} · {nomLogement.get(e.logementId) ?? "Logement"}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div className="rounded-lg border border-border bg-surface p-5">
+                  <h3 className="text-sm font-medium text-fg">Nuits isolées</h3>
+                  <p className="mt-1 text-xs text-fg-muted">
+                    Soixante prochains jours. Une ou deux nuits libres entre deux séjours, difficiles à louer : à proposer en prolongation, ou à fermer.
+                  </p>
+                  {aSurveiller.nuits.length === 0 ? (
+                    <p className="mt-3 text-sm text-fg-muted">Aucune.</p>
+                  ) : (
+                    <ul className="mt-3 flex flex-col gap-2 text-sm text-fg">
+                      {aSurveiller.nuits.map((n) => (
+                        <li key={`${n.logementId}-${n.du}`}>
+                          {nomLogement.get(n.logementId) ?? "Logement"} · {n.nuits === 1 ? `nuit du ${dateLongue(n.du)}` : `2 nuits à partir du ${dateLongue(n.du)}`}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             </section>
           )}

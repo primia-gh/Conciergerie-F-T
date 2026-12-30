@@ -135,19 +135,35 @@ export function VueEquipe({
         {/* ── Prestataire attitré de chaque logement ── */}
         <section aria-labelledby="titre-attitres" className="rounded-xl border border-border bg-surface p-6">
           <h2 id="titre-attitres" className="font-display text-xl font-semibold tracking-tight">
-            Prestataire attitré par logement
+            Prestataires par logement
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-fg-muted">
-            Il reçoit d&apos;office les prochains ménages du logement. Vous pouvez toujours changer mission par mission.
+            L&apos;attitré reçoit d&apos;office les prochains ménages du logement. Le remplaçant vous est proposé, en un clic, quand l&apos;attitré n&apos;a pas confirmé à deux jours de la mission. Vous pouvez toujours changer mission par mission.
           </p>
           {logements.length === 0 ? (
             <p className="mt-5 text-sm text-fg-muted">Aucun logement pour l&apos;instant.</p>
           ) : (
             <ul className="mt-5 divide-y divide-border border-y border-border">
               {logements.map((l) => (
-                <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <li key={l.id} className="flex flex-col gap-3 py-3">
                   <span className="text-sm font-medium text-fg">{l.nom}</span>
-                  <ChoixPrestataire cible="logement" id={l.id} valeur={l.prestataireMenageId} prestataires={actifs} libelle={`Prestataire attitré de ${l.nom}`} vide="Aucun" />
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label className="flex flex-col gap-1 text-xs text-fg-muted">
+                      Attitré
+                      <ChoixPrestataire cible="logement" id={l.id} valeur={l.prestataireMenageId} prestataires={actifs} libelle={`Prestataire attitré de ${l.nom}`} vide="Aucun" />
+                    </label>
+                    <label className="flex flex-col gap-1 text-xs text-fg-muted">
+                      Remplaçant
+                      <ChoixPrestataire
+                        cible="remplacant"
+                        id={l.id}
+                        valeur={l.prestataireRemplacantId}
+                        prestataires={actifs.filter((p) => p.id !== l.prestataireMenageId)}
+                        libelle={`Prestataire remplaçant de ${l.nom}`}
+                        vide="Aucun"
+                      />
+                    </label>
+                  </div>
                 </li>
               ))}
             </ul>

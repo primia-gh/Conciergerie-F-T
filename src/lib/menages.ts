@@ -150,3 +150,56 @@ export function bilanPrestataires(missions: MissionPourBilan[]): Map<string, { t
 
 /** Jeton d'un lien personnel : 64 caractères hexadécimaux, rien d'autre. */
 export const JETON = /^[0-9a-f]{64}$/;
+
+// ───────────────────────── Ménage renforcé (2026-12-30) ─────────────────────────
+
+/** Nombre de points au plus dans une check-list, et de photos qu'on peut exiger (comme l'envoi : 8). */
+export const CHECKLIST_MAX = 30;
+export const PHOTOS_MIN_MAX = 8;
+
+/** Points d'une check-list saisie en texte libre : une ligne par point, lignes vides et doublons retirés. */
+export function lignesChecklist(texte: string | null): string[] {
+  const vues = new Set<string>();
+  const lignes: string[] = [];
+  for (const brute of (texte ?? "").split(/\r?\n/)) {
+    const ligne = brute.replace(/^[-•*\s]+/, "").trim().slice(0, 160);
+    const cle = ligne.toLowerCase();
+    if (!ligne || vues.has(cle)) continue;
+    vues.add(cle);
+    lignes.push(ligne);
+    if (lignes.length === CHECKLIST_MAX) break;
+  }
+  return lignes;
+}
+
+/**
+ * Ce qui empêche de terminer un ménage : un point de la check-list non coché,
+ * ou pas assez de photos. `null` si tout est en ordre. `coches` : positions
+ * (0, 1, 2…) des points cochés.
+ */
+export function erreurFinMenage(points: string[], coches: number[], photosDemandees: number, photosJointes: number): string | null {
+  const faits = new Set(coches.filter((i) => Number.isInteger(i) && i >= 0 && i < points.length));
+  const manquants = points.length - faits.size;
+  if (manquants > 0) return manquants === 1 ? "Il reste un point de la check-list à cocher." : `Il reste ${manquants} points de la check-list à cocher.`;
+  if (photosJointes < photosDemandees) {
+    return photosDemandees === 1 ? "Une photo du logement est demandée pour terminer." : `${photosDemandees} photos du logement sont demandées pour terminer (${photosJointes} jointe${photosJointes > 1 ? "s" : ""}).`;
+  }
+  return null;
+}
+
+/** Une mission est « à confirmer d'urgence » quand elle n'est pas confirmée à ce nombre de jours de sa date. */
+export const JOURS_ALERTE_CONFIRMATION = 2;
+
+export type MissionAConfirmer = { id: string; statut: string; date: string; prestataireId: string | null };
+
+/**
+ * Missions attribuées mais pas encore confirmées par leur prestataire, à deux
+ * jours ou moins de leur date (date passée comprise). Les missions sans
+ * prestataire sont une autre alerte (« à attribuer »).
+ */
+export function missionsNonConfirmees<M extends MissionAConfirmer>(missions: M[], aujourdhui: string): M[] {
+  const limite = new Date(`${aujourdhui}T00:00:00Z`);
+  limite.setUTCDate(limite.getUTCDate() + JOURS_ALERTE_CONFIRMATION);
+  const jusquAu = limite.toISOString().slice(0, 10);
+  return missions.filter((m) => m.statut === "planifie" && m.prestataireId !== null && m.date <= jusquAu).sort((a, b) => a.date.localeCompare(b.date));
+}

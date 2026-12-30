@@ -19,6 +19,8 @@ type LogementRow = {
   heure_arrivee: string | null;
   heure_depart: string | null;
   duree_menage_minutes: number | null;
+  checklist_menage: string | null;
+  photos_menage_min: number;
   sejour_minimum: number | null;
   prix_nuit_base: string | null;
   prix_nuit_haute_saison: string | null;
@@ -40,7 +42,7 @@ export default async function AdminLogementPage({ params }: PageProps<"/admin/fi
     supabase
       .from("logement")
       .select(
-        "id, nom, adresse, capacite, statut, jeton_guide, proprietaire:proprietaire_id(id, nom, jeton_acces), heure_arrivee, heure_depart, duree_menage_minutes, sejour_minimum, prix_nuit_base, prix_nuit_haute_saison, frais_menage, caution, annonce_airbnb_url, annonce_booking_url",
+        "id, nom, adresse, capacite, statut, jeton_guide, proprietaire:proprietaire_id(id, nom, jeton_acces), heure_arrivee, heure_depart, duree_menage_minutes, sejour_minimum, prix_nuit_base, prix_nuit_haute_saison, frais_menage, caution, annonce_airbnb_url, annonce_booking_url, checklist_menage, photos_menage_min",
       )
       .eq("id", id)
       .maybeSingle<LogementRow>(),
@@ -93,6 +95,8 @@ export default async function AdminLogementPage({ params }: PageProps<"/admin/fi
           caution: nombre(logement.caution),
           annonceAirbnbUrl: logement.annonce_airbnb_url,
           annonceBookingUrl: logement.annonce_booking_url,
+          checklistMenage: logement.checklist_menage,
+          photosMenageMin: logement.photos_menage_min,
         },
         photos,
         incidents: (incidents ?? []).map((i) => ({ id: i.id, type: i.type, gravite: i.gravite, statut: i.statut, description: i.description, createdAt: i.created_at })),

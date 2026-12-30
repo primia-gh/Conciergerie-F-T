@@ -127,3 +127,50 @@ export function mouvements(sejours: Sejour[], du: string, au: string): { jour: s
   // Le même jour, les départs passent avant les arrivées (ménage entre les deux).
   return liste.sort((a, b) => a.jour.localeCompare(b.jour) || (a.sens === "depart" ? -1 : 1) - (b.sens === "depart" ? -1 : 1));
 }
+
+// ───────────────────────── Alertes de calendrier (2026-12-30) ─────────────────────────
+
+const actifs = (sejours: Sejour[], logementId?: string) =>
+  sejours.filter((s) => s.statut !== "annulee" && (logementId === undefined || s.logementId === logementId)).sort((a, b) => a.dateArrivee.localeCompare(b.dateArrivee));
+
+export type NuitsIsolees = { logementId: string; du: string; au: string; nuits: number };
+
+/**
+ * Nuits isolées : un petit trou (une ou deux nuits par défaut) entre deux
+ * séjours du même logement, trop court pour être loué facilement. Seuls les
+ * trous à venir sont signalés. Des dates fermées par le Gérant comptent comme
+ * un séjour : le trou qu'elles bordent est quand même une nuit perdue.
+ */
+export function nuitsIsolees(sejours: Sejour[], aujourdhui: string, jusquAu: string, nuitsMax = 2): NuitsIsolees[] {
+  const trous: NuitsIsolees[] = [];
+  for (const logementId of new Set(sejours.map((s) => s.logementId))) {
+    const liste = actifs(sejours, logementId);
+    let finPrecedente: string | null = null;
+    for (const s of liste) {
+      if (finPrecedente !== null && s.dateArrivee > finPrecedente) {
+        const nuits = nombreDeNuits(finPrecedente, s.dateArrivee);
+        if (nuits >= 1 && nuits <= nuitsMax && s.dateArrivee > aujourdhui && finPrecedente <= jusquAu) trous.push({ logementId, du: finPrecedente, au: s.dateArrivee, nuits });
+      }
+      if (finPrecedente === null || s.dateDepart > finPrecedente) finPrecedente = s.dateDepart;
+    }
+  }
+  return trous.sort((a, b) => a.du.localeCompare(b.du));
+}
+
+/**
+ * Enchaînements : un départ et une arrivée le même jour dans le même logement,
+ * entre deux dates incluses. Le ménage doit tenir entre les deux.
+ */
+export function enchainements(sejours: Sejour[], du: string, au: string): { logementId: string; jour: string }[] {
+  const reservations = sejours.filter((s) => s.statut !== "annulee" && s.type === "reservation");
+  const departs = new Set(reservations.map((s) => `${s.logementId}|${s.dateDepart}`));
+  const vus = new Set<string>();
+  const resultat: { logementId: string; jour: string }[] = [];
+  for (const s of reservations) {
+    const cle = `${s.logementId}|${s.dateArrivee}`;
+    if (s.dateArrivee < du || s.dateArrivee > au || !departs.has(cle) || vus.has(cle)) continue;
+    vus.add(cle);
+    resultat.push({ logementId: s.logementId, jour: s.dateArrivee });
+  }
+  return resultat.sort((a, b) => a.jour.localeCompare(b.jour));
+}

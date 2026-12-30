@@ -14,6 +14,8 @@ import {
   attribuerMission,
   changerStatutMission,
   choisirPrestataireAttitre,
+  choisirPrestataireRemplacant,
+  confierAuRemplacant,
   creerMission,
   enregistrerPrestataire,
   marquerPayee,
@@ -51,7 +53,7 @@ export function ChoixPrestataire({
   libelle,
   vide,
 }: {
-  cible: "mission" | "logement";
+  cible: "mission" | "logement" | "remplacant";
   id: string;
   valeur: string | null;
   prestataires: Choix[];
@@ -59,7 +61,7 @@ export function ChoixPrestataire({
   vide: string;
 }) {
   const [enCours, demarrer] = useTransition();
-  const action = cible === "mission" ? attribuerMission.bind(null, id) : choisirPrestataireAttitre.bind(null, id);
+  const action = cible === "mission" ? attribuerMission.bind(null, id) : cible === "remplacant" ? choisirPrestataireRemplacant.bind(null, id) : choisirPrestataireAttitre.bind(null, id);
 
   return (
     <NativeSelect
@@ -284,6 +286,29 @@ export function NoteMenage({ id, note }: { id: string; note: number | null }) {
           <Star aria-hidden="true" className={`h-4 w-4 ${note !== null && n <= note ? "fill-accent text-accent" : ""}`} />
         </button>
       ))}
+    </span>
+  );
+}
+
+/** Confie une mission non confirmée au remplaçant du logement, en deux clics. */
+export function BoutonRemplacant({ missionId, nom }: { missionId: string; nom: string }) {
+  const [enCours, demarrer] = useTransition();
+  const [demande, setDemande] = useState(false);
+  if (!demande) {
+    return (
+      <Button type="button" variant="secondary" size="sm" onClick={() => setDemande(true)}>
+        Confier au remplaçant
+      </Button>
+    );
+  }
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      <Button type="button" variant="primary" size="sm" disabled={enCours} onClick={() => demarrer(() => confierAuRemplacant(missionId))}>
+        {enCours ? "Changement…" : `Oui, confier à ${nom}`}
+      </Button>
+      <Button type="button" variant="ghost" size="sm" disabled={enCours} onClick={() => setDemande(false)}>
+        Annuler
+      </Button>
     </span>
   );
 }

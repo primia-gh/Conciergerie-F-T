@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createServiceClient } from "@/lib/supabase/service";
 import { ajouterJours, aujourdhuiParis } from "@/lib/calendrier";
-import { JETON } from "@/lib/menages";
+import { JETON, lignesChecklist } from "@/lib/menages";
 import { VueEquipier, type MissionEquipier } from "./vue-equipier";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export default async function EquipierPage({ params }: PageProps<"/equipe/[jeton
   const aujourdhui = aujourdhuiParis();
   const { data: missions } = await supabase
     .from("menage")
-    .select("id, logement_id, date, type, statut, montant, note, anomalies_detectees, logement:logement_id(nom, adresse)")
+    .select("id, logement_id, date, type, statut, montant, note, anomalies_detectees, logement:logement_id(nom, adresse, checklist_menage, photos_menage_min)")
     .eq("prestataire_id", prestataire.id)
     .neq("statut", "annule")
     .gte("date", ajouterJours(aujourdhui, -7))
@@ -44,7 +44,7 @@ export default async function EquipierPage({ params }: PageProps<"/equipe/[jeton
         montant: string | null;
         note: string | null;
         anomalies_detectees: string | null;
-        logement: { nom: string; adresse: string } | null;
+        logement: { nom: string; adresse: string; checklist_menage: string | null; photos_menage_min: number } | null;
       }[]
     >();
 
@@ -80,6 +80,9 @@ export default async function EquipierPage({ params }: PageProps<"/equipe/[jeton
           logement: m.logement?.nom ?? "Logement",
           adresse: m.logement?.adresse ?? "",
           arriveeLeMemeJour: jourDArrivee.has(`${m.logement_id}|${m.date}`),
+          // Check-list et photos demandées : pour un ménage seulement, pas pour une intervention.
+          checklist: m.type === "menage" ? lignesChecklist(m.logement?.checklist_menage ?? null) : [],
+          photosDemandees: m.type === "menage" ? (m.logement?.photos_menage_min ?? 0) : 0,
         }),
       )}
     />

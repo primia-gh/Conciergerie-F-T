@@ -15,6 +15,9 @@ export type MissionEquipier = {
   logement: string;
   adresse: string;
   arriveeLeMemeJour: boolean;
+  /** Points à cocher pour terminer (vide : aucune check-list). */
+  checklist: string[];
+  photosDemandees: number;
 };
 
 const euros = (montant: number) => montant.toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
@@ -68,7 +71,7 @@ function CarteMission({ mission, jeton, aujourdhui }: { mission: MissionEquipier
       ) : (
         <div className="flex flex-col gap-4 border-t border-border pt-4">
           {mission.statut === "planifie" && <BoutonConfirmer jeton={jeton} missionId={mission.id} />}
-          {mission.date <= aujourdhui && <FormulaireTerminer jeton={jeton} missionId={mission.id} />}
+          {mission.date <= aujourdhui && <FormulaireTerminer jeton={jeton} missionId={mission.id} checklist={mission.checklist} photosDemandees={mission.photosDemandees} />}
         </div>
       )}
     </li>

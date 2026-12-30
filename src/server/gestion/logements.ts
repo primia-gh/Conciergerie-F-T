@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { assertRole } from "@/server/auth/guards";
 import { ecrireAuJournal } from "@/lib/agent/journal";
 import { plateformeDuLien } from "@/lib/adapters/pms/ical";
+import { PHOTOS_MIN_MAX, lignesChecklist } from "@/lib/menages";
 import { enregistrerPhotos, photosDuFormulaire, supprimerPhotoDuDepot } from "./photos";
 
 export type EtatFormulaire = { error: string | null; success?: string };
@@ -54,6 +55,9 @@ export async function modifierLogement(logementId: string, _avant: EtatFormulair
   const caution = montant(texte(donnees, "caution", 12));
   const airbnb = lienAnnonce(texte(donnees, "annonceAirbnbUrl", 500), "airbnb");
   const booking = lienAnnonce(texte(donnees, "annonceBookingUrl", 500), "booking");
+  // Check-list de fin de ménage : une ligne par point, remise au propre (puces, doublons, lignes vides retirés).
+  const checklist = lignesChecklist(String(donnees.get("checklistMenage") ?? "").slice(0, 3000)).join("\n");
+  const photosMin = entier(texte(donnees, "photosMenageMin", 2) || "0", 0, PHOTOS_MIN_MAX);
 
   if (!nom || !adresse) return { error: "Le nom et l'adresse sont obligatoires." };
   if ((heureArrivee && !HEURE.test(heureArrivee)) || (heureDepart && !HEURE.test(heureDepart))) return { error: "Les heures s'écrivent comme 16:00." };
@@ -61,6 +65,7 @@ export async function modifierLogement(logementId: string, _avant: EtatFormulair
   if (dureeMenage === undefined) return { error: "La durée du ménage s'indique en minutes, entre 15 et 600." };
   if (sejourMinimum === undefined) return { error: "Le séjour minimum s'indique en nuits, entre 1 et 365." };
   if ([prixBase, prixHaute, fraisMenage, caution].includes(undefined)) return { error: "Les montants doivent être des nombres, par exemple 85 ou 85,50." };
+  if (photosMin === undefined) return { error: `Le nombre de photos demandées va de 0 à ${PHOTOS_MIN_MAX}.` };
   if (airbnb === undefined) return { error: "Le lien de l'annonce Airbnb doit commencer par https:// et venir d'Airbnb." };
   if (booking === undefined) return { error: "Le lien de l'annonce Booking doit commencer par https:// et venir de Booking." };
 
@@ -81,6 +86,8 @@ export async function modifierLogement(logementId: string, _avant: EtatFormulair
       caution,
       annonce_airbnb_url: airbnb,
       annonce_booking_url: booking,
+      checklist_menage: checklist || null,
+      photos_menage_min: photosMin ?? 0,
       updated_at: new Date().toISOString(),
     })
     .eq("id", logementId);
