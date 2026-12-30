@@ -27,7 +27,7 @@ function pageDe(href) {
   const h = u.hash.slice(1);
   const t = {
     "/": "accueil", "/proprietaires": "offre", "/login": "connexion", "/admin/dashboard": "aujourdhui", "/admin/menages": "menages",
-    "/admin/menages/equipe": "equipe", "/admin/messages": "messages", "/admin/fiches": "logements", "/admin/incidents": "incidents",
+    "/admin/menages/equipe": "equipe", "/admin/menages/recurrentes": "recurrentes", "/admin/calendrier/import": "import", "/admin/messages": "messages", "/admin/fiches": "logements", "/admin/incidents": "incidents",
     "/admin/stocks": "stocks", "/admin/pilotage": "pilotage", "/admin/facturation": "facturation", "/admin/facturation/reglages": "reglages",
   };
   if (p === "/admin/calendrier") return [u.searchParams.get("sejour") ? "calendrier-sejour" : "calendrier", h];
@@ -92,8 +92,8 @@ async function preparer(avec) {
   const jetonSejour = sql("select jeton_sejour from reservation where nom_voyageur = 'Chloé B.'");
   const ECRANS = [
     ["accueil", "/", false], ["offre", "/proprietaires", false], ["connexion", "/login", false],
-    ["aujourdhui", "/admin/dashboard", true], ["calendrier", "/admin/calendrier", true], ["calendrier-sejour", `/admin/calendrier?sejour=${sejour}`, true],
-    ["messages", "/admin/messages", true], ["menages", "/admin/menages", true], ["equipe", "/admin/menages/equipe", true],
+    ["aujourdhui", "/admin/dashboard", true], ["calendrier", "/admin/calendrier", true], ["calendrier-sejour", `/admin/calendrier?sejour=${sejour}`, true], ["import", "/admin/calendrier/import", true],
+    ["messages", "/admin/messages", true], ["menages", "/admin/menages", true], ["recurrentes", "/admin/menages/recurrentes", true], ["equipe", "/admin/menages/equipe", true],
     ["logements", "/admin/fiches", true], ["logement", `/admin/fiches/ft/logements/${L1}`, true],
     ["incidents", "/admin/incidents", true], ["stocks", "/admin/stocks", true], ["pilotage", "/admin/pilotage", true],
     ["facturation", "/admin/facturation", true], ["reglages", "/admin/facturation/reglages", true], ["document", `/admin/facturation/${doc}`, true],

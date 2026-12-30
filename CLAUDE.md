@@ -301,6 +301,8 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > différent n'est remplacé que si le Gérant coche la case ; date ambiguë (jour ou mois en premier)
 > signalée. Excel et PDF refusés avec une explication. Aucune modification de la base.
 > **Jamais essayé avec un vrai fichier Airbnb ou Booking.**
+> **Démonstration refaite (2026-12-30, PAS en ligne)** : 21 écrans, avec les tâches récurrentes et
+> l'import d'un relevé (`donnees-demo.sql` crée trois tâches d'exemple).
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

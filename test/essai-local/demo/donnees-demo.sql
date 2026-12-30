@@ -1,7 +1,7 @@
 -- Jeu de données FICTIF de la démonstration (/demo). À jouer sur la base temporaire
 -- du banc d'essai, JAMAIS sur une vraie base : il vide toute la gestion.
 -- Les dates sont relatives à aujourd'hui (heure de Paris) : le jeu se rejoue tel quel.
-truncate message_envoye, modele_message, document_facturation, compteur_facturation, photo_gestion, avis, stock_article, incident, menage, reservation, calendrier_source, logement, prestataire, bien_prospect, proprietaire restart identity cascade;
+truncate tache_recurrente, message_envoye, modele_message, document_facturation, compteur_facturation, photo_gestion, avis, stock_article, incident, menage, reservation, calendrier_source, logement, prestataire, bien_prospect, proprietaire restart identity cascade;
 update parametre_facturation set raison_sociale = null, adresse = null, siret = null, regime_tva = null where id = 1;
 update regle set niveau_autonomie = 'propose';
 
@@ -102,5 +102,14 @@ insert into modele_message (nom, declencheur, decalage_jours, heure, ordre, cont
   ('Pénalité', 'arrivee', 0, 16, 3, ''),
   ('Départ', 'depart', 0, 8, 4, E'Bonjour {prenom_voyageur},\n\nNous espérons que votre séjour s''est bien passé. Le départ se fait avant {heure_checkout}.\nMerci de fermer les fenêtres et de laisser les clés à l''intérieur.\n\nBonne route,\nConciergerie F&T'),
   ('Remerciement et avis', 'depart', 0, 10, 5, '');
+
+-- Tâches récurrentes : trois exemples, avec la mission que le site aurait créée pour les deux premières.
+insert into tache_recurrente (id, logement_id, prestataire_id, nom, intervalle, unite, prochaine_date, montant, consignes, actif) values
+  ('dddddddd-0000-4000-8000-000000000001', 'cccccccc-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000003', 'Inspection du logement', 3, 'mois', (now() at time zone 'Europe/Paris')::date + 12 + interval '3 months', 60, 'Vérifier les détecteurs de fumée, les joints et les ampoules.', true),
+  ('dddddddd-0000-4000-8000-000000000002', 'cccccccc-0000-4000-8000-000000000002', null, 'Ramonage de la cheminée', 12, 'mois', (now() at time zone 'Europe/Paris')::date + 20 + interval '12 months', null, null, true),
+  ('dddddddd-0000-4000-8000-000000000003', 'cccccccc-0000-4000-8000-000000000003', 'bbbbbbbb-0000-4000-8000-000000000001', 'Grand ménage de printemps', 6, 'mois', (now() at time zone 'Europe/Paris')::date + 75, 90, null, false);
+insert into menage (logement_id, prestataire_id, date, type, statut, montant, note, tache_recurrente_id) values
+  ('cccccccc-0000-4000-8000-000000000001', 'bbbbbbbb-0000-4000-8000-000000000003', (now() at time zone 'Europe/Paris')::date + 12, 'intervention', 'planifie', 60, 'Inspection du logement : Vérifier les détecteurs de fumée, les joints et les ampoules.', 'dddddddd-0000-4000-8000-000000000001'),
+  ('cccccccc-0000-4000-8000-000000000002', null, (now() at time zone 'Europe/Paris')::date + 20, 'intervention', 'planifie', null, 'Ramonage de la cheminée', 'dddddddd-0000-4000-8000-000000000002');
 
 select 'séjours' as quoi, count(*) from reservation union all select 'missions', count(*) from menage union all select 'modèles', count(*) from modele_message;
