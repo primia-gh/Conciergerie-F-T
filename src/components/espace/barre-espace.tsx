@@ -14,7 +14,7 @@ import {
 import { NotificationsBell, type NotificationRow } from "@/components/features/notifications-bell";
 import { signOut } from "@/server/auth/actions";
 import { cn } from "@/lib/utils";
-import { ESPACES, lienActif, type RoleEspace } from "./navigation";
+import { ESPACES, entreesDuMenu, lienActif, type RoleEspace } from "./navigation";
 
 const ROLE_LIBELLES: Record<RoleEspace, string> = {
   client: "Client",
@@ -41,9 +41,9 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
   const [menuOuvert, setMenuOuvert] = useState(false);
   const idPanneau = useId();
   const initiale = (prenom?.trim()[0] ?? nomComplet.trim()[0] ?? "?").toUpperCase();
-  // Le Gérant a six rubriques : le menu complet n'apparaît qu'en très grand écran.
-  // Plus le menu est long, plus il faut d'écran pour l'afficher en ligne ; en dessous, il passe dans le menu déroulant.
-  const seuil = espace.liens.length > 7 ? "2xl" : espace.liens.length > 3 ? "xl" : "lg";
+  const entrees = entreesDuMenu(espace.liens);
+  // Plus le menu compte d'entrées, plus il faut d'écran pour l'afficher en ligne ; en dessous, il passe dans le panneau « Menu ».
+  const seuil = entrees.length > 7 ? "2xl" : entrees.length > 3 ? "xl" : "lg";
 
   // Échap referme le panneau mobile.
   useEffect(() => {
@@ -69,7 +69,7 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
           ) : (
             <>
               <span className="font-display text-xl whitespace-nowrap sm:text-2xl">
-                Conciergerie <em className="text-accent-hover">Premium</em>
+                Conciergerie <em className="text-accent-hover">F&amp;T</em>
               </span>
               <span className="hidden border-l border-border pl-3 text-[0.7rem] font-medium tracking-[0.18em] whitespace-nowrap text-fg-muted uppercase md:inline">
                 {espace.nom}
@@ -82,21 +82,52 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
           aria-label={espace.nom}
           className={cn("ml-6 hidden items-center gap-1", seuil === "2xl" ? "min-[1536px]:flex" : seuil === "xl" ? "xl:flex" : "lg:flex")}
         >
-          {espace.liens.map((lien) => {
-            const actif = lienActif(lien, chemin);
-            return (
-              <Link
-                key={lien.href}
-                href={lien.href}
-                aria-current={actif ? "page" : undefined}
-                className={cn(
-                  "relative flex min-h-11 items-center px-3 text-sm whitespace-nowrap transition-colors",
+          {entrees.map((entree) => {
+            if (entree.type === "lien") {
+              const actif = lienActif(entree.lien, chemin);
+              return (
+                <Link
+                  key={entree.lien.href}
+                  href={entree.lien.href}
+                  aria-current={actif ? "page" : undefined}
+                  className={cn(
+                  "relative flex min-h-11 items-center gap-1 px-3 text-sm whitespace-nowrap transition-colors",
                   "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-accent after:transition-opacity",
                   actif ? "text-fg after:opacity-100" : "text-fg-muted after:opacity-0 hover:text-fg",
-                )}
-              >
-                {lien.libelle}
-              </Link>
+                  )}
+                >
+                  {entree.lien.libelle}
+                </Link>
+              );
+            }
+            // Une rubrique : son intitulé ouvre la liste de ses écrans, et reste souligné quand on est dans l'un d'eux.
+            const actif = entree.liens.some((l) => lienActif(l, chemin));
+            return (
+              <Dropdown key={entree.libelle}>
+                <DropdownTrigger asChild>
+                  <button
+                    type="button"
+                    className={cn(
+                    "relative flex min-h-11 items-center gap-1 px-3 text-sm whitespace-nowrap transition-colors",
+                    "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-accent after:transition-opacity",
+                    actif ? "text-fg after:opacity-100" : "text-fg-muted after:opacity-0 hover:text-fg",
+                      "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=open]:text-fg",
+                    )}
+                  >
+                    {entree.libelle}
+                    <ChevronDown aria-hidden="true" className="h-3.5 w-3.5" />
+                  </button>
+                </DropdownTrigger>
+                <DropdownContent align="start" className="w-56 p-1">
+                  {entree.liens.map((lien) => (
+                    <DropdownItem key={lien.href} asChild className="min-h-11 px-3">
+                      <Link href={lien.href} aria-current={lienActif(lien, chemin) ? "page" : undefined} className="aria-[current=page]:text-accent">
+                        {lien.libelle}
+                      </Link>
+                    </DropdownItem>
+                  ))}
+                </DropdownContent>
+              </Dropdown>
             );
           })}
         </nav>
@@ -143,21 +174,29 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
           )}
         >
           <nav aria-label={`${espace.nom} (menu)`} className="mx-auto flex max-w-6xl flex-col px-4 py-3 sm:px-6">
-            {espace.liens.map((lien) => {
-              const actif = lienActif(lien, chemin);
+            {entrees.map((entree) => {
+              const liens = entree.type === "lien" ? [entree.lien] : entree.liens;
               return (
-                <Link
-                  key={lien.href}
-                  href={lien.href}
-                  aria-current={actif ? "page" : undefined}
-                  onClick={() => setMenuOuvert(false)}
-                  className={cn(
-                    "flex min-h-12 items-center border-l-2 pl-4 text-base transition-colors",
-                    actif ? "border-accent text-fg" : "border-transparent text-fg-muted hover:text-fg",
-                  )}
-                >
-                  {lien.libelle}
-                </Link>
+                <div key={entree.type === "lien" ? entree.lien.href : entree.libelle} className="flex flex-col">
+                  {entree.type === "rubrique" && <p className="mt-3 mb-1 pl-4 text-[0.7rem] font-medium tracking-[0.18em] text-fg-faint uppercase">{entree.libelle}</p>}
+                  {liens.map((lien) => {
+                    const actif = lienActif(lien, chemin);
+                    return (
+                      <Link
+                        key={lien.href}
+                        href={lien.href}
+                        aria-current={actif ? "page" : undefined}
+                        onClick={() => setMenuOuvert(false)}
+                        className={cn(
+                          "flex min-h-12 items-center border-l-2 pl-4 text-base transition-colors",
+                          actif ? "border-accent text-fg" : "border-transparent text-fg-muted hover:text-fg",
+                        )}
+                      >
+                        {lien.libelle}
+                      </Link>
+                    );
+                  })}
+                </div>
               );
             })}
           </nav>

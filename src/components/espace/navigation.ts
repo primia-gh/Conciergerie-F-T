@@ -9,6 +9,8 @@ export type LienEspace = {
   aussi?: string[];
   /** Adresses qui ne le rendent jamais actif, même si elles commencent pareil. */
   sauf?: string[];
+  /** Rubrique du menu : les liens d'une même rubrique sont rangés sous un seul intitulé. */
+  groupe?: string;
 };
 
 export type Espace = {
@@ -34,17 +36,18 @@ export const ESPACES: Record<RoleEspace, Espace> = {
   admin: {
     nom: "Espace du Gérant",
     accueil: "/admin/dashboard",
+    // Onze écrans, cinq entrées de menu : l'accueil, puis quatre rubriques.
     liens: [
-      { href: "/admin/dashboard", libelle: "Tableau de bord" },
-      { href: "/admin/calendrier", libelle: "Calendrier" },
-      { href: "/admin/menages", libelle: "Ménages" },
-      { href: "/admin/incidents", libelle: "Incidents" },
-      { href: "/admin/pilotage", libelle: "Pilotage" },
-      { href: "/admin/stocks", libelle: "Stocks" },
-      { href: "/admin/facturation", libelle: "Facturation" },
-      { href: "/admin/boite", libelle: "Boîte de réception" },
-      { href: "/admin/fiches", libelle: "Fiches" },
-      { href: "/admin/ft", libelle: "Agent F&T" },
+      { href: "/admin/dashboard", libelle: "Aujourd'hui" },
+      { href: "/admin/calendrier", libelle: "Calendrier", groupe: "Séjours" },
+      { href: "/admin/menages", libelle: "Ménages et équipe", groupe: "Séjours" },
+      { href: "/admin/fiches", libelle: "Logements et fiches", groupe: "Logements" },
+      { href: "/admin/incidents", libelle: "Incidents", groupe: "Logements" },
+      { href: "/admin/stocks", libelle: "Stocks", groupe: "Logements" },
+      { href: "/admin/pilotage", libelle: "Pilotage", groupe: "Gestion" },
+      { href: "/admin/facturation", libelle: "Facturation", groupe: "Gestion" },
+      { href: "/admin/boite", libelle: "Boîte de réception", groupe: "Assistant" },
+      { href: "/admin/ft", libelle: "Prospects et réglages", groupe: "Assistant" },
     ],
     // « ?from=app » : l'accueil renvoie sinon un utilisateur connecté vers son espace.
     voirLeSite: "/?from=app",
@@ -73,4 +76,18 @@ export function lienNotification(role: RoleEspace, payload: unknown): string | n
   if (role === "client") return `/client/requests/${requestId}`;
   if (role === "concierge") return `/concierge/requests/${requestId}`;
   return null;
+}
+
+export type EntreeMenu = { type: "lien"; lien: LienEspace } | { type: "rubrique"; libelle: string; liens: LienEspace[] };
+
+/** Regroupe les liens par rubrique, dans l'ordre où ils sont déclarés. */
+export function entreesDuMenu(liens: LienEspace[]): EntreeMenu[] {
+  const entrees: EntreeMenu[] = [];
+  for (const lien of liens) {
+    const derniere = entrees[entrees.length - 1];
+    if (!lien.groupe) entrees.push({ type: "lien", lien });
+    else if (derniere?.type === "rubrique" && derniere.libelle === lien.groupe) derniere.liens.push(lien);
+    else entrees.push({ type: "rubrique", libelle: lien.groupe, liens: [lien] });
+  }
+  return entrees;
 }

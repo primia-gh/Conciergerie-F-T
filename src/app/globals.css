@@ -422,6 +422,8 @@ body:has(.theme-premium) {
  * Contrastes du texte vérifiés ≥ 4,5 (cuivre #ec8248 sur encre, #a8450f sur pierre,
  * blanc sur bouton #b94f18).
  */
+/* `:root` : les menus déroulants et fenêtres s'affichent hors de l'enveloppe de la page. */
+:root,
 .theme-cuivre,
 .theme-ft {
   --color-bg: #0d1411;

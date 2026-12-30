@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ESPACES, lienActif, lienNotification } from "./navigation";
+import { ESPACES, entreesDuMenu, lienActif, lienNotification } from "./navigation";
 
 // Liens de l'ancien espace client : la règle reste testée sur des adresses imbriquées.
 const mesDemandes = { href: "/client/dashboard", libelle: "Mes demandes", aussi: ["/client/requests/"], sauf: ["/client/requests/new"] };
@@ -38,5 +38,22 @@ describe("lienNotification", () => {
     expect(lienNotification("client", null)).toBeNull();
     expect(lienNotification("client", { requestId: "../../admin" })).toBeNull();
     expect(lienNotification("client", { requestId: "//exemple.com" })).toBeNull();
+  });
+});
+
+describe("entreesDuMenu", () => {
+  it("range les écrans du Gérant en un accueil et quatre rubriques", () => {
+    const entrees = entreesDuMenu(ESPACES.admin.liens);
+    expect(entrees.map((e) => (e.type === "lien" ? e.lien.libelle : `${e.libelle} (${e.liens.length})`))).toEqual([
+      "Aujourd'hui",
+      "Séjours (2)",
+      "Logements (3)",
+      "Gestion (2)",
+      "Assistant (2)",
+    ]);
+  });
+
+  it("laisse tel quel un menu sans rubrique", () => {
+    expect(entreesDuMenu([{ href: "/a", libelle: "A" }, { href: "/b", libelle: "B" }])).toHaveLength(2);
   });
 });
