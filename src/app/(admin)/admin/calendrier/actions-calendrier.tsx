@@ -10,6 +10,7 @@ import { envoyerSansVider } from "@/hooks/envoyer-sans-vider";
 import {
   ajouterSource,
   annulerReservationDirecte,
+  completerSejour,
   creerReservationDirecte,
   retirerSource,
   synchroniserMaintenant,
@@ -214,5 +215,48 @@ export function BoutonAnnulerSejour({ id, blocage }: { id: string; blocage: bool
       confirmation={blocage ? "Oui, rouvrir" : "Oui, annuler"}
       action={() => annulerReservationDirecte(id)}
     />
+  );
+}
+
+/** Voyageur, personnes, montant et note d'un séjour : ce que les liens de calendrier ne donnent pas. */
+export function FormulaireSejour({
+  id,
+  nomVoyageur,
+  nombrePersonnes,
+  montant,
+  note,
+}: {
+  id: string;
+  nomVoyageur: string | null;
+  nombrePersonnes: number | null;
+  montant: number | null;
+  note: string | null;
+}) {
+  const [etat, action, enCours] = useActionState(completerSejour.bind(null, id), initial);
+  return (
+    <form onSubmit={envoyerSansVider(action)} className="flex flex-col gap-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-1.5 lg:col-span-2">
+          <Label htmlFor="sejour-nom">Nom du voyageur</Label>
+          <Input id="sejour-nom" name="nomVoyageur" maxLength={120} autoComplete="off" defaultValue={nomVoyageur ?? ""} disabled={enCours} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sejour-personnes">Personnes</Label>
+          <Input id="sejour-personnes" name="nombrePersonnes" type="number" min={1} max={50} defaultValue={nombrePersonnes ?? ""} disabled={enCours} />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="sejour-montant">Montant du séjour, en €</Label>
+          <Input id="sejour-montant" name="montant" inputMode="decimal" defaultValue={montant ?? ""} disabled={enCours} />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="sejour-note">Note</Label>
+        <Input id="sejour-note" name="note" maxLength={500} defaultValue={note ?? ""} disabled={enCours} />
+      </div>
+      <Message etat={etat} />
+      <Button type="submit" variant="secondary" size="sm" disabled={enCours} className="self-start">
+        {enCours ? "Enregistrement…" : "Enregistrer"}
+      </Button>
+    </form>
   );
 }

@@ -8,7 +8,7 @@ import { ajouterJours } from "@/lib/calendrier";
 import { dateLongue } from "@/lib/dates";
 import { LIBELLE_STATUT, LIBELLE_TYPE, rotationsDuJour, type ReservationPourMenage, type StatutMission } from "@/lib/menages";
 import { cn } from "@/lib/utils";
-import { BoutonAction, ChoixPrestataire, FormulaireMission, FormulaireNouvelleMission } from "./actions-menages";
+import { BoutonAction, ChoixPrestataire, FormulaireMission, FormulaireNouvelleMission, NoteMenage } from "./actions-menages";
 import { euros, type LogementMenage, type Mission, type PrestataireMenage } from "./donnees";
 
 const VARIANTE_STATUT: Record<string, "neutral" | "accent" | "success" | "warning" | "danger"> = {
@@ -264,7 +264,8 @@ export function VueMenages({
                       )}
                       <Galerie photos={photos[mission.id] ?? []} description="Photo de fin de ménage" className="mt-2 grid w-full max-w-md grid-cols-6 gap-1.5" />
                     </span>
-                    <span className="flex items-center gap-3">
+                    <span className="flex flex-wrap items-center gap-3">
+                      {mission.type === "menage" && <NoteMenage id={mission.id} note={mission.noteQualite} />}
                       {mission.montant !== null && <span className="text-fg-muted">{euros(mission.montant)}</span>}
                       {mission.payeLe ? <Badge variant="success">Payé</Badge> : <Badge variant="neutral">À payer</Badge>}
                       <BoutonAction action={{ type: "statut", id: mission.id, statut: "planifie" }} variante="ghost">

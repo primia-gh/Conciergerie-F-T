@@ -24,6 +24,8 @@ export type Mission = {
   note: string | null;
   anomalie: string | null;
   payeLe: string | null;
+  /** Avis du Gérant sur la qualité, de 1 à 5. */
+  noteQualite: number | null;
 };
 
 export type LigneMission = {
@@ -38,8 +40,9 @@ export type LigneMission = {
   note: string | null;
   anomalies_detectees: string | null;
   paye_le: string | null;
+  note_qualite: number | null;
 };
-export const COLONNES_MISSION = "id, logement_id, reservation_id, prestataire_id, date, type, statut, montant, note, anomalies_detectees, paye_le";
+export const COLONNES_MISSION = "id, logement_id, reservation_id, prestataire_id, date, type, statut, montant, note, anomalies_detectees, paye_le, note_qualite";
 
 export const versMission = (m: LigneMission): Mission => ({
   id: m.id,
@@ -53,6 +56,7 @@ export const versMission = (m: LigneMission): Mission => ({
   note: m.note,
   anomalie: m.anomalies_detectees,
   payeLe: m.paye_le,
+  noteQualite: m.note_qualite,
 });
 
 export type LignePrestataire = {

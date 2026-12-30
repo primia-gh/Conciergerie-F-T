@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
+import { Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +20,7 @@ import {
   renouvelerLienPrestataire,
   type EtatFormulaire,
 } from "@/server/gestion/menages";
+import { noterMenage } from "@/server/gestion/pilotage";
 import type { PrestataireMenage } from "./donnees";
 
 const initial: EtatFormulaire = { error: null };
@@ -258,5 +260,27 @@ export function FormulairePrestataire({ prestataire }: { prestataire?: Prestatai
         {enCours ? "Enregistrement…" : p ? "Enregistrer" : "Ajouter le prestataire"}
       </Button>
     </form>
+  );
+}
+
+/** Avis du Gérant sur un ménage terminé : cinq étoiles, un nouveau clic sur la note en place la retire. */
+export function NoteMenage({ id, note }: { id: string; note: number | null }) {
+  const [enCours, demarrer] = useTransition();
+  return (
+    <span role="group" aria-label="Qualité du ménage" className="flex items-center">
+      {[1, 2, 3, 4, 5].map((n) => (
+        <button
+          key={n}
+          type="button"
+          disabled={enCours}
+          aria-pressed={note === n}
+          aria-label={`${n} sur 5`}
+          onClick={() => demarrer(() => noterMenage(id, note === n ? 0 : n))}
+          className="flex h-11 w-7 items-center justify-center text-fg-faint transition-colors hover:text-accent disabled:opacity-40"
+        >
+          <Star aria-hidden="true" className={`h-4 w-4 ${note !== null && n <= note ? "fill-accent text-accent" : ""}`} />
+        </button>
+      ))}
+    </span>
   );
 }

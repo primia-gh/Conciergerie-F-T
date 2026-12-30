@@ -164,6 +164,40 @@ export async function creerReservationDirecte(_avant: EtatFormulaire, donnees: F
   return { error: null, success: type === "blocage" ? "Dates fermées enregistrées." : "Réservation enregistrée." };
 }
 
+/**
+ * Complète un séjour venu d'Airbnb ou de Booking avec ce que leur lien de
+ * calendrier ne donne pas : le voyageur, le nombre de personnes, le montant.
+ * La lecture suivante des calendriers ne touche pas à ces champs.
+ */
+export async function completerSejour(reservationId: string, _avant: EtatFormulaire, donnees: FormData): Promise<EtatFormulaire> {
+  await assertRole("admin");
+  if (!UUID.test(reservationId)) return { error: "Séjour introuvable." };
+
+  const saisi = texte(donnees, "montant", 12);
+  const montant = saisi ? Number.parseFloat(saisi.replace(",", ".")) : null;
+  const personnes = texte(donnees, "nombrePersonnes", 3);
+  const nombre = personnes ? Number(personnes) : null;
+  if (montant !== null && !(Number.isFinite(montant) && montant >= 0 && montant < 1_000_000)) return { error: "Le montant doit être un nombre, par exemple 480 ou 480,50." };
+  if (nombre !== null && !(Number.isInteger(nombre) && nombre >= 1 && nombre <= 50)) return { error: "Le nombre de personnes est un entier entre 1 et 50." };
+
+  const supabase = await createClient();
+  const { error } = await supabase
+    .from("reservation")
+    .update({
+      montant: montant === null ? null : montant.toFixed(2),
+      nombre_personnes: nombre,
+      nom_voyageur: texte(donnees, "nomVoyageur", 120) || null,
+      note: texte(donnees, "note", 500) || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", reservationId)
+    .eq("type", "reservation");
+  if (error) return { error: "L'enregistrement a échoué. Réessayez." };
+  revalidatePath(PAGE);
+  revalidatePath("/admin/pilotage");
+  return { error: null, success: "Enregistré." };
+}
+
 /** Annule une réservation directe ou rouvre des dates fermées par le Gérant (jamais une réservation de plateforme). */
 export async function annulerReservationDirecte(reservationId: string): Promise<void> {
   await assertRole("admin");

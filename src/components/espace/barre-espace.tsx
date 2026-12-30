@@ -42,7 +42,8 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
   const idPanneau = useId();
   const initiale = (prenom?.trim()[0] ?? nomComplet.trim()[0] ?? "?").toUpperCase();
   // Le Gérant a six rubriques : le menu complet n'apparaît qu'en très grand écran.
-  const seuil = espace.liens.length > 3 ? "xl" : "lg";
+  // Plus le menu est long, plus il faut d'écran pour l'afficher en ligne ; en dessous, il passe dans le menu déroulant.
+  const seuil = espace.liens.length > 7 ? "2xl" : espace.liens.length > 3 ? "xl" : "lg";
 
   // Échap referme le panneau mobile.
   useEffect(() => {
@@ -79,7 +80,7 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
 
         <nav
           aria-label={espace.nom}
-          className={cn("ml-6 hidden items-center gap-1", seuil === "xl" ? "xl:flex" : "lg:flex")}
+          className={cn("ml-6 hidden items-center gap-1", seuil === "2xl" ? "min-[1400px]:flex" : seuil === "xl" ? "xl:flex" : "lg:flex")}
         >
           {espace.liens.map((lien) => {
             const actif = lienActif(lien, chemin);
@@ -103,7 +104,7 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
         <div className="ml-auto flex items-center gap-1 sm:gap-2">
           {espace.notifications && <NotificationsBell notifications={notifications} role={role} />}
 
-          <div className={cn("hidden", seuil === "xl" ? "xl:block" : "lg:block")}>
+          <div className={cn("hidden", seuil === "2xl" ? "min-[1400px]:block" : seuil === "xl" ? "xl:block" : "lg:block")}>
             <MenuCompte
               initiale={initiale}
               prenom={prenom}
@@ -120,7 +121,7 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
             onClick={() => setMenuOuvert((o) => !o)}
             className={cn(
               "flex h-11 items-center gap-2 rounded-full px-3 text-sm text-fg transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-              seuil === "xl" ? "xl:hidden" : "lg:hidden",
+              seuil === "2xl" ? "min-[1400px]:hidden" : seuil === "xl" ? "xl:hidden" : "lg:hidden",
             )}
           >
             {menuOuvert ? (
@@ -138,7 +139,7 @@ export function BarreEspace({ role, prenom, nomComplet, notifications }: Props) 
           id={idPanneau}
           className={cn(
             "max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-bg-subtle",
-            seuil === "xl" ? "xl:hidden" : "lg:hidden",
+            seuil === "2xl" ? "min-[1400px]:hidden" : seuil === "xl" ? "xl:hidden" : "lg:hidden",
           )}
         >
           <nav aria-label={`${espace.nom} (menu)`} className="mx-auto flex max-w-6xl flex-col px-4 py-3 sm:px-6">

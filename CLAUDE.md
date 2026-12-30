@@ -127,6 +127,16 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > `/guide/[id]` refait avec les photos. Les tarifs sont des repères : le site ne modifie pas les
 > prix d'Airbnb et de Booking. **Migrations `0031` et `0032` à appliquer** (`0032` crée aussi le
 > dépôt de photos), après `0027` à `0030`.
+> **Lot 4 écrit, jamais essayé avec une base** : `/admin/pilotage` (taux d'occupation, séjours,
+> revenus, commission, coûts des ménages et des incidents, notes ; douze mois ; par logement ; par
+> canal ; avis des voyageurs saisis à la main ; notes de ménage par prestataire) et `/admin/stocks`
+> (articles par logement ou réserve commune, seuil d'alerte). Calculs dans `src/lib/pilotage.ts`.
+> **Les revenus ne comptent que les séjours dont le Gérant a saisi le montant** (détail d'un séjour
+> dans le calendrier, `completerSejour`) : les liens iCal ne le donnent pas ; les séjours sans
+> montant sont comptés à part et signalés. La commission applique `proprietaire.taux_commission`.
+> Le Gérant note chaque ménage terminé de 1 à 5 (`menage.note_qualite`). Graphiques en HTML
+> simple (`components/gestion/graphiques.tsx`), couleurs des canaux contrôlées pour les daltoniens.
+> **Migrations `0033` et `0034` à appliquer**, après `0027` à `0032`. Reste le lot 5 (facturation).
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit

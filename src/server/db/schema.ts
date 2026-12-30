@@ -740,6 +740,8 @@ export const menage = pgTable(
     confirmeLe: timestamp("confirme_le", { withTimezone: true }),
     termineLe: timestamp("termine_le", { withTimezone: true }),
     payeLe: timestamp("paye_le", { withTimezone: true }),
+    // Avis du Gérant sur la qualité du ménage, de 1 à 5 (lot 4).
+    noteQualite: integer("note_qualite"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -770,6 +772,43 @@ export const photoGestion = pgTable(
     index("photo_gestion_incident_idx").on(table.incidentId),
     index("photo_gestion_menage_idx").on(table.menageId),
   ],
+);
+
+// Avis des voyageurs (lot 4), saisis par le Gérant : Airbnb et Booking ne les
+// transmettent pas. `note` et `note_proprete` sur 5. `source` : airbnb, booking,
+// direct, autre.
+export const avis = pgTable(
+  "avis",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logementId: uuid("logement_id")
+      .notNull()
+      .references(() => logement.id, { onDelete: "cascade" }),
+    source: text("source").notNull(),
+    note: numeric("note", { precision: 2, scale: 1 }).notNull(),
+    noteProprete: numeric("note_proprete", { precision: 2, scale: 1 }),
+    commentaire: text("commentaire"),
+    dateAvis: date("date_avis").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("avis_logement_date_idx").on(table.logementId, table.dateAvis)],
+);
+
+// Stocks (lot 4) : linge, produits d'accueil, produits d'entretien. `logement_id`
+// vide = réserve commune. Une alerte s'affiche quand la quantité atteint le seuil.
+export const stockArticle = pgTable(
+  "stock_article",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logementId: uuid("logement_id").references(() => logement.id, { onDelete: "cascade" }),
+    nom: text("nom").notNull(),
+    categorie: text("categorie").notNull(),
+    quantite: integer("quantite").notNull().default(0),
+    seuilAlerte: integer("seuil_alerte").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("stock_article_logement_idx").on(table.logementId)],
 );
 
 // "Ce que l'agent a le droit de dire" — fiche offre F&T (portée globale) et

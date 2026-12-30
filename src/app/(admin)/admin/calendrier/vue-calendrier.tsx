@@ -17,7 +17,7 @@ import {
 } from "@/lib/calendrier";
 import { dateLongue, ilYa } from "@/lib/dates";
 import { cn } from "@/lib/utils";
-import { BoutonAnnulerSejour, BoutonRetirerSource, BoutonSynchroniser, FormulaireReservation, FormulaireSource } from "./actions-calendrier";
+import { BoutonAnnulerSejour, BoutonRetirerSource, BoutonSynchroniser, FormulaireReservation, FormulaireSejour, FormulaireSource } from "./actions-calendrier";
 
 export type LogementCalendrier = { id: string; nom: string; statut: string };
 export type SejourCalendrier = Sejour & {
@@ -318,6 +318,15 @@ export function VueCalendrier({
               </dl>
               {conflits.has(ouvert.id) && (
                 <p className="mt-5 text-sm text-danger">Ce séjour en chevauche un autre dans le même logement.</p>
+              )}
+              {ouvert.type === "reservation" && (
+                <details className="mt-5 border-t border-border pt-3" open={ouvert.montant === null}>
+                  <summary className="flex min-h-11 cursor-pointer items-center text-sm text-accent">
+                    {ouvert.montant === null ? "Compléter ce séjour (voyageur, montant)" : "Modifier le voyageur ou le montant"}
+                  </summary>
+                  <p className="mt-1 mb-4 text-xs text-fg-muted">Le montant sert aux revenus du pilotage. Une prochaine lecture des calendriers ne l&apos;efface pas.</p>
+                  <FormulaireSejour key={ouvert.id} id={ouvert.id} nomVoyageur={ouvert.nomVoyageur} nombrePersonnes={ouvert.nombrePersonnes} montant={ouvert.montant} note={ouvert.note} />
+                </details>
               )}
               <div className="mt-5">
                 {ouvert.canal === "direct" ? (

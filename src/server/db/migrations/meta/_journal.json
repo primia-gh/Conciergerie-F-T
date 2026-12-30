@@ -148,6 +148,13 @@
       "when": 1798622013761,
       "tag": "0031_gestion_logements_incidents_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798622778946,
+      "tag": "0033_gestion_pilotage_avis_stocks",
+      "breakpoints": true
     }
   ]
 }
