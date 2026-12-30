@@ -160,20 +160,6 @@ export function VueFiches({
         </details>
       </section>
 
-      <section id="fiches-premium" aria-labelledby="titre-premium" className="mt-12 scroll-mt-24">
-        <TitreSection id="titre-premium">Conciergerie Premium</TitreSection>
-        <ul className="mt-4 grid gap-3 md:grid-cols-2">
-          {SECTIONS_GLOBALES.premium.map((s) => (
-            <CarteSection
-              key={s.cle}
-              href={`/admin/fiches/premium/${s.cle}`}
-              libelle={s.libelle}
-              aide={s.aide}
-              fiche={resume.globales[`premium::${s.cle}`]}
-            />
-          ))}
-        </ul>
-      </section>
     </div>
   );
 }

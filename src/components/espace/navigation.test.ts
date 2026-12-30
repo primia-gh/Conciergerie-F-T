@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { ESPACES, lienActif, lienNotification } from "./navigation";
 
-const [mesDemandes, nouvelleDemande] = ESPACES.client.liens;
+// Liens de l'ancien espace client : la règle reste testée sur des adresses imbriquées.
+const mesDemandes = { href: "/client/dashboard", libelle: "Mes demandes", aussi: ["/client/requests/"], sauf: ["/client/requests/new"] };
+const nouvelleDemande = { href: "/client/requests/new", libelle: "Nouvelle demande" };
 const ID = "3f2b8c1e-4d5a-4b6c-9e7f-0a1b2c3d4e5f";
 
 describe("lienActif", () => {

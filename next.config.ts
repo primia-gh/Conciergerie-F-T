@@ -73,6 +73,20 @@ const nextConfig: NextConfig = {
       { source: "/location", destination: "/", permanent: false },
       { source: "/premium", destination: "/", permanent: false },
       { source: "/premium/:chemin*", destination: "/", permanent: false },
+      // Inscription et espaces Premium (client, concierge, partenaire) fermés :
+      // les comptes existants gardent « Mon compte » (export et suppression).
+      { source: "/signup", destination: "/login", permanent: false },
+      { source: "/signup/:chemin*", destination: "/login", permanent: false },
+      { source: "/client/:chemin*", destination: "/account", permanent: false },
+      { source: "/concierge/:chemin*", destination: "/account", permanent: false },
+      { source: "/partner/:chemin*", destination: "/account", permanent: false },
+      // Écrans Premium de l'espace du Gérant.
+      { source: "/admin/requests", destination: "/admin/dashboard", permanent: false },
+      { source: "/admin/requests/:chemin*", destination: "/admin/dashboard", permanent: false },
+      { source: "/admin/partners", destination: "/admin/dashboard", permanent: false },
+      { source: "/admin/partners/:chemin*", destination: "/admin/dashboard", permanent: false },
+      { source: "/admin/forfaits", destination: "/admin/dashboard", permanent: false },
+      { source: "/admin/forfaits/:chemin*", destination: "/admin/dashboard", permanent: false },
     ];
   },
   async headers() {

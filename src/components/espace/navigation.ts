@@ -27,49 +27,20 @@ export type Espace = {
  * « Mon compte » et « Se déconnecter » sont communs (menu du compte).
  */
 export const ESPACES: Record<RoleEspace, Espace> = {
-  client: {
-    nom: "Espace client",
-    accueil: "/client/dashboard",
-    liens: [
-      {
-        href: "/client/dashboard",
-        libelle: "Mes demandes",
-        aussi: ["/client/requests/"],
-        sauf: ["/client/requests/new"],
-      },
-      { href: "/client/requests/new", libelle: "Nouvelle demande" },
-      { href: "/client/forfait", libelle: "Ma formule" },
-    ],
-    voirLeSite: "/",
-    notifications: true,
-  },
-  concierge: {
-    nom: "Espace concierge",
-    accueil: "/concierge/dashboard",
-    liens: [{ href: "/concierge/dashboard", libelle: "Demandes", aussi: ["/concierge/requests/"] }],
-    voirLeSite: "/",
-    notifications: true,
-  },
-  partner: {
-    nom: "Espace partenaire",
-    accueil: "/partner/dashboard",
-    liens: [{ href: "/partner/dashboard", libelle: "Tableau de bord" }],
-    voirLeSite: "/",
-    notifications: false,
-  },
+  // Conciergerie Premium retirée (2026-12-30) : ces rôles n'ont plus que « Mon compte ».
+  client: { nom: "Mon compte", accueil: "/account", liens: [], voirLeSite: "/", notifications: false },
+  concierge: { nom: "Mon compte", accueil: "/account", liens: [], voirLeSite: "/", notifications: false },
+  partner: { nom: "Mon compte", accueil: "/account", liens: [], voirLeSite: "/", notifications: false },
   admin: {
     nom: "Espace du Gérant",
     accueil: "/admin/dashboard",
     liens: [
       { href: "/admin/dashboard", libelle: "Tableau de bord" },
-      { href: "/admin/requests", libelle: "Demandes" },
-      { href: "/admin/partners", libelle: "Partenaires" },
-      { href: "/admin/forfaits", libelle: "Formules" },
       { href: "/admin/boite", libelle: "Boîte de réception" },
       { href: "/admin/fiches", libelle: "Fiches" },
       { href: "/admin/ft", libelle: "Agent F&T" },
     ],
-    // Le Gérant pilote les deux activités : la page de choix (voir (accueil)/page.tsx).
+    // « ?from=app » : l'accueil renvoie sinon un utilisateur connecté vers son espace.
     voirLeSite: "/?from=app",
     notifications: false,
   },

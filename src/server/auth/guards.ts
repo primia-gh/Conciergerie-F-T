@@ -22,17 +22,13 @@ export async function requireRole(...allowed: Profile["role"][]): Promise<Profil
   return profile;
 }
 
+/**
+ * Depuis le retrait de Conciergerie Premium (2026-12-30), seul le Gérant a un
+ * espace : les anciens comptes client, concierge et partenaire n'ont plus que
+ * « Mon compte » (leurs espaces sont redirigés dans next.config.ts).
+ */
 export function dashboardPathForRole(role: Profile["role"]): string {
-  switch (role) {
-    case "client":
-      return "/client/dashboard";
-    case "concierge":
-      return "/concierge/dashboard";
-    case "admin":
-      return "/admin/dashboard";
-    case "partner":
-      return "/partner/dashboard";
-  }
+  return role === "admin" ? "/admin/dashboard" : "/account";
 }
 
 /**
