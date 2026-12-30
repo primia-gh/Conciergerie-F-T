@@ -983,3 +983,40 @@ export const demande = pgTable(
     index("demande_statut_created_idx").on(table.statut, table.createdAt),
   ],
 );
+
+// ─── Messages aux voyageurs (2026-12-30) ───
+// Modèles rédigés par le Gérant, remplis d'office avec les informations du séjour
+// et présentés au bon moment. Rien ne part tout seul : le Gérant copie le message
+// dans Airbnb ou Booking, puis le marque envoyé.
+export const modeleMessage = pgTable("modele_message", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  nom: text("nom").notNull(),
+  /** Texte avec variables entre accolades ({prenom_voyageur}, {lien_sejour}…). Vide : le modèle n'est jamais proposé. */
+  contenu: text("contenu").notNull().default(""),
+  /** Événement de référence : reservation (séjour enregistré), arrivee, depart, ou aucun (à la demande seulement). */
+  declencheur: text("declencheur").notNull().default("aucun"),
+  /** Jours par rapport à l'événement : -1 = la veille. */
+  decalageJours: integer("decalage_jours").notNull().default(0),
+  /** Heure (0 à 23, heure de Paris) à partir de laquelle le message est proposé. */
+  heure: integer("heure").notNull().default(9),
+  actif: boolean("actif").notNull().default(true),
+  ordre: integer("ordre").notNull().default(0),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Un message marqué « envoyé » pour un séjour : il n'est plus proposé.
+export const messageEnvoye = pgTable(
+  "message_envoye",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    reservationId: uuid("reservation_id")
+      .notNull()
+      .references(() => reservation.id, { onDelete: "cascade" }),
+    modeleId: uuid("modele_id")
+      .notNull()
+      .references(() => modeleMessage.id, { onDelete: "cascade" }),
+    envoyeLe: timestamp("envoye_le", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("message_envoye_sejour_modele_idx").on(table.reservationId, table.modeleId)],
+);

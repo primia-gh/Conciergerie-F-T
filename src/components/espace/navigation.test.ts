@@ -46,7 +46,7 @@ describe("entreesDuMenu", () => {
     const entrees = entreesDuMenu(ESPACES.admin.liens);
     expect(entrees.map((e) => (e.type === "lien" ? e.lien.libelle : `${e.libelle} (${e.liens.length})`))).toEqual([
       "Aujourd'hui",
-      "Séjours (2)",
+      "Séjours (3)",
       "Logements (3)",
       "Gestion (2)",
       "Assistant (2)",

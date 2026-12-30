@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { ajouterJours, aujourdhuiParis, joursDuMois, moisAffiche, type Sejour } from "@/lib/calendrier";
+import { lireMessagesPrets } from "@/server/gestion/messages-lecture";
 import { VueCalendrier, type LogementCalendrier, type SejourCalendrier, type SourceCalendrier } from "./vue-calendrier";
 
 export const metadata: Metadata = { title: "Calendrier" };
@@ -91,6 +92,10 @@ export default async function CalendrierPage({ searchParams }: PageProps<"/admin
     precheckinLe: r.precheckin_le,
   })) satisfies Sejour[];
 
+  // Messages prêts pour le séjour ouvert : tous les modèles remplis, envoyés ou non.
+  const idOuvert = typeof params.sejour === "string" && /^[0-9a-f-]{36}$/i.test(params.sejour) ? params.sejour : null;
+  const messagesDuSejour = idOuvert ? await lireMessagesPrets(supabase, { sejourId: idOuvert }) : [];
+
   return (
     <VueCalendrier
       mois={mois}
@@ -108,6 +113,7 @@ export default async function CalendrierPage({ searchParams }: PageProps<"/admin
         }),
       )}
       sejourOuvert={typeof params.sejour === "string" ? params.sejour : undefined}
+      messagesDuSejour={messagesDuSejour}
     />
   );
 }

@@ -16,6 +16,8 @@ import {
   Wrench,
 } from "lucide-react";
 import { EnTetePage, PAGE, TitreSection } from "@/components/espace/en-tete";
+import { CarteMessage } from "@/components/gestion/carte-message";
+import type { MessagePret } from "@/server/gestion/messages-lecture";
 import { NIVEAU_AUTONOMIE, libelleTache } from "@/components/espace/libelles";
 import { Badge } from "@/components/ui/badge";
 import { LIBELLE_CANAL, type Canal } from "@/lib/adapters/pms/types";
@@ -28,6 +30,8 @@ export type MissionDuJour = { id: string; type: string; statut: string; logement
 
 export type DonneesGerant = {
   prenom: string | null;
+  /** Messages aux voyageurs à envoyer maintenant, prêts à copier. */
+  messages: MessagePret[];
   aujourdhui: string;
   demain: string;
   aTraiter: {
@@ -173,6 +177,28 @@ export function VueGerant({ d }: { d: DonneesGerant }) {
             </Link>
           </span>
         </p>
+      )}
+
+      {/* ── Messages aux voyageurs dus maintenant ── */}
+      {d.messages.length > 0 && (
+        <section aria-labelledby="titre-messages" className="mt-10">
+          <TitreSection id="titre-messages" compte={d.messages.length}>
+            Messages à envoyer
+          </TitreSection>
+          <p className="mt-2 text-sm text-fg-muted">
+            Copiez le message dans Airbnb ou Booking, puis marquez-le envoyé.{" "}
+            <Link href="/admin/messages" className="underline underline-offset-4 hover:text-fg">
+              Modifier les modèles
+            </Link>
+          </p>
+          <ul className="mt-4 grid gap-4 lg:grid-cols-2">
+            {d.messages.map((m) => (
+              <li key={`${m.sejourId}-${m.modeleId}`} className="min-w-0">
+                <CarteMessage message={m} />
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {/* ── À traiter ── */}

@@ -5,6 +5,7 @@ import { ajouterJours, aujourdhuiParis, decalerMois, joursDuMois, libelleMois, t
 import { mentionsManquantes } from "@/lib/facturation";
 import { enAlerte } from "@/lib/pilotage";
 import { lireEmetteur } from "@/server/gestion/facturation-donnees";
+import { lireMessagesPrets } from "@/server/gestion/messages-lecture";
 import { VueGerant, type MissionDuJour, type MouvementDuJour } from "./vue-gerant";
 
 export const metadata: Metadata = { title: "Aujourd'hui" };
@@ -34,6 +35,7 @@ export default async function AdminDashboardPage() {
     { count: sejoursMoisDernier },
     { count: documentsMoisDernier },
     emetteur,
+    messages,
   ] = await Promise.all([
     // Boîte de réception : ce qui attend le Gérant.
     supabase.from("demande").select("id", { count: "exact", head: true }).eq("statut", "escalade").is("traite_le", null),
@@ -75,6 +77,8 @@ export default async function AdminDashboardPage() {
       .lte("date_depart", joursMoisDernier[joursMoisDernier.length - 1]),
     supabase.from("document_facturation").select("id", { count: "exact", head: true }).eq("periode", moisDernier),
     lireEmetteur(supabase),
+    // Messages aux voyageurs dus maintenant (rien ne part tout seul : le Gérant les copie).
+    lireMessagesPrets(supabase),
   ]);
 
   const nomLogement = new Map((logements ?? []).map((l) => [l.id, l.nom]));
@@ -102,6 +106,7 @@ export default async function AdminDashboardPage() {
     <VueGerant
       d={{
         prenom: profile?.first_name ?? null,
+        messages,
         aujourdhui,
         demain,
         aTraiter: {

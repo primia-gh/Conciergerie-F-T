@@ -18,6 +18,8 @@ import {
 import { dateLongue, ilYa } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 import { CopierLien } from "../fiches/_components/copier-lien";
+import { CarteMessage } from "@/components/gestion/carte-message";
+import type { MessagePret } from "@/server/gestion/messages-lecture";
 import { BoutonAnnulerSejour, BoutonLienPublie, BoutonRenouvelerSejour, BoutonRetirerSource, ChoixCaution, BoutonSynchroniser, FormulaireReservation, FormulaireSejour, FormulaireSource } from "./actions-calendrier";
 
 export type LogementCalendrier = { id: string; nom: string; statut: string; /** Clé du lien de calendrier publié par le site, s'il existe. */ jetonCalendrier: string | null };
@@ -74,6 +76,7 @@ export function VueCalendrier({
   sejours,
   sources,
   sejourOuvert,
+  messagesDuSejour,
 }: {
   mois: string;
   aujourdhui: string;
@@ -81,6 +84,8 @@ export function VueCalendrier({
   sejours: SejourCalendrier[];
   sources: SourceCalendrier[];
   sejourOuvert?: string;
+  /** Messages remplis pour le séjour ouvert. */
+  messagesDuSejour: MessagePret[];
 }) {
   const jours = joursDuMois(mois);
   const n = jours.length;
@@ -374,6 +379,27 @@ export function VueCalendrier({
                     </div>
                     <ChoixCaution key={`${ouvert.id}-${ouvert.cautionStatut ?? ""}`} id={ouvert.id} statut={ouvert.cautionStatut} />
                   </div>
+                </div>
+              )}
+              {ouvert.type === "reservation" && (
+                <div className="mt-5 border-t border-border pt-5">
+                  <h3 className="text-sm font-medium text-fg">Messages pour ce séjour</h3>
+                  {messagesDuSejour.length === 0 ? (
+                    <p className="mt-1 text-xs text-fg-muted">
+                      Aucun modèle n&apos;a encore de texte.{" "}
+                      <Link href="/admin/messages" className="underline underline-offset-4 hover:text-fg">
+                        Écrire vos modèles
+                      </Link>
+                    </p>
+                  ) : (
+                    <ul className="mt-3 grid gap-4 lg:grid-cols-2">
+                      {messagesDuSejour.map((m) => (
+                        <li key={m.modeleId} className="min-w-0">
+                          <CarteMessage message={m} avecSejour={false} />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
               <div className="mt-5">
