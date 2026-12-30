@@ -606,3 +606,31 @@ body:has(.theme-premium) {
     translate: none;
   }
 }
+
+/*
+ * Impression d'un document de facturation : seule la feuille sort, sur fond
+ * blanc, sans le menu ni le pied de page de l'espace (voir vue-document.tsx).
+ */
+@media print {
+  body:has(.feuille) {
+    background: #fff;
+  }
+  body:has(.feuille) * {
+    visibility: hidden;
+  }
+  /* Même force que la règle du dessus, pour l'emporter sur elle. */
+  body:has(.feuille) .feuille,
+  body:has(.feuille) .feuille * {
+    visibility: visible;
+  }
+  body:has(.feuille) .feuille {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

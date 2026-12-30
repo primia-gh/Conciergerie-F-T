@@ -11,6 +11,7 @@ import {
   pgEnum,
   pgSchema,
   pgTable,
+  primaryKey,
   smallint,
   text,
   time,
@@ -809,6 +810,65 @@ export const stockArticle = pgTable(
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index("stock_article_logement_idx").on(table.logementId)],
+);
+
+// ─── Facturation (lot 5) ───
+// Réglages de l'émetteur : une seule ligne (id = 1). Les mentions légales sont
+// saisies par le Gérant ; tant qu'elles manquent, aucune facture ne peut être émise.
+export const parametreFacturation = pgTable("parametre_facturation", {
+  id: integer("id").primaryKey().default(1),
+  raisonSociale: text("raison_sociale"),
+  adresse: text("adresse"),
+  siret: text("siret"),
+  email: text("email"),
+  telephone: text("telephone"),
+  // « franchise » (TVA non applicable) ou « assujetti » ; vide tant que non choisi.
+  regimeTva: text("regime_tva"),
+  tauxTva: numeric("taux_tva", { precision: 5, scale: 2 }).notNull().default("20"),
+  refacturerMenages: boolean("refacturer_menages").notNull().default(false),
+  refacturerIncidents: boolean("refacturer_incidents").notNull().default(false),
+  conditionsPaiement: text("conditions_paiement"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Dernier rang attribué par type de document et par année : sert à numéroter
+// sans trou ni doublon (fonction SQL `numero_facturation_suivant`, migration 0036).
+export const compteurFacturation = pgTable(
+  "compteur_facturation",
+  {
+    prefixe: text("prefixe").notNull(),
+    annee: integer("annee").notNull(),
+    dernier: integer("dernier").notNull().default(0),
+  },
+  (table) => [primaryKey({ columns: [table.prefixe, table.annee] })],
+);
+
+// Documents émis : relevé de gestion du propriétaire, facture de commission,
+// relevé de missions du prestataire. Le contenu est FIGÉ à l'émission (colonne
+// `contenu`) : un déclencheur (migration 0036) interdit toute modification hors
+// la date de paiement, et toute suppression.
+export const documentFacturation = pgTable(
+  "document_facturation",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    type: text("type").notNull(),
+    numero: text("numero").notNull().unique(),
+    // « 2026-12 »
+    periode: text("periode").notNull(),
+    proprietaireId: uuid("proprietaire_id").references(() => proprietaire.id, { onDelete: "restrict" }),
+    prestataireId: uuid("prestataire_id").references(() => prestataire.id, { onDelete: "restrict" }),
+    contenu: jsonb("contenu").notNull(),
+    // Montant principal du document : net à reverser, total de la facture, ou total dû au prestataire.
+    total: numeric("total", { precision: 12, scale: 2 }).notNull(),
+    emisLe: timestamp("emis_le", { withTimezone: true }).notNull().defaultNow(),
+    payeLe: timestamp("paye_le", { withTimezone: true }),
+  },
+  (table) => [
+    // Un seul document de chaque type par tiers et par mois.
+    uniqueIndex("document_facturation_proprietaire_idx").on(table.type, table.periode, table.proprietaireId),
+    uniqueIndex("document_facturation_prestataire_idx").on(table.type, table.periode, table.prestataireId),
+    index("document_facturation_periode_idx").on(table.periode),
+  ],
 );
 
 // "Ce que l'agent a le droit de dire" — fiche offre F&T (portée globale) et

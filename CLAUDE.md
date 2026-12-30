@@ -136,7 +136,22 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > montant sont comptés à part et signalés. La commission applique `proprietaire.taux_commission`.
 > Le Gérant note chaque ménage terminé de 1 à 5 (`menage.note_qualite`). Graphiques en HTML
 > simple (`components/gestion/graphiques.tsx`), couleurs des canaux contrôlées pour les daltoniens.
-> **Migrations `0033` et `0034` à appliquer**, après `0027` à `0032`. Reste le lot 5 (facturation).
+> **Migrations `0033` et `0034` à appliquer**, après `0027` à `0032`.
+> **Lot 5 écrit, jamais essayé avec une base** : `/admin/facturation` (par mois terminé : relevé de
+> gestion et facture de commission par propriétaire, relevé de missions par prestataire),
+> `/admin/facturation/reglages` (mentions de l'émetteur, régime de TVA, options, taux de commission
+> par propriétaire), `/admin/facturation/[id]` (document figé, imprimable en PDF par le navigateur).
+> Règles dans `src/lib/facturation.ts` : séjour compté le mois où il se termine, pour son montant
+> entier ; commission = taux du propriétaire sur les revenus, hors taxes ; rien n'est estimé (séjour
+> sans montant ou taux absent = émission bloquée). Numéros sans trou (`RG-`, `FA-`, `RM-`, fonction
+> SQL `numero_facturation_suivant`) ; un document émis ne se modifie ni ne se supprime (déclencheur
+> en base), seule la date de règlement change. **Une facture ne peut pas être émise tant que les
+> mentions légales manquent** (raison sociale, adresse, SIRET, régime de TVA : le Gérant les saisira
+> plus tard) ; les relevés, si. **À faire valider par le comptable du Gérant** : régime de TVA,
+> mentions obligatoires et conditions de paiement, adresse des propriétaires sur les factures
+> (seule la ville est connue), absence d'avoir, statut du relevé de missions (ce n'est pas une
+> facture du prestataire). **Migrations `0035` et `0036` à appliquer**, après `0027` à `0034`.
+> Les cinq lots de l'outil de gestion sont écrits ; aucun n'a tourné avec une base.
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit
