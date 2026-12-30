@@ -233,7 +233,7 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > d'accès). Pas essayée en ligne avec un vrai séjour : la production n'a encore aucune réservation. Suite prévue, dans l'ordre : messages
 > prêts à envoyer (il manque le texte des modèles du Gérant), puis import des relevés Airbnb et
 > Booking (il manque un fichier d'exemple de chaque).
-> **Messages aux voyageurs (2026-12-30, écrits et essayés sur le banc local, PAS en ligne)** :
+> **Messages aux voyageurs (2026-12-30, essayés sur le banc local, puis publiés avec l'accord du Gérant)** :
 > `/admin/messages` (menu Séjours) : modèles rédigés par le Gérant (tables `modele_message`,
 > `message_envoye`), champs entre accolades repris de ses modèles GuestLucky (`{prenom_voyageur}`,
 > `{nom_logement}`, `{checkin}`, `{lien_sejour}`…, liste dans `src/lib/messages.ts`), moment d'envoi
@@ -245,8 +245,9 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > créés VIDES par la migration, avec les moments décrits par le Gérant en septembre (Bienvenue,
 > Instructions d'arrivée la veille à 19 h, Pénalité le jour d'arrivée à 16 h, Départ à 8 h,
 > Remerciement et avis à 10 h) : un modèle vide n'est jamais proposé, c'est le Gérant qui écrit les
-> textes. À quoi sert « Pénalité » reste à lui demander. **Migrations `0042` et `0043` à appliquer en
-> production avant de publier** : avec l'accord du Gérant. Reste du plan : import des relevés
+> textes. À quoi sert « Pénalité » reste à lui demander. **Migrations `0042` et `0043` appliquées à
+> `concierge-app-prod` le 2026-12-30** (contrôlé : cinq modèles vides, deux politiques, aucune table sans
+> règles d'accès). Pas essayé en ligne avec le compte du Gérant. Reste du plan : import des relevés
 > Airbnb et Booking (il manque un fichier d'exemple de chaque).
 > **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
