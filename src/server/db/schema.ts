@@ -524,24 +524,62 @@ export const secretLogement = pgTable("secret_logement", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
-// "Alimentée par l'adaptateur PMS" (lot L2) — vide tant qu'aucun PMS n'est choisi.
-export const reservation = pgTable("reservation", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  logementId: uuid("logement_id")
-    .notNull()
-    .references(() => logement.id, { onDelete: "cascade" }),
-  canal: text("canal"),
-  identifiantExterne: text("identifiant_externe"),
-  voyageurId: uuid("voyageur_id").references(() => voyageur.id, { onDelete: "set null" }),
-  dateArrivee: date("date_arrivee"),
-  dateDepart: date("date_depart"),
-  nombrePersonnes: integer("nombre_personnes"),
-  montant: numeric("montant", { precision: 10, scale: 2 }),
-  statut: text("statut").notNull().default("en_attente"),
-  derniereSynchronisation: timestamp("derniere_synchronisation", { withTimezone: true }),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+// Liens de calendrier iCal d'Airbnb et de Booking, un ou plusieurs par logement
+// (« voie A », 2026-12-30). Le lien donne accès au calendrier de l'annonce :
+// réservé au Gérant (RLS), jamais affiché en entier une fois enregistré.
+export const calendrierSource = pgTable(
+  "calendrier_source",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logementId: uuid("logement_id")
+      .notNull()
+      .references(() => logement.id, { onDelete: "cascade" }),
+    plateforme: text("plateforme").notNull(),
+    url: text("url").notNull(),
+    actif: boolean("actif").notNull().default(true),
+    derniereSynchronisation: timestamp("derniere_synchronisation", { withTimezone: true }),
+    derniereErreur: text("derniere_erreur"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex("calendrier_source_logement_url_idx").on(table.logementId, table.url)],
+);
+
+// Alimentée par l'adaptateur des sources de réservations (lib/adapters/pms) et
+// par la saisie des réservations directes. `canal` : airbnb, booking, direct.
+// `type` : reservation (des voyageurs) ou blocage (dates fermées).
+// `statut` : confirmee, annulee (en_attente : valeur d'origine, plus utilisée).
+export const reservation = pgTable(
+  "reservation",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    logementId: uuid("logement_id")
+      .notNull()
+      .references(() => logement.id, { onDelete: "cascade" }),
+    canal: text("canal"),
+    identifiantExterne: text("identifiant_externe"),
+    voyageurId: uuid("voyageur_id").references(() => voyageur.id, { onDelete: "set null" }),
+    dateArrivee: date("date_arrivee"),
+    dateDepart: date("date_depart"),
+    nombrePersonnes: integer("nombre_personnes"),
+    montant: numeric("montant", { precision: 10, scale: 2 }),
+    statut: text("statut").notNull().default("en_attente"),
+    derniereSynchronisation: timestamp("derniere_synchronisation", { withTimezone: true }),
+    type: text("type").notNull().default("reservation"),
+    // Nom saisi par le Gérant pour une réservation directe (les liens de calendrier n'en donnent pas).
+    nomVoyageur: text("nom_voyageur"),
+    note: text("note"),
+    sourceId: uuid("source_id").references(() => calendrierSource.id, { onDelete: "set null" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    // Une même réservation de plateforme n'existe qu'une fois : sert à la mettre à jour
+    // à chaque lecture. Les réservations directes (identifiant vide) ne sont pas concernées.
+    uniqueIndex("reservation_externe_idx").on(table.logementId, table.canal, table.identifiantExterne),
+    index("reservation_logement_dates_idx").on(table.logementId, table.dateArrivee),
+  ],
+);
 
 export const voyageur = pgTable("voyageur", {
   id: uuid("id").primaryKey().defaultRandom(),

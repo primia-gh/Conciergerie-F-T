@@ -54,7 +54,8 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 - `src/app/(admin)/admin/boite` et `.../fiches` : les écrans du Gérant.
 - `src/server/db/migrations/` schéma versionné (Drizzle + SQL écrit à la main), `schema.ts` en est la source.
 - `test/securite/` audits SQL de la base ; `src/lib/agent/securite/` jeux de tests de sécurité.
-- Non construits : `lib/adapters/pms/` (aucun logiciel de réservation choisi), `content/`
+- `src/lib/adapters/pms/` : sources de réservations (liens iCal aujourd'hui). `src/server/gestion/` :
+  calendrier et réservations. Non construit : `content/`
   (les fiches vivent en base, table `fiche_connaissance`). Les règles vivent en base (table `regle`).
 - L'agent n'accède jamais directement à la base : le code lui fournit les fiches, il n'a que les
   outils déclarés de sa mission (`proposer_reponse` et `escalader` pour l'assistant du Gérant).
@@ -92,7 +93,22 @@ déployé et utilisé. Décision du 2026-09-17 : **les deux coexistent sur le m�
 > vient de la fiche offre validée ; photos d'ambiance libres de droits (`components/ft/photos.ts`).
 > `/proprietaires`, la connexion et les pages d'erreur sont aussi dans ce style (`.theme-ft` porte
 > désormais « Encre & cuivre » ; « Nuit en forêt », Karla et Fraunces sont retirés).
-> **Reste** : espace du Gérant au nouveau style (encore « Marine & or ») ; contact et
+> L'espace du Gérant est aussi en « Encre & cuivre » (`cadre-espace.tsx`), non vu avec un vrai compte.
+> **Cap fonctionnel (demande du Gérant, 2026-12-30)** : un outil de gestion locative dans l'espace
+> du Gérant, en cinq lots : 1 calendrier et réservations, 2 ménages et équipes, 3 logements
+> (photos, tarifs, livrets, incidents), 4 pilotage (occupation, chiffre d'affaires, avis, stocks),
+> 5 facturation. Source des réservations : **voie A**, les liens de calendrier iCal d'Airbnb et de
+> Booking (dates seulement, ni nom ni prix), derrière l'adaptateur `src/lib/adapters/pms/` pour
+> pouvoir brancher plus tard un logiciel agréé (voie B). Le Gérant est seul utilisateur pour
+> l'instant ; prestataires et propriétaires viendront ensuite.
+> **Lot 1 écrit, jamais essayé avec une base** : `/admin/calendrier` (grille mensuelle par logement,
+> conflits, arrivées et départs à 7 jours, réservations directes et dates fermées, liens de
+> calendrier), `src/server/gestion/` (actions et synchronisation), tâche quotidienne
+> `/api/cron/calendriers` (4 h UTC) plus relecture à l'ouverture de la page.
+> **Migrations `0027` et `0028` à appliquer** (table `calendrier_source`, colonnes `type`,
+> `nom_voyageur`, `note`, `source_id` de `reservation`) : appliquées nulle part, donc l'écran
+> échouera en ligne tant qu'elles ne le sont pas ; rejouer ensuite `test/securite/rls-audit.sql`.
+> **Reste** : contact et
 > mentions légales ; puis calendrier réel (liens iCal Airbnb/Booking) et ménage dans l'espace du
 > Gérant ; liste exacte des automatisations à obtenir du Gérant. Le reste de cette section décrit
 > l'état d'avant ce changement.

@@ -1,0 +1,184 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+import { assertRole } from "@/server/auth/guards";
+import { ecrireAuJournal } from "@/lib/agent/journal";
+import { plateformeDuLien } from "@/lib/adapters/pms/ical";
+import { nombreDeNuits } from "@/lib/calendrier";
+import { synchroniserCalendriers } from "./synchronisation";
+
+export type EtatFormulaire = { error: string | null; success?: string };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const JOUR = /^\d{4}-\d{2}-\d{2}$/;
+const PAGE = "/admin/calendrier";
+
+const texte = (donnees: FormData, nom: string, max: number) => String(donnees.get(nom) ?? "").trim().slice(0, max);
+
+/** Ajoute le lien de calendrier d'une annonce Airbnb ou Booking à un logement, puis le lit une première fois. */
+export async function ajouterSource(_avant: EtatFormulaire, donnees: FormData): Promise<EtatFormulaire> {
+  await assertRole("admin");
+
+  const logementId = texte(donnees, "logementId", 40);
+  const url = texte(donnees, "url", 2000);
+  if (!UUID.test(logementId)) return { error: "Choisissez un logement." };
+  const plateforme = plateformeDuLien(url);
+  if (!plateforme) {
+    return { error: "Ce lien n'est pas reconnu. Collez le lien d'export de calendrier (https) fourni par Airbnb ou Booking." };
+  }
+
+  const supabase = await createClient();
+  const { error } = await supabase.from("calendrier_source").insert({ logement_id: logementId, plateforme, url });
+  if (error) {
+    return { error: error.code === "23505" ? "Ce lien est déjà enregistré pour ce logement." : "Le lien n'a pas pu être enregistré." };
+  }
+
+  await ecrireAuJournal({
+    activite: "ft",
+    type: "ajout_lien_calendrier",
+    entiteType: "logement",
+    entiteId: logementId,
+    decision: `Lien de calendrier ${plateforme} ajouté`,
+    auteur: "gerant",
+  });
+
+  const bilan = await synchroniserCalendriers(supabase, logementId);
+  revalidatePath(PAGE);
+  return bilan.enErreur > 0
+    ? { error: null, success: "Lien enregistré, mais sa lecture a échoué : voyez le détail dans la liste des liens." }
+    : { error: null, success: "Lien enregistré et calendrier lu." };
+}
+
+/** Retire un lien : ses séjours déjà lus restent visibles, mais ne sont plus mis à jour. */
+export async function retirerSource(sourceId: string): Promise<void> {
+  await assertRole("admin");
+  if (!UUID.test(sourceId)) return;
+
+  const supabase = await createClient();
+  const { data: source } = await supabase
+    .from("calendrier_source")
+    .select("logement_id, plateforme")
+    .eq("id", sourceId)
+    .maybeSingle<{ logement_id: string; plateforme: string }>();
+  if (!source) return;
+
+  await supabase.from("calendrier_source").delete().eq("id", sourceId);
+  await ecrireAuJournal({
+    activite: "ft",
+    type: "retrait_lien_calendrier",
+    entiteType: "logement",
+    entiteId: source.logement_id,
+    decision: `Lien de calendrier ${source.plateforme} retiré`,
+    auteur: "gerant",
+  });
+  revalidatePath(PAGE);
+}
+
+/** Relit tout de suite tous les liens de calendrier (bouton « Synchroniser », et ouverture de la page). */
+export async function synchroniserMaintenant(): Promise<EtatFormulaire> {
+  await assertRole("admin");
+  try {
+    const bilan = await synchroniserCalendriers(await createClient());
+    revalidatePath(PAGE);
+    if (bilan.sources === 0) return { error: null, success: "Aucun lien de calendrier à lire pour l'instant." };
+    return bilan.enErreur > 0
+      ? { error: `${bilan.enErreur} calendrier(s) n'ont pas pu être lus : voyez le détail dans la liste des liens.` }
+      : { error: null, success: `${bilan.lues} calendrier(s) à jour.` };
+  } catch {
+    return { error: "La synchronisation a échoué. Réessayez dans un instant." };
+  }
+}
+
+/** Enregistre une réservation directe (ou des dates fermées) saisie par le Gérant. */
+export async function creerReservationDirecte(_avant: EtatFormulaire, donnees: FormData): Promise<EtatFormulaire> {
+  await assertRole("admin");
+
+  const logementId = texte(donnees, "logementId", 40);
+  const dateArrivee = texte(donnees, "dateArrivee", 10);
+  const dateDepart = texte(donnees, "dateDepart", 10);
+  const type = donnees.get("type") === "blocage" ? "blocage" : "reservation";
+  const nomVoyageur = texte(donnees, "nomVoyageur", 120);
+  const note = texte(donnees, "note", 500);
+  const personnes = Number.parseInt(texte(donnees, "nombrePersonnes", 3), 10);
+  const montant = Number.parseFloat(texte(donnees, "montant", 12).replace(",", "."));
+
+  if (!UUID.test(logementId)) return { error: "Choisissez un logement." };
+  if (!JOUR.test(dateArrivee) || !JOUR.test(dateDepart) || Number.isNaN(Date.parse(dateArrivee)) || Number.isNaN(Date.parse(dateDepart))) {
+    return { error: "Indiquez une date d'arrivée et une date de départ." };
+  }
+  const nuits = nombreDeNuits(dateArrivee, dateDepart);
+  if (nuits < 1) return { error: "Le départ doit être après l'arrivée." };
+  if (nuits > 365) return { error: "Un séjour ne peut pas dépasser un an." };
+  if (type === "reservation" && !nomVoyageur) return { error: "Indiquez le nom du voyageur." };
+
+  const supabase = await createClient();
+  // Chevauchement : arrivée avant le départ de l'autre ET départ après son arrivée.
+  const { data: chevauchements } = await supabase
+    .from("reservation")
+    .select("id")
+    .eq("logement_id", logementId)
+    .neq("statut", "annulee")
+    .lt("date_arrivee", dateDepart)
+    .gt("date_depart", dateArrivee)
+    .limit(1);
+  if (chevauchements && chevauchements.length > 0) {
+    return { error: "Ces dates chevauchent un séjour ou des dates fermées déjà enregistrés pour ce logement." };
+  }
+
+  const { data: creee, error } = await supabase
+    .from("reservation")
+    .insert({
+      logement_id: logementId,
+      canal: "direct",
+      type,
+      statut: "confirmee",
+      date_arrivee: dateArrivee,
+      date_depart: dateDepart,
+      nom_voyageur: type === "reservation" ? nomVoyageur : null,
+      nombre_personnes: type === "reservation" && personnes > 0 && personnes <= 50 ? personnes : null,
+      montant: type === "reservation" && montant >= 0 && montant < 1_000_000 ? montant.toFixed(2) : null,
+      note: note || null,
+    })
+    .select("id")
+    .single<{ id: string }>();
+  if (error || !creee) return { error: "L'enregistrement a échoué. Réessayez." };
+
+  await ecrireAuJournal({
+    activite: "ft",
+    type: type === "blocage" ? "fermeture_dates" : "reservation_directe",
+    entiteType: "reservation",
+    entiteId: creee.id,
+    decision: `${type === "blocage" ? "Dates fermées" : "Réservation directe"} du ${dateArrivee} au ${dateDepart} (${nuits} nuit${nuits > 1 ? "s" : ""})`,
+    auteur: "gerant",
+  });
+  revalidatePath(PAGE);
+  return { error: null, success: type === "blocage" ? "Dates fermées enregistrées." : "Réservation enregistrée." };
+}
+
+/** Annule une réservation directe ou rouvre des dates fermées par le Gérant (jamais une réservation de plateforme). */
+export async function annulerReservationDirecte(reservationId: string): Promise<void> {
+  await assertRole("admin");
+  if (!UUID.test(reservationId)) return;
+
+  const supabase = await createClient();
+  const { data: annulee } = await supabase
+    .from("reservation")
+    .update({ statut: "annulee", updated_at: new Date().toISOString() })
+    .eq("id", reservationId)
+    .eq("canal", "direct")
+    .neq("statut", "annulee")
+    .select("id, date_arrivee, date_depart")
+    .maybeSingle<{ id: string; date_arrivee: string; date_depart: string }>();
+  if (!annulee) return;
+
+  await ecrireAuJournal({
+    activite: "ft",
+    type: "annulation_reservation_directe",
+    entiteType: "reservation",
+    entiteId: annulee.id,
+    decision: `Annulation du séjour du ${annulee.date_arrivee} au ${annulee.date_depart}`,
+    auteur: "gerant",
+  });
+  revalidatePath(PAGE);
+}

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { bodoni } from "@/app/fonts";
+import { policesFt } from "@/app/fonts-ft";
 import { createClient } from "@/lib/supabase/server";
 import type { Profile } from "@/server/auth/session";
 import type { NotificationRow } from "@/components/features/notifications-bell";
@@ -8,8 +8,8 @@ import { BarreEspace } from "./barre-espace";
 import { ESPACES } from "./navigation";
 
 /**
- * Enveloppe de tous les espaces connectés, en « Marine & or » (décision du
- * Gérant, 2026-09-25) : barre du haut commune, contenu, pied de page. Les
+ * Enveloppe de tous les espaces connectés, en « Encre & cuivre » (décision du
+ * Gérant, 2026-12-30) : barre du haut commune, contenu, pied de page. Les
  * notifications sont lues ici pour que la cloche soit sur chaque page.
  */
 export async function CadreEspace({ profile, children }: { profile: Profile; children: ReactNode }) {
@@ -47,7 +47,7 @@ export function CadreEspaceVue({
   const nomComplet = [profile.first_name, profile.last_name].filter(Boolean).join(" ") || "Mon compte";
 
   return (
-    <div className={`${bodoni.variable} theme-premium flex min-h-dvh flex-1 flex-col`}>
+    <div className={`${policesFt} theme-ft flex min-h-dvh flex-1 flex-col`}>
       <BarreEspace
         role={profile.role}
         prenom={profile.first_name}

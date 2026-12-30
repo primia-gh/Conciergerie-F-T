@@ -193,7 +193,7 @@ Index : `(user_id, read_at)`.
 ## 2 bis. Agent IA (F&T et assistant du Gérant) — tables ajoutées
 
 Ajoutées **à côté** des tables de Conciergerie Premium ci-dessus, jamais à leur place. 16 tables,
-migrations `0015` à `0026`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
+migrations `0015` à `0028`. Source de vérité : `src/server/db/schema.ts` (section « Agent IA »).
 Contexte et décisions : `docs/cahier-des-charges-v2.md`, `DECISIONS.md`.
 
 **Nommage.** Noms en français, comme dans le cahier des charges. Seule exception : `message` du
@@ -245,6 +245,8 @@ clé de service côté serveur, **après** `assertRole("admin")`. Vérification 
 | `0024` | Retire la valeur par défaut de `activite` |
 | `0025` | `categorie_escalade`, `escalade_urgente` |
 | `0026` | Unicité des versions de fiche |
+| `0027` | Calendrier : table `calendrier_source` (liens iCal Airbnb/Booking par logement) ; `reservation` gagne `type` (reservation ou blocage), `nom_voyageur`, `note`, `source_id`, et une unicité par logement, canal et identifiant de plateforme. **Appliquée nulle part au 2026-12-30.** |
+| `0028` | Règles d'accès de `calendrier_source` (Gérant seul), écrite à la main. **Appliquée nulle part au 2026-12-30.** |
 
 Appliquées sur la base de **dev** (`concierge-app-dev`) ; **pas** sur la production. Procédure et
 pièges : `docs/exploitation-agent.md`.

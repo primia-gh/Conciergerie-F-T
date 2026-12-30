@@ -155,6 +155,9 @@ export function VueGerant({ d }: { d: DonneesGerant }) {
             <Chiffre libelle="Propriétaires prospects" valeur={String(d.ft.prospectsTotal)} note="Tous statuts confondus" />
           </dl>
           <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+            <Link href="/admin/calendrier" className="inline-flex min-h-11 items-center text-accent hover:underline">
+              Calendrier
+            </Link>
             <Link href="/admin/fiches" className="inline-flex min-h-11 items-center text-accent hover:underline">
               Fiches et logements
             </Link>

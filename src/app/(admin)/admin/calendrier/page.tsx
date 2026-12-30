@@ -1,0 +1,97 @@
+import type { Metadata } from "next";
+import { createClient } from "@/lib/supabase/server";
+import { ajouterJours, aujourdhuiParis, joursDuMois, moisAffiche, type Sejour } from "@/lib/calendrier";
+import { VueCalendrier, type LogementCalendrier, type SejourCalendrier, type SourceCalendrier } from "./vue-calendrier";
+
+export const metadata: Metadata = { title: "Calendrier" };
+
+/** Masque le lien enregistré : on ne montre que le site, jamais la clé qu'il contient. */
+function lienMasque(url: string): string {
+  try {
+    return `${new URL(url).hostname}/…`;
+  } catch {
+    return "lien illisible";
+  }
+}
+
+export default async function CalendrierPage({ searchParams }: PageProps<"/admin/calendrier">) {
+  const params = await searchParams;
+  const aujourdhui = aujourdhuiParis();
+  const mois = moisAffiche(typeof params.mois === "string" ? params.mois : undefined, aujourdhui);
+  const jours = joursDuMois(mois);
+  // Fenêtre lue : le mois affiché, élargie aux sept prochains jours (arrivées et départs à venir).
+  const du = jours[0] < aujourdhui ? jours[0] : aujourdhui;
+  const finMois = ajouterJours(jours[jours.length - 1], 1);
+  const dans7Jours = ajouterJours(aujourdhui, 7);
+  const au = finMois > dans7Jours ? finMois : dans7Jours;
+
+  const supabase = await createClient();
+  const [{ data: logements }, { data: reservations }, { data: sources }] = await Promise.all([
+    supabase.from("logement").select("id, nom, statut").order("nom").returns<{ id: string; nom: string; statut: string }[]>(),
+    supabase
+      .from("reservation")
+      .select("id, logement_id, canal, type, statut, date_arrivee, date_depart, nom_voyageur, nombre_personnes, montant, note")
+      .neq("statut", "annulee")
+      .not("date_arrivee", "is", null)
+      .not("date_depart", "is", null)
+      .gt("date_depart", du)
+      .lt("date_arrivee", au)
+      .order("date_arrivee")
+      .returns<
+        {
+          id: string;
+          logement_id: string;
+          canal: string | null;
+          type: string;
+          statut: string;
+          date_arrivee: string;
+          date_depart: string;
+          nom_voyageur: string | null;
+          nombre_personnes: number | null;
+          montant: string | null;
+          note: string | null;
+        }[]
+      >(),
+    supabase
+      .from("calendrier_source")
+      .select("id, logement_id, plateforme, url, derniere_synchronisation, derniere_erreur")
+      .order("created_at")
+      .returns<
+        { id: string; logement_id: string; plateforme: string; url: string; derniere_synchronisation: string | null; derniere_erreur: string | null }[]
+      >(),
+  ]);
+
+  const sejours: SejourCalendrier[] = (reservations ?? []).map((r) => ({
+    id: r.id,
+    logementId: r.logement_id,
+    canal: r.canal,
+    type: r.type,
+    statut: r.statut,
+    dateArrivee: r.date_arrivee,
+    dateDepart: r.date_depart,
+    nomVoyageur: r.nom_voyageur,
+    nombrePersonnes: r.nombre_personnes,
+    montant: r.montant === null ? null : Number(r.montant),
+    note: r.note,
+  })) satisfies Sejour[];
+
+  return (
+    <VueCalendrier
+      mois={mois}
+      aujourdhui={aujourdhui}
+      logements={(logements ?? []) as LogementCalendrier[]}
+      sejours={sejours}
+      sources={(sources ?? []).map(
+        (s): SourceCalendrier => ({
+          id: s.id,
+          logementId: s.logement_id,
+          plateforme: s.plateforme,
+          lien: lienMasque(s.url),
+          derniereSynchronisation: s.derniere_synchronisation,
+          derniereErreur: s.derniere_erreur,
+        }),
+      )}
+      sejourOuvert={typeof params.sejour === "string" ? params.sejour : undefined}
+    />
+  );
+}

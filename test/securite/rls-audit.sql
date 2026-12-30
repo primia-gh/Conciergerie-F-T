@@ -15,7 +15,7 @@ with attendu(nom) as (
     ('proprietaire'), ('bien_prospect'), ('logement'), ('secret_logement'),
     ('reservation'), ('voyageur'), ('message_agent'), ('action'), ('regle'),
     ('incident'), ('prestataire'), ('menage'), ('fiche_connaissance'),
-    ('rendez_vous'), ('lien_acces'), ('demande')
+    ('rendez_vous'), ('lien_acces'), ('demande'), ('calendrier_source')
 ),
 etat as (
   select
